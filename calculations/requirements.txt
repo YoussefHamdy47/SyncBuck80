@@ -1,0 +1,11 @@
+numpy>=2.0
+scipy>=1.13
+matplotlib>=3.9
+pytest>=8
+nbformat
+nbclient
+nbconvert
+ipykernel
+schemdraw>=0.19
+markdown
+pymdown-extensions

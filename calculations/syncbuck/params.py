@@ -1,0 +1,224 @@
+"""One parameter set drives every calculation.
+
+Two factories are provided:
+
+* :func:`spec_rev11` reproduces the numbers assumed in specification Rev 1.1
+  (Appendix A and D).  The tests assert against these.
+* :func:`primary_parts` uses the datasheet values of the primary part choices in
+  ``docs/parts-shortlist.md``.  Swap a part there and here, rerun the notebook,
+  and every result and plot updates.
+
+All values are SI (V, A, H, F, Ohm, s, W, Hz).  Capacitances of ceramic parts
+are *nominal* here; :mod:`syncbuck.caps` turns them into DC-bias-derated
+(effective) values at the operating voltage.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from typing import Dict, Tuple
+
+
+@dataclass(frozen=True)
+class CeramicCap:
+    """A ceramic capacitor and its DC-bias derating model.
+
+    Derating model: C(V) = C_nom / (1 + (V / v_half) ** n)
+    v_half is the voltage at which half the nominal capacitance is left.
+    """
+    c_nom: float
+    v_rated: float
+    v_half: float
+    n: float = 1.5
+    esr: float = 3e-3
+    part: str = ""
+    source: str = "UNVERIFIED: fit to the spec's effective-capacitance assumption"
+
+
+@dataclass(frozen=True)
+class Design:
+    name: str
+
+    # --- operating envelope (spec 2.1) ---
+    vin_min: float = 22.0
+    vin_nom: float = 24.0
+    vin_max: float = 28.0
+    vout_min: float = 1.0
+    vout_max: float = 20.0
+    iout_max: float = 4.0
+    fs: float = 200e3
+
+    # --- inductor (4.2) ---
+    L: float = 33e-6
+    L_tol: float = 0.20               # worst-case low tolerance used in D.2
+    dcr: float = 20e-3
+    isat: float = 8.0
+    p_core_ref: float = 0.15          # core + AC copper at the reference ripple
+    di_core_ref: float = 0.505        # ripple at which p_core_ref applies (24->20 V)
+    core_beta: float = 2.2            # Steinmetz-like exponent on ripple (assumption)
+    ripple_target: float = 0.30
+
+    # --- output capacitors (4.3) ---
+    n_cout_bulk: int = 2
+    cout_bulk: float = 220e-6         # polymer, no DC-bias derating
+    cout_bulk_esr: float = 15e-3
+    n_cout_cer: int = 4
+    cout_cer: CeramicCap = CeramicCap(10e-6, 50, v_half=20.0, part="10 uF 50 V X7R 1210")
+
+    # --- input capacitors (4.4) ---
+    cin_bulk: float = 220e-6          # aluminium electrolytic
+    cin_bulk_esr: float = 0.30        # middle of the 0.1-0.5 Ohm window
+    cin_bulk_esl: float = 15e-9       # assumption
+    n_cin_cer: int = 6
+    cin_cer: CeramicCap = CeramicCap(4.7e-6, 50, v_half=19.7, part="4.7 uF 50 V X7R 1210")
+    cin_esr_loss: float = 5e-3        # ESR used in the loss table
+
+    # --- MOSFETs (4.5 / 5.1) ---
+    rds_on_25: float = 7e-3
+    rds_on_hot: float = 10e-3
+    qg: float = 20e-9
+    qrr: float = 25e-9
+    coss: float = 400e-12
+    t_rf: float = 30e-9               # tr + tf total
+    vf_body: float = 0.8
+    t_dt_cond: float = 40e-9          # body-diode conduction per edge
+    t_deadtime: float = 50e-9
+    vdrv: float = 12.0
+    vds_rating: float = 60.0
+    vgs_th_min: float = 2.0
+
+    # --- other loss terms (5.1) ---
+    r_shunt: float = 5e-3
+    r_revpol: float = 5e-3
+    p_pcb: float = 0.10
+    p_aux: float = 0.60
+    c_snubber: float = 1.2e-9
+    snubber_fitted: bool = False
+
+    # --- layout parasitics (6.2) ---
+    l_loop: float = 3e-9
+
+    # --- bootstrap (4.6, SLUA618A eq. 31) ---
+    i_bst: float = 1e-3
+    d_max_fw: float = 0.94
+    v_bst_droop: float = 3.0
+    qrr_bst_diode: float = 0.0
+
+    # --- current sensing (7.1, D.4, D.5) ---
+    csa_gain: float = 50.0
+    csa_bw: float = 400e3
+    csa_vos: float = 25e-6            # max input offset (INA240: +-25 uV)
+    v_ref_csa: float = 0.825
+    v_adc_fs: float = 3.3
+    adc_bits: int = 12
+    csa_headroom: float = 0.05        # output swing to VS (typ)
+    i_trip: float = 6.0
+    trip_tol: float = 0.03
+
+    # --- OCP delay chain (D.2), seconds ---
+    ocp_chain: Tuple[Tuple[str, float, str], ...] = (
+        ("Current-sense amplifier lag", -1.0, "tau = 1/(2 pi BW) (computed)"),
+        ("Blanking RC", 0.15e-6, "design value"),
+        ("Comparator", 0.08e-6, "propagation + low overdrive"),
+        ("Latch", 0.01e-6, "74LVC1G74 class"),
+        ("Driver enable -> outputs low", 0.05e-6, "spec assumption (verify)"),
+        ("FET turn-off", 0.03e-6, "gate discharge"),
+    )
+
+    # --- voltage sensing (7.2) ---
+    r_div_top: float = 56e3
+    r_div_bot: float = 10e3
+    r_filt: float = 100.0
+    c_filt: float = 1e-9
+
+    # --- control (8) ---
+    fc_i: float = 10e3
+    fc_v: float = 2e3
+    delay_periods: float = 1.5
+    v_loop_decimation: int = 1        # spec 13: voltage PI every 4th ISR -> 4
+    r_load_nom: float = 5.0
+
+    # --- energy return (D.1) ---
+    v_fold_start: float = 29.0
+    v_fold_end: float = 30.0
+    i_neg_max: float = 1.0
+    downramp_time: float = 10e-3
+
+    # --- input network (D.7) ---
+    l_cable_per_m: float = 1e-6
+    r_cable_per_m: float = 30e-3
+    p_in_worst: float = 85.0
+
+    # --- protection thresholds (2.1, D.1 ladder) ---
+    v_ovp_fw: float = 31.0
+    v_ovp_hw: float = 32.0
+    v_tvs_br_min: float = 36.7
+    v_tvs_clamp: float = 53.3
+    ring_overshoot: float = 11.0
+
+    # --- ADC accuracy budget (D.6) ---
+    t_rise: float = 40.0
+    div_tc: float = 25e-6
+    ref_tc_int: float = 37.5e-6       # 0.15 % over 40 C as in D.6 (DS12288: 30 typ / 50 max)
+    ref_tc_ext: float = 10e-6
+    div_tc_ext: float = 10e-6
+    adc_inl_lsb: float = 2.0
+    shunt_tc: float = 50e-6
+    shunt_rise: float = 60.0
+
+    notes: Dict[str, str] = field(default_factory=dict)
+
+    def with_(self, **kw) -> "Design":
+        """Return a copy with some fields replaced (swap a part)."""
+        return replace(self, **kw)
+
+
+def spec_rev11() -> Design:
+    """The parameter set exactly as assumed in specification Rev 1.1."""
+    return Design(name="spec Rev 1.1")
+
+
+def primary_parts() -> Design:
+    """Primary part choices (docs/parts-shortlist.md) with datasheet values.
+
+    Every value carries its source in ``notes``.  Values the datasheets do not
+    give are kept from the spec and marked ASSUMPTION.
+    """
+    notes = {
+        "FET": "Infineon ISC060N06NM6, DS Rev 2.1 p5-6: RDS(on) 5.1/6.0 mOhm @10 V, "
+               "Qg 12.4/15.5 nC, Coss 330/430 pF @30 V, Qrr 10/20 nC @100 A/us, "
+               "45/90 nC @1000 A/us, VGS(th) 2.1/2.7/3.3 V",
+        "rds_on_hot": "ASSUMPTION: 6.0 mOhm max x 1.5 at Tj ~100 C (read Diagram 9 p9 to confirm)",
+        "qrr": "45 nC typ at 1000 A/us used (hard-switched turn-on is fast)",
+        "inductor": "Coilcraft XAL1510-333, Doc 947 rev 05/04/26 p1: 33 uH +-20 %, "
+                    "DCR 18.7/20.0 mOhm, Isat 16.7 A, Irms 8.6 A (20 C rise) / 12 A (40 C)",
+        "shunt": "Bourns CSS2H-2512K-5L00F, REV 01/26 p1: 5 mOhm, 2.5 W, +-75 ppm/C incl. terminals",
+        "csa": "TI INA296A3, SBOSA04D p5-6: 50 V/V, BW 1.1 MHz, Vos +-3/+-10 uV, "
+               "gain error +-0.015 % max, swing to VS VS-0.07/VS-0.2 V",
+        "comparator": "TI TLV3201, SBOS561C: tPD 40 typ / 50 max ns at 20 mV overdrive",
+        "latch": "TI SN74LVC1G74, SCES794G: tpd max 5.9 ns at 3.3 V",
+        "gating": "TI SN74LVC2G08, SCES198N: tpd max 4.7 ns at 3.3 V (latch gates HI/LI)",
+        "driver": "TI UCC27282, SNVSAQ5B p6: HI/LI to output 16/30 ns; EN-to-off 1.5 us (p5) "
+                  "-> EN is NOT used in the fast path",
+        "ref_tc_int": "STM32G474 DS12288 Rev 6 Table 20 p87: VREFINT TCoeff 30 typ / 50 max ppm/C",
+    }
+    chain = (
+        ("Current-sense amplifier lag", -1.0, "INA296A3: tau = 1/(2 pi 1.1 MHz)"),
+        ("Blanking RC", 0.15e-6, "design value, may shrink after T-09"),
+        ("Comparator (TLV3201) incl. overdrive", 0.12e-6,
+         "50 ns max tPD + 20 mV overdrive at 0.27 V/us (~75 ns)"),
+        ("Latch PRE->Q (SN74LVC1G74)", 0.006e-6, "5.9 ns max at 3.3 V"),
+        ("AND gate on HI/LI (SN74LVC2G08)", 0.005e-6, "4.7 ns max at 3.3 V"),
+        ("Driver HI->HO off (UCC27282)", 0.03e-6, "tDHFF 30 ns max"),
+        ("FET turn-off", 0.03e-6, "gate discharge (spec value)"),
+    )
+    return Design(
+        name="primary parts",
+        dcr=20.0e-3, isat=16.7,
+        rds_on_25=6.0e-3, rds_on_hot=9.0e-3, qg=15.5e-9, qrr=45e-9, coss=430e-12,
+        vgs_th_min=2.1,
+        csa_bw=1.1e6, csa_vos=10e-6, csa_headroom=0.2,
+        ocp_chain=chain,
+        shunt_tc=75e-6,
+        ref_tc_int=50e-6,
+        notes=notes,
+    )
