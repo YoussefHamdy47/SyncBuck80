@@ -1,0 +1,163 @@
+# SyncBuck-80 — Decision log (Phase 1)
+
+Each entry records what was decided, the reason, the alternatives, and what would make
+us reverse it. Entries marked **review** are the ones most worth questioning in the
+winter-break review.
+
+---
+
+### D-01 One parameter set, two factories
+**Decision:** all calculations read a frozen `Design` dataclass.
+
+* `spec_rev11()` reproduces Rev 1.1 exactly, and the tests assert the spec's printed
+  numbers against it.
+* `primary_parts()` swaps in datasheet values.
+
+**Why:** the spec check and the real-part design come from the same code. A part swap is
+then a single edit, and every plot and report value updates with it.
+
+**Reverse if:** never; extend it instead.
+
+### D-02 DC-bias derating model fitted to the spec
+**Decision:** $C(V) = C_{nom}/(1+(V/V_{half})^{1.5})$, with $V_{half}$ chosen to
+reproduce the spec's 460 µF and 12 µF.
+
+**Why:** the Murata curves were not available offline. Fitting keeps Appendix A
+reproducible while still letting the effective capacitance vary with voltage (it matters
+in D.1 and at low Vout).
+
+**Reverse if:** the real Murata SimSurfing curves differ by more than about 20 %. In
+that case refit `v_half` and `n`. **review**
+
+### D-03 Fault latch gates HI/LI; driver EN is not in the fast path
+**Decision:** the SN74LVC1G74 latch output feeds an SN74LVC2G08 AND gate on both HI and
+LI. EN is used only for slow enable and power-up.
+
+**Why:**
+
+* UCC27282 $t_{DIS}$ is 1.5 µs typ (SNVSAQ5B p5).
+* With EN in the fast path, the OCP peak becomes 8.48 A, above the 8 A saturation
+  requirement.
+* With gating, the input path takes 30 ns max and the peak is 6.70 A with the primary
+  parts.
+
+**Alternatives:**
+
+* a driver with a fast disable pin (none verified yet);
+* a larger $I_{sat}$ alone (the XAL1510 has 16.7 A, so it would survive, but the 8 A
+  requirement exists for protection margin).
+
+**Reverse if:** the chosen driver has a disable path under 100 ns. **review**
+
+### D-04 INA296A3 instead of INA240A2
+**Decision:** use the INA296A3 as the primary current-sense amplifier (CSA).
+
+**Why:**
+
+* 1.1 MHz bandwidth vs 400 kHz: τ drops from 398 ns to 145 ns, so the D.2 delay is
+  shorter and the D.5 sampling error is smaller.
+* Lower offset: 10 µV max vs 25 µV.
+* In stock (4,886), while the INA240A2 and INA241A3 are at 0 stock until 2027.
+
+**Same:** G = 50 V/V and 1 nF max load. The INA296 has a different pin-out, so this
+decision affects the schematic.
+
+**Reverse if:** INA240 stock returns and the slower response proves fine in T-20.
+
+### D-05 ISC060N06NM6 as the 60 V FET, BSC072N08NS5 as the 80 V fallback
+**Decision:** use the ISC060N06NM6 as the 60 V FET, and keep the BSC072N08NS5 as the
+80 V fallback.
+
+**Why:**
+
+* Lowest $R_{DS(on)}$ of the candidates (6.0 mΩ max).
+* Lowest $Q_g$ and $Q_{oss}$.
+* $V_{th,min}$ 2.1 V, which meets the ≥ 2 V requirement.
+* Active and in stock.
+
+**Rejected:**
+
+* CSD18563Q5A: $V_{th,min}$ is 1.7 V.
+* BSC097N06NS: 9.7 mΩ, and the TATMA1 variant is obsolete.
+
+**Watch:** $Q_{rr}$ is 45 nC at 1000 A/µs vs the spec's 25 nC, which costs about +0.1 W.
+
+**Reverse if:**
+
+* T-07 shows the switch node above about 50 V: go to 80 V;
+* or the measured $Q_{rr}$ loss is large. **review**
+
+### D-06 Input bulk: electrolytic + explicit damping resistor
+**Decision:** use the 220 µF electrolytic plus a series $R_d$ (about 0.1–0.3 Ω), sized
+so ESR + $R_d$ falls in the spec window.
+
+**Why:** the candidate EEU-FR1H221 has about 30 mΩ ESR (from distributor data,
+**UNVERIFIED**), below the 0.1 Ω window. The D.7 Middlebrook optimum $R_d$ is 82 mΩ
+(1 m) to 115 mΩ (2 m).
+
+**Note:** with 30 mΩ/m cable resistance even a 10 mΩ bulk part passes. The damping
+resistor guards against low-resistance cables and stays cheap.
+
+**Reverse if:** the measured cable resistance (T-06) and the real ESR make it
+unnecessary.
+
+### D-07 Voltage PI every ISR, not every 4th
+**Decision:** run the voltage loop at 200 kHz, or include the 4× delay if decimating.
+
+**Why:** with decimation 4, PM is 42° (< 45°); every ISR gives 60°.
+
+**Alternative:** decimate and drop $f_{cv}$ to about 1.2 kHz.
+
+**Reverse if:** the ISR CPU budget (Phase 3) does not fit. **review**
+
+### D-08 Current-loop Kp at the worst corner, or gain-scheduled
+**Decision:** either design $K_p$ at $V_{in}$ = 28 V and $L$ − 20 %, or scale $K_p$ by
+$1/V_{in,measured}$.
+
+**Why:** the spec's feed-forward is additive, so loop gain still scales with
+$V_{in}/L$. Designed at 24 V with nominal L, the PM at 28 V with L − 20 % is 42.5°.
+
+**Reverse if:** the measured L (T-04) is close to nominal and $V_{in}$ is fixed at 24 V
+on the bench.
+
+### D-09 Comparator delay includes an overdrive allowance
+**Decision:** budget 120 ns for the TLV3201: 50 ns max tPD, plus about 75 ns to build
+20 mV of overdrive at the 0.27 V/µs amplifier ramp.
+
+**Why:** the datasheet tPD is specified at a fixed overdrive. At slow ramps, the time to
+reach that overdrive adds to the delay.
+
+**Reverse if:** T-09 measures less.
+
+### D-10 Nucleo pin map
+**Decision:** use the pin map in `nucleo-interface.md`: PWM on PA8/PA9, FAULT on
+PA12 = FLT1, analog inputs on comparator-capable pins.
+
+**Why:** these pins reach the Morpho headers with no on-board function. PA15 (FLT2)
+needs SB7.
+
+**Reverse if:** the CubeMX check (P-1) shows an AF conflict.
+
+### D-11 VREF+: measure first, then decide
+**Decision:** treat the Nucleo VREF+ as unknown (2.5 V or 3.25 V from the TL1431, or
+VDD) until it is measured. Carry the ADC full scale as a parameter (`v_adc_fs`).
+
+**Why:** UM2505 contradicts the spec's assumption that VREF+ is the 3.3 V regulator.
+
+### D-12 Shunt: CSS2H-2512K-5L00F
+**Decision:** use the CSS2H-2512K-5L00F, with Kelvin sense pads and a hot calibration
+point.
+
+**Why:**
+
+* 2.5 W rating.
+* TC ±75 ppm/°C including terminals; no verified part met ≤ 50 ppm.
+* The WSL2512 at 5 mΩ is ±110 ppm/°C.
+
+**Reverse if:** a 4-terminal part (WSK2512, **UNVERIFIED**) meets ≤ 50 ppm.
+
+### D-13 Spec edits limited to verified errors (Rev 1.2)
+**Decision:** edit `specification.html` only where a datasheet or a calculation proves
+the text wrong or replaces a "verify" value. Each change is logged in the
+revision-history table. Design choices (D-03 to D-08) are recorded here and in Rev 1.2,
+but they do not rewrite unrelated sections.
