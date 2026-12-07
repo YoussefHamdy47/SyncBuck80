@@ -267,3 +267,20 @@ def test_voltage_loop_decimation_finding(d):
     f = lp.freq_axis()
     m = lp.margins(f, lp.voltage_loop(d, f, 5.0, 12.0, decimation=4))
     assert m.pm < 45
+
+
+def test_current_loop_gain_spread_finding(d):
+    # additive feed-forward does not normalise the loop gain: designed at 24 V and
+    # nominal L, the loop at 28 V with L -20 % drops below 45 deg
+    f = lp.freq_axis()
+    m = lp.margins(f, lp.current_loop(d, f, L=d.L * 0.8, vin=28, kp_vin=24))
+    assert m.pm < 45
+    assert m.gm_db > 3
+
+
+def test_d7_esr_upper_limit_finding(d):
+    # the 15 dB margin holds up to ~1.6 Ohm of bulk ESR, not just 0.5 Ohm
+    pk, _ = rv.d7_peak(d, esr=1.5)
+    assert 20 * np.log10(abs(rv.d7_rin()) / pk) > 15
+    pk, _ = rv.d7_peak(d, esr=2.0)
+    assert 20 * np.log10(abs(rv.d7_rin()) / pk) < 15
