@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>80 W Digitally Controlled Synchronous Buck Power Module: Project Specification and Design Guide</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt "Segoe UI", Arial, sans-serif; color: #777; }
+  @top-right { content: "SyncBuck-80 · Project Specification · Rev 1.1"; font: 8pt "Segoe UI", Arial, sans-serif; color: #999; } }
+@page :first { @top-right { content: none; } @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1d2330; margin: 0; }
+h1 { font-size: 24pt; margin: 0 0 6pt; color: #0f2a4a; line-height: 1.15; }
+h2 { font-size: 15pt; color: #0f2a4a; border-bottom: 2px solid #2b6cb0; padding-bottom: 3pt; margin: 22pt 0 8pt; break-after: avoid; }
+h3 { font-size: 11.5pt; color: #1f4e85; margin: 14pt 0 5pt; break-after: avoid; }
+h4 { font-size: 10pt; margin: 10pt 0 3pt; color: #333; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+li { margin-bottom: 2.5pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 8.9pt; break-inside: auto; }
+tr { break-inside: avoid; }
+th { background: #e8eef7; color: #0f2a4a; text-align: left; font-weight: 600; }
+th, td { border: 1px solid #c9d3e0; padding: 3.5pt 5pt; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f2f4f7; padding: 0 2pt; border-radius: 2pt; }
+.eq { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 10.5pt; background: #f7f9fc; border-left: 3px solid #2b6cb0; padding: 5pt 9pt; margin: 5pt 0 8pt; break-inside: avoid; }
+.box { border: 1px solid #c9d3e0; border-radius: 4pt; padding: 7pt 10pt; margin: 7pt 0 10pt; break-inside: avoid; }
+.warn { background: #fff6e6; border-color: #e6a23c; }
+.warn b.t { color: #9a5b00; }
+.tip { background: #eef7ee; border-color: #6aa86a; }
+.tip b.t { color: #2e6b2e; }
+.iq { background: #f1effa; border-color: #8a7cc8; }
+.iq b.t { color: #4b3a96; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+.cover .band { background: linear-gradient(135deg, #0f2a4a, #2b6cb0); color: #fff; padding: 26pt 24pt; border-radius: 6pt; margin-top: 30mm; }
+.cover .band h1 { color: #fff; font-size: 27pt; }
+.cover .band .sub { font-size: 12.5pt; opacity: .92; margin-top: 6pt; }
+.cover .meta td { border: none; padding: 2pt 8pt 2pt 0; font-size: 10pt; }
+.cover .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin-top: 14pt; }
+.cover .kpi div { border: 1px solid #c9d3e0; border-radius: 4pt; padding: 7pt; text-align: center; }
+.cover .kpi b { display: block; font-size: 15pt; color: #0f2a4a; }
+.cover .kpi span { font-size: 8.5pt; color: #555; }
+.toc { columns: 2; column-gap: 18pt; font-size: 9.5pt; }
+.toc div { margin-bottom: 2pt; }
+.pb { break-before: page; }
+.small { font-size: 8.5pt; color: #555; }
+figure { margin: 6pt 0 12pt; break-inside: avoid; text-align: center; }
+figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
+.check li { list-style: none; margin-left: -14pt; }
+.check li::before { content: "\2610\00a0\00a0"; color: #2b6cb0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div>
+    <div class="band">
+      <h1>SyncBuck-80</h1>
+      <div class="sub">80 W Digitally Controlled Synchronous Buck Power Module<br>with CV / CC / load-adaptive control and full hardware protection</div>
+      <div class="sub" style="margin-top:14pt;font-size:11pt">Project specification, design guide, risk register, test plan and interview preparation</div>
+    </div>
+    <div class="kpi">
+      <div><b>24 V → 1–20 V</b><span>input → output</span></div>
+      <div><b>4 A / 80 W</b><span>continuous output</span></div>
+      <div><b>200 kHz</b><span>switching frequency</span></div>
+      <div><b>≥ 94 %</b><span>full-load efficiency target</span></div>
+    </div>
+  </div>
+  <div>
+    <table class="meta">
+      <tr><td><b>Owner</b></td><td>Youssef Hamdy</td></tr>
+      <tr><td><b>Purpose</b></td><td>Portfolio project for power-electronics / PCB internship applications</td></tr>
+      <tr><td><b>Background used</b></td><td>Power Electronics 1 (diodes, transistors, thyristors, rectifiers, DC-DC converters); Microprocessors</td></tr>
+      <tr><td><b>Document status</b></td><td>Rev 1.1 · 7 December 2026 · design review applied (see Revision history) · design targets, not measured results</td></tr>
+    </table>
+    <p class="small">All component values and part families are starting points derived from the calculations in this document. Before ordering, confirm every number against the exact datasheet, current stock, and the fabricator's capabilities. Values marked "target" are goals to be measured, not results.</p>
+  </div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<h2 style="margin-top:0">Contents</h2>
+<div class="toc">
+  <div>Revision history (Rev 1.1 changes)</div>
+  <div>1. Project overview and goals</div>
+  <div>2. Specification</div>
+  <div>3. System architecture</div>
+  <div>4. Power stage design</div>
+  <div>5. Losses, efficiency and thermal design</div>
+  <div>6. Switching behavior: di/dt, dv/dt and ringing</div>
+  <div>7. Sensing</div>
+  <div>8. Control system</div>
+  <div>9. Protection system</div>
+  <div>10. Status outputs and user interface</div>
+  <div>11. Auxiliary power</div>
+  <div>12. PCB design and layout rules</div>
+  <div>13. Firmware architecture</div>
+  <div>14. Risk register: issues to watch for</div>
+  <div>15. Bring-up procedure</div>
+  <div>16. Verification test plan</div>
+  <div>17. Lab equipment and safety</div>
+  <div>18. Bill of materials outline</div>
+  <div>19. Schedule and milestones</div>
+  <div>20. Working with AI on this project</div>
+  <div>21. Deliverables and repository layout</div>
+  <div>22. Interview preparation</div>
+  <div>Appendix A. Calculation summary</div>
+  <div>Appendix B. Fault codes</div>
+  <div>Appendix C. Glossary</div>
+  <div>Appendix D. Rev 1.1 review calculations</div>
+</div>
+
+<!-- ============================ REVISION HISTORY ============================ -->
+<h2>Revision history</h2>
+<table>
+  <tr><th>Rev</th><th>Date</th><th>Change</th></tr>
+  <tr><td>1.0</td><td>7 Dec 2026</td><td>First release.</td></tr>
+  <tr><td>1.1</td><td>7 Dec 2026</td><td>Design review. Changes C-1 to C-10 below; the calculations behind them are in Appendix D.</td></tr>
+</table>
+<table>
+  <tr><th>#</th><th>Change in Rev 1.1</th><th>Why</th><th>Sections</th></tr>
+  <tr><td>C-1</td><td>Battery-charge mode moved to Rev B</td><td>It carries the most risk (reverse power flow, battery chemistry) and adds the least to proving the power stage. Rev A first proves the reverse-current protection it depends on.</td><td>2.2, 8.4, 16, B</td></tr>
+  <tr><td>C-2</td><td>Negative current limit with input-voltage foldback (energy-return limit)</td><td>Lowering the setpoint from 20 V to 5 V at no load in forced CCM returns ≈ 86 mJ from C<sub>out</sub> to the input. With ≈ 232 µF there and a source that cannot sink current, V<sub>in</sub> rises from 24 V to ≈ 36 V (from 28 V: ≈ 39 V), past the input OVP and into the TVS.</td><td>2.1, 8.1, 8.4, 9.1, 14, 16, D.1</td></tr>
+  <tr><td>C-3</td><td>Overcurrent response re-specified with a delay budget</td><td>The trip path runs through the current-sense amplifier, which lags by ≈ 0.4 µs. Budget ≈ 0.72 µs; worst-case peak ≈ 7.0 A, still below the 8 A inductor saturation rating.</td><td>2.1, 9.2, D.2</td></tr>
+  <tr><td>C-4</td><td>Fast hardware input-overvoltage trip at 32 V</td><td>A surge held by the TVS (up to ≈ 53 V) plus ≈ 11 V of switch-node ringing would exceed the 60 V FETs. Stopping switching before the TVS conducts leaves only static stress (≤ 53 V). 60 V FETs kept; 80 V is the fallback.</td><td>2.1, 4.5, 9.1, 9.4, D.3</td></tr>
+  <tr><td>C-5</td><td>Setpoint-tracking hardware output OVP</td><td>A fixed 22 V comparator does not catch a runaway from 5 V to 15 V. An MCU comparator with a DAC threshold at V<sub>set</sub> + 1 V acts in silicon; the external 22 V comparator stays as the firmware-independent ceiling.</td><td>2.1, 9.1, 9.3, 16</td></tr>
+  <tr><td>C-6</td><td>Current-sense gain 50 V/V with REF at 0.825 V</td><td>Gain 20 with a mid-supply REF used only ≈ 0.7 V of the output swing up to the trip. New range −3.3 … +9.7 A, resolution 3.2 mA per ADC LSB instead of 8.1 mA.</td><td>7.1, 18, D.4</td></tr>
+  <tr><td>C-7</td><td>Current sampling compensates the amplifier lag</td><td>The amplifier output lags the inductor current by ≈ 0.4 µs, so a mid-interval sample reads up to ≈ 0.23 A off: several times the ±(0.5 % + 10 mA) target. Sample in the longer interval, delayed by the measured lag.</td><td>7.1, 13, 14, 16, D.5</td></tr>
+  <tr><td>C-8</td><td>ADC reference and accuracy budget</td><td>The ±0.2 % voltage target needs a better reference over temperature than the MCU's internal one, and on the Nucleo the ADC may be referenced to the board's 3.3 V regulator.</td><td>11, 14, D.6</td></tr>
+  <tr><td>C-9</td><td>Input-filter stability check and a bulk-capacitor ESR window</td><td>A regulated converter has a negative input resistance (≈ −5.7 Ω at 22 V). The input network stays well below that only if the bulk capacitor keeps some ESR.</td><td>4.4, D.7</td></tr>
+  <tr><td>C-10</td><td>Corrections</td><td>(a) Output-capacitor discharge into a short does not flow through the shunt, which sits before C<sub>out</sub>. (b) Snubber loss (0.14 W) added to the loss budget. (c) The feedback divider and its 1 nF filter form an ≈ 18.5 kHz pole (≈ 6° at 2 kHz), now in the loop budget. (d) Bench supply must reach ≥ 35 V for the input-OVP tests. (e) Schedule extended to 12–14 weeks. (f) Nucleo interface rules added.</td><td>3.2, 5.1, 7.2, 8.2, 9.2, 17, 19</td></tr>
+</table>
+<p class="small">Values marked "verify" depend on datasheet figures that must be confirmed for the part actually chosen (for example the amplifier bandwidth and the driver's enable-to-output delay).</p>
+
+<!-- ============================ 1 ============================ -->
+<h2>1. Project overview and goals</h2>
+<p>SyncBuck-80 is a programmable DC power module. It takes a 24 V input and produces an adjustable output of 1–20 V at up to 4 A. A microcontroller closes the control loops digitally, so the same hardware can act as a constant-voltage supply, a constant-current source, or a load-adaptive supply that switches between the two automatically. A layered protection system keeps the converter safe from short circuits, shoot-through, switching transients, overheating and input faults. LEDs, a small display and a USB/UART data stream show what the converter is doing at every moment.</p>
+
+<h3>1.1 Why this project</h3>
+<ul>
+  <li><b>It covers the core of power electronics in one board:</b> switching power stage, magnetics, gate drive, losses, thermal design, control loops and protection.</li>
+  <li><b>Interviewers know the buck converter well,</b> so they can judge your depth quickly. A well-measured buck beats a half-working exotic topology.</li>
+  <li><b>The PCB layout matters electrically.</b> Hot loops, switch-node noise and sense routing make it a real PCB-design project, not just a schematic.</li>
+  <li><b>It becomes a tool.</b> When finished, it is a bench supply you will use for future projects.</li>
+</ul>
+
+<h3>1.2 Learning goals mapped to PE1</h3>
+<table>
+  <tr><th>PE1 topic</th><th>Where it appears in this project</th></tr>
+  <tr><td>Diodes</td><td>MOSFET body diode during dead time, bootstrap diode, reverse recovery (Q<sub>rr</sub>) loss, TVS clamp, flyback/freewheel paths</td></tr>
+  <tr><td>Transistors</td><td>Power MOSFETs as switches: R<sub>DS(on)</sub>, gate charge, switching transitions, Miller plateau, safe operating area</td></tr>
+  <tr><td>Thyristors / relays</td><td>Not used in the power path. The same latching idea appears in the fault latch, and the "crowbar" concept is discussed as an optional output protection</td></tr>
+  <tr><td>Rectifiers</td><td>The 24 V source is typically a rectified and regulated supply; input ripple and hold-up appear in the input-filter discussion</td></tr>
+  <tr><td>DC-DC step down / buck regulator</td><td>The entire power stage: duty cycle, inductor ripple, output ripple, CCM/DCM boundary, synchronous rectification</td></tr>
+  <tr><td>Boost / buck-boost</td><td>Reverse power flow: a synchronous buck run backwards is a boost converter, fed from a battery (risk R-9) or from its own output capacitors when the setpoint is lowered (risk R-19)</td></tr>
+</table>
+
+<h3>1.3 Success criteria</h3>
+<ol>
+  <li>The module regulates 1–20 V and 0–4 A to the specification in section 2, measured on the bench.</li>
+  <li>It survives a dead short on the output at any setting, repeatedly, without damage.</li>
+  <li>Every protection feature in section 9 has been triggered deliberately and its response captured on a scope or logged.</li>
+  <li>A written report compares calculated and measured efficiency, ripple, transient response, ringing and temperatures, and explains each difference.</li>
+  <li>You can answer every question in section 22 without notes.</li>
+</ol>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. Specification</h2>
+<h3>2.1 Electrical specification</h3>
+<table>
+  <tr><th>Parameter</th><th>Condition</th><th class="num">Min</th><th class="num">Typ</th><th class="num">Max</th><th>Unit</th></tr>
+  <tr><td>Input voltage, operating</td><td></td><td class="num">22</td><td class="num">24</td><td class="num">28</td><td>V</td></tr>
+  <tr><td>Input undervoltage lockout</td><td>rising / falling</td><td class="num"></td><td class="num">20.5 / 19.5</td><td class="num"></td><td>V</td></tr>
+  <tr><td>Input overvoltage shutdown, firmware</td><td>rising; restart below 30 V</td><td class="num"></td><td class="num">31</td><td class="num"></td><td>V</td></tr>
+  <tr><td>Output voltage</td><td>20 V needs V<sub>in</sub> ≥ 22 V</td><td class="num">1.0</td><td class="num"></td><td class="num">20.0</td><td>V</td></tr>
+  <tr><td>Output voltage setting resolution</td><td></td><td class="num"></td><td class="num">10</td><td class="num"></td><td>mV</td></tr>
+  <tr><td>Output current</td><td>continuous</td><td class="num">0</td><td class="num"></td><td class="num">4.0</td><td>A</td></tr>
+  <tr><td>Output current setting resolution</td><td></td><td class="num"></td><td class="num">10</td><td class="num"></td><td>mA</td></tr>
+  <tr><td>Output power</td><td></td><td class="num"></td><td class="num"></td><td class="num">80</td><td>W</td></tr>
+  <tr><td>Switching frequency</td><td>fixed</td><td class="num"></td><td class="num">200</td><td class="num"></td><td>kHz</td></tr>
+  <tr><td>Output ripple (target)</td><td>20 MHz bandwidth, full load</td><td class="num"></td><td class="num"></td><td class="num">30</td><td>mV p-p</td></tr>
+  <tr><td>Load-step deviation (target)</td><td>0.5 → 3 A at 12 V out</td><td class="num"></td><td class="num"></td><td class="num">500</td><td>mV</td></tr>
+  <tr><td>Load-step recovery (target)</td><td>to within 1 %</td><td class="num"></td><td class="num"></td><td class="num">1</td><td>ms</td></tr>
+  <tr><td>Voltage accuracy after calibration (target)</td><td>full range</td><td class="num"></td><td class="num"></td><td class="num">±(0.2 % + 20 mV)</td><td></td></tr>
+  <tr><td>Current accuracy after calibration (target)</td><td>full range</td><td class="num"></td><td class="num"></td><td class="num">±(0.5 % + 10 mA)</td><td></td></tr>
+  <tr><td>Efficiency (target)</td><td>24 V in, 20 V / 4 A out</td><td class="num">94</td><td class="num"></td><td class="num"></td><td>%</td></tr>
+  <tr><td>Hardware overcurrent trip</td><td>peak inductor current</td><td class="num"></td><td class="num">6.0</td><td class="num"></td><td>A</td></tr>
+  <tr><td>Overcurrent response (target)</td><td>inductor current crosses trip → gates off (budget in D.2)</td><td class="num"></td><td class="num">0.72</td><td class="num">1</td><td>µs</td></tr>
+  <tr><td>Peak inductor current, hard short (target)</td><td>V<sub>in</sub> = 28 V, any setting</td><td class="num"></td><td class="num"></td><td class="num">7.0</td><td>A</td></tr>
+  <tr><td>Output overvoltage trip, hardware</td><td>tracking / fixed ceiling</td><td class="num"></td><td class="num">V<sub>set</sub> + 1 / 22</td><td class="num"></td><td>V</td></tr>
+  <tr><td>Input overvoltage trip, hardware</td><td>MCU comparator → PWM fault</td><td class="num"></td><td class="num">32</td><td class="num"></td><td>V</td></tr>
+  <tr><td>Energy-return limit</td><td>negative current folds back from −1 A to 0 A as V<sub>in</sub> rises</td><td class="num"></td><td class="num">29 → 30</td><td class="num"></td><td>V</td></tr>
+  <tr><td>Down-programming time (target)</td><td>20 → 5 V, no load</td><td class="num"></td><td class="num"></td><td class="num">200</td><td>ms</td></tr>
+  <tr><td>Thermal derating start / shutdown</td><td>hottest sensor</td><td class="num"></td><td class="num">85 / 100</td><td class="num"></td><td>°C</td></tr>
+</table>
+
+<h3>2.2 Functional requirements</h3>
+<ul>
+  <li><b>Modes (Rev A):</b> constant voltage (CV), constant current (CC) and automatic CV↔CC crossover. <b>Rev B:</b> battery-charge profile (CC then CV, with termination current), added once the reverse-current protection has been proven on Rev A.</li>
+  <li><b>Interfaces:</b> rotary encoder with push button, output-enable button, 128×64 OLED, six status LEDs, USB (virtual COM port) for commands and data logging.</li>
+  <li><b>Soft start:</b> output ramps over a configurable 1–50 ms (default 10 ms).</li>
+  <li><b>Persistence:</b> last setpoints and calibration constants stored in flash.</li>
+  <li><b>Safety default:</b> output is off at power-up until the user presses Output Enable.</li>
+</ul>
+
+<h3>2.3 Mechanical</h3>
+<ul>
+  <li>Single 4-layer PCB, about 100 × 80 mm, four M3 mounting holes.</li>
+  <li>Input connector rated ≥ 10 A (screw terminal or XT30). Output on 4 mm binding posts rated ≥ 10 A.</li>
+  <li>No heatsink required at 80 W if the thermal design in section 5 is followed. Leave space and holes for a small heatsink or fan as a fallback.</li>
+</ul>
+
+<h3>2.4 Classification for the PCB review skill</h3>
+<p>Run the design through the <code>pcb-design-review</code> skill at schematic, placement and release. The board is <b>T2</b> (low voltage, bounded energy), with these feature triggers: <i>fast edges, switching power conversion, high current, stored energy</i> (≈ 92 mJ in the output capacitors at 20 V), <i>significant heat, programmable logic, off-board cables</i> and <i>anything a person touches</i>. Specialist profiles: P1 (converters), P2 (sampled feedback), P5 (MCU).</p>
+
+<!-- ============================ 3 ============================ -->
+<h2>3. System architecture</h2>
+
+<figure>
+<svg viewBox="0 0 760 430" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b4a6f"/></marker>
+  <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+  <style>.b{fill:#eef3fa;stroke:#2b4a6f;stroke-width:1.3} .p{fill:#fdf0e3;stroke:#b8752a;stroke-width:1.3} .c{fill:#eef7ee;stroke:#4a8a4a;stroke-width:1.3} .f{fill:#fbeaea;stroke:#c0392b;stroke-width:1.3} .l{stroke:#2b4a6f;stroke-width:1.4;fill:none;marker-end:url(#a)} .lp{stroke:#b8752a;stroke-width:3;fill:none;marker-end:url(#a)} .lf{stroke:#c0392b;stroke-width:1.4;fill:none;stroke-dasharray:4 3;marker-end:url(#r)} text{fill:#1d2330} .t{font-weight:600}</style>
+  <!-- power path -->
+  <rect class="p" x="10" y="40" width="80" height="50" rx="5"/><text x="50" y="62" text-anchor="middle" class="t">24 V input</text><text x="50" y="77" text-anchor="middle">connector</text>
+  <rect class="p" x="110" y="40" width="95" height="50" rx="5"/><text x="157" y="58" text-anchor="middle" class="t">Fuse + TVS</text><text x="157" y="72" text-anchor="middle">T6.3 A, 33 V</text><text x="157" y="85" text-anchor="middle">standoff</text>
+  <rect class="p" x="225" y="40" width="100" height="50" rx="5"/><text x="275" y="58" text-anchor="middle" class="t">Reverse-polarity</text><text x="275" y="72" text-anchor="middle">ideal-diode</text><text x="275" y="85" text-anchor="middle">N-FET</text>
+  <rect class="p" x="345" y="40" width="90" height="50" rx="5"/><text x="390" y="62" text-anchor="middle" class="t">Input caps</text><text x="390" y="77" text-anchor="middle">bulk + ceramic</text>
+  <rect class="p" x="455" y="30" width="95" height="70" rx="5"/><text x="502" y="55" text-anchor="middle" class="t">Half-bridge</text><text x="502" y="70" text-anchor="middle">HS + LS FETs</text><text x="502" y="85" text-anchor="middle">+ RC snubber</text>
+  <rect class="p" x="570" y="40" width="70" height="50" rx="5"/><text x="605" y="62" text-anchor="middle" class="t">Inductor</text><text x="605" y="77" text-anchor="middle">33 µH</text>
+  <rect class="p" x="655" y="40" width="95" height="50" rx="5"/><text x="702" y="58" text-anchor="middle" class="t">Shunt → C<tspan font-size="8" dy="3">out</tspan></text><text x="702" y="75" text-anchor="middle">5 mΩ · 460 µF</text><text x="702" y="87" text-anchor="middle">→ output posts</text>
+  <path class="lp" d="M90 65 H108"/><path class="lp" d="M205 65 H223"/><path class="lp" d="M325 65 H343"/><path class="lp" d="M435 65 H453"/><path class="lp" d="M550 65 H568"/><path class="lp" d="M640 65 H653"/>
+  <!-- driver -->
+  <rect class="b" x="455" y="140" width="95" height="50" rx="5"/><text x="502" y="160" text-anchor="middle" class="t">Gate driver</text><text x="502" y="175" text-anchor="middle">half-bridge, EN,</text><text x="502" y="187" text-anchor="middle">interlock</text>
+  <path class="l" d="M502 140 V102"/>
+  <!-- sensing -->
+  <rect class="c" x="640" y="140" width="110" height="50" rx="5"/><text x="695" y="160" text-anchor="middle" class="t">Current-sense amp</text><text x="695" y="175" text-anchor="middle">bidirectional,</text><text x="695" y="187" text-anchor="middle">PWM-rejecting</text>
+  <path class="l" d="M702 90 V138"/>
+  <rect class="c" x="640" y="215" width="110" height="40" rx="5"/><text x="695" y="232" text-anchor="middle" class="t">V<tspan font-size="8" dy="3">out</tspan><tspan dy="-3"> divider ×2</tspan></text><text x="695" y="246" text-anchor="middle">(ADC + OVP)</text>
+  <rect class="c" x="345" y="140" width="90" height="50" rx="5"/><text x="390" y="160" text-anchor="middle" class="t">V<tspan font-size="8" dy="3">in</tspan><tspan dy="-3"> divider</tspan></text><text x="390" y="175" text-anchor="middle">+ 3 NTC</text><text x="390" y="187" text-anchor="middle">sensors</text>
+  <!-- protection -->
+  <rect class="f" x="455" y="225" width="150" height="60" rx="5"/><text x="530" y="245" text-anchor="middle" class="t">Hardware fault logic</text><text x="530" y="260" text-anchor="middle">OCP + OVP comparators</text><text x="530" y="274" text-anchor="middle">→ latch → driver EN</text>
+  <path class="lf" d="M640 172 C620 190 615 230 607 240"/><path class="lf" d="M640 236 H607"/><path class="lf" d="M502 225 V192"/>
+  <!-- MCU -->
+  <rect class="b" x="225" y="220" width="200" height="110" rx="6"/><text x="325" y="242" text-anchor="middle" class="t">MCU (STM32G474-class)</text>
+  <text x="325" y="260" text-anchor="middle">high-resolution PWM timer</text><text x="325" y="274" text-anchor="middle">ADCs synced to PWM</text><text x="325" y="288" text-anchor="middle">current + voltage loops</text><text x="325" y="302" text-anchor="middle">fault handling, UI, logging</text><text x="325" y="316" text-anchor="middle">watchdog</text>
+  <path class="l" d="M425 250 C440 250 445 175 453 168"/>
+  <path class="l" d="M640 180 C560 205 470 205 427 262"/>
+  <path class="l" d="M640 245 C560 300 470 300 427 290"/>
+  <path class="l" d="M390 190 V218"/>
+  <path class="lf" d="M455 270 H427"/>
+  <!-- UI -->
+  <rect class="b" x="10" y="220" width="190" height="110" rx="6"/><text x="105" y="242" text-anchor="middle" class="t">User interface</text><text x="105" y="260" text-anchor="middle">6 status LEDs</text><text x="105" y="274" text-anchor="middle">128×64 OLED (I²C)</text><text x="105" y="288" text-anchor="middle">rotary encoder + buttons</text><text x="105" y="302" text-anchor="middle">USB virtual COM port</text><text x="105" y="316" text-anchor="middle">(optional USB isolator)</text>
+  <path class="l" d="M223 275 H202"/>
+  <!-- aux -->
+  <rect class="b" x="110" y="130" width="215" height="60" rx="5"/><text x="217" y="150" text-anchor="middle" class="t">Auxiliary power</text><text x="217" y="165" text-anchor="middle">24 V → 12 V (gate drive) → 3.3 V (logic)</text><text x="217" y="180" text-anchor="middle">small integrated buck regulators</text>
+  <path class="l" d="M275 90 V128"/>
+  <!-- legend -->
+  <rect class="p" x="10" y="365" width="14" height="10"/><text x="30" y="374">power path</text>
+  <rect class="c" x="110" y="365" width="14" height="10"/><text x="130" y="374">sensing</text>
+  <rect class="b" x="190" y="365" width="14" height="10"/><text x="210" y="374">control / UI / aux</text>
+  <rect class="f" x="320" y="365" width="14" height="10"/><text x="340" y="374">hardware protection (independent of firmware)</text>
+  <text x="10" y="405" font-size="10" fill="#555">Thick arrows carry load current. Dashed red arrows are the fast fault path that turns the gates off without waiting for the MCU.</text>
+</svg>
+<figcaption>Figure 1. System block diagram.</figcaption>
+</figure>
+
+<h3>3.1 Key architecture decisions</h3>
+<table>
+  <tr><th>Decision</th><th>Choice</th><th>Reason</th></tr>
+  <tr><td>Topology</td><td>Synchronous buck</td><td>Lower conduction loss than a diode rectifier at 4 A (a Schottky at ~0.5 V would waste ~0.3–1.7 W depending on duty cycle). Teaches dead time and gate drive.</td></tr>
+  <tr><td>Switching frequency</td><td>200 kHz</td><td>Balance of inductor size and switching loss. Low enough that a digital loop running every cycle is practical on a 170 MHz MCU.</td></tr>
+  <tr><td>Control</td><td>Digital, average-current-mode inner loop + voltage outer loop</td><td>Inherent current limiting, natural CC mode, removes the LC double pole from the voltage loop. Programmability for the modes.</td></tr>
+  <tr><td>Overcurrent protection</td><td>Analog comparator → latch → driver enable</td><td>Works in about a microsecond and works even if firmware crashes or is being debugged.</td></tr>
+  <tr><td>MCU</td><td>STM32G474-class</td><td>High-resolution PWM timer with dead-time and fault inputs, fast ADCs, internal comparators/DACs, USB. A Nucleo-G474RE board exists for early firmware.</td></tr>
+  <tr><td>PCB</td><td>4 layers</td><td>A solid ground plane directly under the power stage (layer 2) shrinks the hot-loop inductance and gives every signal a clean return.</td></tr>
+</table>
+
+<h3>3.2 Two-revision strategy</h3>
+<div class="box tip"><b class="t">Recommended:</b> build <b>Rev A</b> as the power board only, with a header that plugs into a Nucleo-G474RE development board. That way a soldering mistake on the MCU cannot block your power-stage work, and you can debug firmware with the full Nucleo tooling. Build <b>Rev B</b> with the MCU, UI and all lessons from Rev A integrated. Two revisions also give you a real "what I changed and why" story for interviews.</div>
+<h4>Rev A ↔ Nucleo-G474RE interface rules</h4>
+<ul>
+  <li>Keep the current-sense amplifier, comparators, fault latch and gate driver on the power board. Only buffered, low-impedance signals cross the connector: PWM_H, PWM_L, LATCH_CLR, FAULT, ISNS, VOUT_SNS, VOUT_OVP (for the tracking comparator), VIN_SNS, three NTCs and ground. Never send the millivolt shunt signals or the gate signals across it.</li>
+  <li>Use a board-to-board connector that mates with the Nucleo's Morpho headers, not jumper wires. Put a ground pin beside every fast signal (PWM, FAULT); the Nucleo's ground becomes the control ground.</li>
+  <li>PWM: HRTIM timer A outputs (CHA1/CHA2, PA8/PA9 in the STM32G474 alternate-function table). Confirm in the MCU datasheet and the Nucleo-64 user manual that both reach the headers and are not shared with an on-board function or isolated by an open solder bridge.</li>
+  <li>Faults: the external latch output goes to an HRTIM fault input pin (FLTx). The second OCP channel, the tracking OVP and the input-OV trip use the internal comparator → HRTIM fault path, which needs no output pin, but each comparator <i>input</i> must land on a comparator-capable pin.</li>
+  <li>Check how VREF+ is connected on the Nucleo before trusting absolute ADC accuracy (Appendix D.6).</li>
+  <li>Set the Nucleo's power-source jumper deliberately, and check for back-powering with only USB connected (risk R-15).</li>
+</ul>
+
+<!-- ============================ 4 ============================ -->
+<h2>4. Power stage design</h2>
+
+<h3>4.1 Duty cycle</h3>
+<div class="eq">D = V<sub>out</sub> / V<sub>in</sub> &nbsp;(ideal) &nbsp;&nbsp;·&nbsp;&nbsp; D<sub>max</sub> = 20 / 22 ≈ 0.91 &nbsp;&nbsp;·&nbsp;&nbsp; D<sub>min</sub> = 1 / 28 ≈ 0.036</div>
+<ul>
+  <li>At D<sub>max</sub> the off-time is (1 − 0.91) × 5 µs ≈ 0.45 µs. The bootstrap capacitor recharges during the off-time, so firmware must cap the duty cycle (start with D ≤ 0.94, off-time ≥ 0.3 µs).</li>
+  <li>At D<sub>min</sub> the on-time is about 180 ns. Driver propagation delay and dead time eat into this, so regulation below ~1 V becomes coarse. That is why the specified minimum is 1.0 V.</li>
+  <li>In practice D is slightly above V<sub>out</sub>/V<sub>in</sub> because of resistive drops. The current loop corrects for this automatically.</li>
+</ul>
+
+<h3>4.2 Inductor</h3>
+<p>Peak-to-peak inductor ripple current in a buck:</p>
+<div class="eq">ΔI<sub>L</sub> = (V<sub>in</sub> − V<sub>out</sub>) · D / (f<sub>s</sub> · L) = V<sub>out</sub> (1 − V<sub>out</sub>/V<sub>in</sub>) / (f<sub>s</sub> · L)</div>
+<p>Ripple is worst at D = 0.5 with the highest input voltage: V<sub>in</sub> = 28 V, V<sub>out</sub> = 14 V. Targeting ΔI ≈ 30 % of 4 A (1.2 A):</p>
+<div class="eq">L ≥ (28 − 14)(0.5) / (200 kHz × 1.2 A) ≈ 29 µH &nbsp;→ choose <b>33 µH</b></div>
+<table>
+  <tr><th>Operating point</th><th class="num">D</th><th class="num">ΔI<sub>L</sub> (33 µH)</th><th class="num">Peak current at 4 A</th></tr>
+  <tr><td>28 V → 14 V (worst ripple)</td><td class="num">0.50</td><td class="num">1.06 A</td><td class="num">4.53 A</td></tr>
+  <tr><td>24 V → 20 V (full power)</td><td class="num">0.83</td><td class="num">0.51 A</td><td class="num">4.25 A</td></tr>
+  <tr><td>22 V → 20 V</td><td class="num">0.91</td><td class="num">0.28 A</td><td class="num">4.14 A</td></tr>
+</table>
+<h4>Inductor requirements</h4>
+<ul>
+  <li><b>Inductance:</b> 33 µH, ±20 %. Check how much the inductance drops at your peak current using the manufacturer's L-vs-I curve (profile P1-16).</li>
+  <li><b>Saturation current:</b> ≥ 8 A at 100 °C. The hardware trip is 6 A, and current keeps rising for about a microsecond after the trip while the gates turn off (section 9.2), so the inductor must not saturate below ~7 A.</li>
+  <li><b>RMS (heating) current:</b> ≥ 5 A for ≤ 40 °C rise.</li>
+  <li><b>DCR:</b> ≤ 25 mΩ (each 10 mΩ costs 0.16 W at 4 A).</li>
+  <li><b>Type:</b> shielded, molded or composite core, about 12–15 mm footprint. Shielding matters: an unshielded drum core radiates a magnetic field into nearby traces.</li>
+  <li><b>Core loss:</b> use the manufacturer's online loss calculator at 200 kHz and your ripple. Do not ignore it; it is often 0.1–0.3 W.</li>
+</ul>
+<div class="box iq"><b class="t">Interview angle:</b> "Why 30 % ripple?" Smaller ripple means a bigger, slower inductor and worse load-step response. Larger ripple means higher peak current, more output ripple, more core and AC copper loss, and an earlier transition into discontinuous mode at light load. 20–40 % is the usual compromise.</div>
+
+<h3>4.3 Output capacitors</h3>
+<p>The output capacitance is set by the <b>load-step response</b>, not by ripple. For a load step ΔI<sub>step</sub> and a voltage-loop crossover f<sub>c</sub>, the deviation is roughly:</p>
+<div class="eq">ΔV ≈ ΔI<sub>step</sub> / (2π · f<sub>c</sub> · C<sub>out</sub>) &nbsp;→ &nbsp;2.5 A / (2π × 2 kHz × 460 µF) ≈ 0.43 V</div>
+<p>Ripple is easily met with this capacitance:</p>
+<div class="eq">ΔV<sub>C</sub> = ΔI<sub>L</sub> / (8 f<sub>s</sub> C) = 1.06 / (8 × 200k × 460 µ) ≈ 1.4 mV &nbsp;&nbsp;·&nbsp;&nbsp; ΔV<sub>ESR</sub> = ΔI<sub>L</sub> × ESR = 1.06 × 7.5 mΩ ≈ 8 mV</div>
+<table>
+  <tr><th>Part</th><th>Qty</th><th>Purpose</th><th>Watch out for</th></tr>
+  <tr><td>10 µF, 50 V, X7R, 1210</td><td>4</td><td>High-frequency ripple and switching spikes, placed right at the inductor/shunt output</td><td>DC-bias derating: a 10 µF 50 V X7R may be only 4–6 µF at 20 V. Use the manufacturer's curve (Murata SimSurfing or similar)</td></tr>
+  <tr><td>220 µF, 35 V, polymer (aluminum or tantalum polymer), ESR ≈ 15 mΩ</td><td>2</td><td>Bulk energy for load steps; ESR provides some loop damping</td><td>Ripple current rating; voltage derating (≤ 80 % of rating for polymer); surge current into a short</td></tr>
+</table>
+<div class="eq">LC double pole: f<sub>0</sub> = 1 / (2π √(L C)) = 1 / (2π √(33 µH × 460 µF)) ≈ 1.3 kHz &nbsp;&nbsp;·&nbsp;&nbsp; ESR zero ≈ 1 / (2π × 7.5 mΩ × 440 µF) ≈ 48 kHz</div>
+<div class="box warn"><b class="t">Known trade-off, worth explaining in interviews:</b> a large output capacitor stores ½CV² = ½ × 460 µF × 20² ≈ <b>92 mJ</b> at 20 V. Constant-current mode cannot limit the current that this capacitor dumps into a short or into an LED string connected while the output is live. Real bench supplies have the same weakness. Mitigation: connect loads before enabling the output in CC mode, and document it.</div>
+
+<h3>4.4 Input capacitors</h3>
+<p>The input capacitor supplies the pulsed current of the high-side switch. Its RMS current is worst at D = 0.5:</p>
+<div class="eq">I<sub>Cin,rms</sub> = I<sub>out</sub> √(D (1 − D)) = 4 × 0.5 = <b>2.0 A</b></div>
+<div class="eq">Input voltage ripple at the FETs: ΔV<sub>in</sub> ≈ I<sub>out</sub> D (1 − D) / (f<sub>s</sub> C<sub>in,eff</sub>) = 4 × 0.25 / (200k × 12 µF) ≈ 0.42 V p-p</div>
+<ul>
+  <li><b>Ceramic:</b> 6 × 4.7 µF, 50 V, X7R, 1210 (≈ 12 µF effective at 24 V). These form the hot loop and must sit <b>directly</b> beside the FETs (section 12).</li>
+  <li><b>Bulk:</b> 1 × 220 µF, 50 V, low-ESR aluminum electrolytic with ripple-current rating ≥ 1 A. Its ESR damps the resonance between the input cable inductance and the ceramics (risk R-11). Keep that ESR roughly in the 0.1–0.5 Ω range: the resistance <i>is</i> the damping, so do not "upgrade" it to an ultra-low-ESR polymer part (Appendix D.7).</li>
+  <li><b>Small high-frequency capacitor:</b> 1 × 100 nF, 0402 or 0603, right at the high-side drain to catch the highest-frequency content.</li>
+</ul>
+
+<h3>4.5 MOSFETs</h3>
+<table>
+  <tr><th>Requirement</th><th>Value</th><th>Reason</th></tr>
+  <tr><td>V<sub>DS</sub> rating</td><td>60 V</td><td>28 V input + switch-node overshoot (≈ 11 V, section 6) ≈ 39 V in normal operation. During an input surge the TVS can hold V<sub>in</sub> at up to ≈ 53 V, and 11 V of ringing on top would exceed 60 V. The 32 V hardware input-OV trip therefore stops switching before the TVS conducts, so the FETs see only static stress of ≤ 53 V (Appendix D.3). Fallback if T-14 or T-22 show a violation: 80 V parts, at some R<sub>DS(on)</sub> · Q<sub>g</sub> cost.</td></tr>
+  <tr><td>R<sub>DS(on)</sub> at V<sub>GS</sub> = 10 V</td><td>≤ 7 mΩ (≈ 10 mΩ at 100 °C)</td><td>Keeps conduction loss ≈ 0.13 W in the high-side FET at full load</td></tr>
+  <tr><td>Total gate charge Q<sub>g</sub></td><td>≤ 25 nC</td><td>Faster switching and lower driver loss. R<sub>DS(on)</sub> and Q<sub>g</sub> trade off; the figure of merit R<sub>DS(on)</sub> × Q<sub>g</sub> helps compare parts</td></tr>
+  <tr><td>Reverse recovery Q<sub>rr</sub> (body diode)</td><td>low, ≤ 30 nC if possible</td><td>Q<sub>rr</sub> of the low-side body diode is dumped into the high-side FET at every turn-on</td></tr>
+  <tr><td>Package</td><td>5 × 6 mm power DFN (SO-8 FL / PowerPAK class)</td><td>Low package inductance, bottom-side thermal pad into copper</td></tr>
+  <tr><td>Threshold V<sub>GS(th)</sub></td><td>2–4 V</td><td>Too low a threshold invites Miller-induced turn-on (section 6.4)</td></tr>
+</table>
+<p>The same part can be used for high and low side. In a buck with high duty cycle, the high-side FET carries current most of the time, so its conduction loss dominates; at low duty cycle the low-side FET dominates. Using the same part keeps the BOM simple.</p>
+
+<h3>4.6 Gate driver and bootstrap</h3>
+<ul>
+  <li><b>Driver:</b> a 100 V-class half-bridge driver with bootstrap supply, ≥ 2 A peak, an <b>enable</b> pin and <b>input interlock</b> (refuses to turn both outputs on together). The TI UCC27282 is an example of this class; confirm the features in its datasheet.</li>
+  <li><b>Driver supply:</b> 10–12 V. A higher gate voltage lowers R<sub>DS(on)</sub>; the 12 V auxiliary rail feeds it.</li>
+  <li><b>Bootstrap capacitor:</b> TI SLUA618A Eq. 31 gives the minimum: C<sub>BST,min</sub> = (Q<sub>G</sub> + Q<sub>RR</sub> + I<sub>BST</sub> t<sub>ON,max</sub>) / (V<sub>BST</sub> − V<sub>UVLO</sub>). With Q<sub>g</sub> = 20 nC, I<sub>BST</sub> ≈ 1 mA, t<sub>ON,max</sub> ≈ 4.7 µs and 3 V allowed droop, that is ≈ 8 nF. Use <b>220 nF</b> (X7R, 25 V) so droop stays small, and a low-leakage bootstrap diode (internal or external fast diode).</li>
+  <li><b>Gate resistors:</b> start with 4.7 Ω turn-on and a diode plus 1 Ω for fast turn-off. These set the switching speed, so they are your main dv/dt control knob (section 6).</li>
+  <li><b>Pull-downs:</b> 10 kΩ gate-to-source on each FET and pull-downs on the driver inputs, so the FETs stay off while the MCU is in reset.</li>
+</ul>
+
+<h3>4.7 Dead time</h3>
+<p>Both FETs must never conduct together (shoot-through). Between switching edges both are off and the inductor current flows through the low-side body diode. Too little dead time risks shoot-through; too much wastes power in the body diode and increases Q<sub>rr</sub> loss.</p>
+<ul>
+  <li>Start at <b>50 ns</b> on both edges, set in the MCU's PWM timer.</li>
+  <li>Tune on the scope: look at the switch node. A step to about −0.7 V before the rising edge shows body-diode conduction (dead time can shrink). A current spike or V<sub>in</sub> dip at the edge suggests overlap.</li>
+  <li>The driver's interlock is a second line of defense; firmware dead time is the first.</li>
+</ul>
+
+<!-- ============================ 5 ============================ -->
+<h2>5. Losses, efficiency and thermal design</h2>
+
+<h3>5.1 Loss budget (24 V in, 20 V / 4 A out, D = 0.83)</h3>
+<table>
+  <tr><th>Loss</th><th>Formula</th><th>Assumptions</th><th class="num">Estimate</th></tr>
+  <tr><td>High-side conduction</td><td>I<sup>2</sup> R<sub>DS(on)</sub> D</td><td>10 mΩ hot</td><td class="num">0.13 W</td></tr>
+  <tr><td>Low-side conduction</td><td>I<sup>2</sup> R<sub>DS(on)</sub> (1 − D)</td><td>10 mΩ hot</td><td class="num">0.03 W</td></tr>
+  <tr><td>High-side switching overlap</td><td>½ V<sub>in</sub> I (t<sub>r</sub> + t<sub>f</sub>) f<sub>s</sub></td><td>t<sub>r</sub> + t<sub>f</sub> = 30 ns</td><td class="num">0.29 W</td></tr>
+  <tr><td>Output-capacitance (C<sub>oss</sub>) loss</td><td>½ C<sub>oss</sub> V<sub>in</sub><sup>2</sup> f<sub>s</sub> per FET</td><td>400 pF each</td><td class="num">0.05 W</td></tr>
+  <tr><td>Body diode during dead time</td><td>2 V<sub>F</sub> I t<sub>dt</sub> f<sub>s</sub></td><td>0.8 V, 40 ns</td><td class="num">0.05 W</td></tr>
+  <tr><td>Reverse recovery</td><td>V<sub>in</sub> Q<sub>rr</sub> f<sub>s</sub></td><td>25 nC</td><td class="num">0.12 W</td></tr>
+  <tr><td>Gate drive</td><td>2 Q<sub>g</sub> V<sub>drv</sub> f<sub>s</sub></td><td>20 nC, 12 V</td><td class="num">0.10 W</td></tr>
+  <tr><td>Inductor copper (DC)</td><td>I<sup>2</sup> DCR</td><td>20 mΩ</td><td class="num">0.32 W</td></tr>
+  <tr><td>Inductor core + AC copper</td><td>vendor calculator</td><td>estimate</td><td class="num">0.15 W</td></tr>
+  <tr><td>Current shunt</td><td>I<sup>2</sup> R</td><td>5 mΩ</td><td class="num">0.08 W</td></tr>
+  <tr><td>Input capacitor ESR</td><td>I<sub>rms</sub><sup>2</sup> ESR</td><td>1.5 A, 5 mΩ</td><td class="num">0.01 W</td></tr>
+  <tr><td>Reverse-polarity FET</td><td>I<sub>in</sub><sup>2</sup> R<sub>DS(on)</sub></td><td>3.6 A, 5 mΩ</td><td class="num">0.07 W</td></tr>
+  <tr><td>PCB copper</td><td>estimate</td><td></td><td class="num">0.10 W</td></tr>
+  <tr><td>Auxiliary power (MCU, OLED, LEDs, driver bias)</td><td>estimate</td><td></td><td class="num">0.60 W</td></tr>
+  <tr><td>RC snubber (if fitted, section 6.3)</td><td>C<sub>s</sub> V<sub>in</sub><sup>2</sup> f<sub>s</sub></td><td>1.2 nF</td><td class="num">0.14 W</td></tr>
+  <tr><th colspan="3">Total</th><th class="num">≈ 2.1 W (2.2 W with snubber) → η ≈ 97 %</th></tr>
+</table>
+<div class="box iq"><b class="t">This estimate is optimistic on purpose.</b> Real switching times are longer than datasheet figures, R<sub>DS(on)</sub> rises with temperature, ringing adds loss, and AC resistance of copper is higher than DC. Real boards typically land 1–3 points lower, which is why the target is 94 %. The comparison between this table and your measurement, and your explanation of the gap, is one of the most valuable things in your report.</div>
+<p><b>Light load:</b> the fixed losses (auxiliary power, gate drive, C<sub>oss</sub>, core loss from ripple) do not shrink with load. At 5 V / 0.5 A (2.5 W out) they dominate, and efficiency may fall to 60–70 %. Measure the full efficiency curve, not only the peak.</p>
+
+<h3>5.2 Thermal design</h3>
+<table>
+  <tr><th>Hot spot</th><th class="num">Loss</th><th>Cooling path</th><th>Check</th></tr>
+  <tr><td>High-side FET</td><td class="num">≈ 0.5 W</td><td>Thermal pad → ≥ 6 × 0.3 mm vias → inner and bottom copper planes</td><td>With ≈ 40 °C/W on a good 4-layer layout: +20 °C. Verify with thermal camera</td></tr>
+  <tr><td>Low-side FET</td><td class="num">≈ 0.15 W</td><td>Same as above</td><td>Hotter at low duty cycle (low V<sub>out</sub>, high current)</td></tr>
+  <tr><td>Inductor</td><td class="num">≈ 0.5 W</td><td>Its own body + pads; keep pads wide</td><td>Compare with datasheet temperature-rise rating</td></tr>
+  <tr><td>Shunt</td><td class="num">0.08 W</td><td>2512 package, wide pads</td><td>Shunt drift with temperature affects current accuracy</td></tr>
+  <tr><td>Reverse-polarity FET</td><td class="num">0.07 W</td><td>Copper pour</td><td>Fine unless a cheap high-R<sub>DS(on)</sub> part is substituted</td></tr>
+  <tr><td>Input/output connectors</td><td class="num">varies</td><td>Contact resistance</td><td>Often a forgotten hot spot: check with the thermal camera</td></tr>
+</table>
+<ul>
+  <li>Datasheet θ<sub>JA</sub> is measured on a standard JEDEC test board and rarely matches your board (TI SPRA953D explains why). Use it only as a first estimate; measure the real case temperature and estimate junction temperature from θ<sub>JC</sub> or Ψ<sub>JT</sub>.</li>
+  <li>Place the NTC thermistors as close as possible to the FET thermal pads and the inductor, on the same copper, so they track the real hot spot.</li>
+  <li>Keep temperature-sensitive parts (current-sense amplifier, voltage reference, MCU crystal, electrolytic capacitors) away from the hot zone.</li>
+</ul>
+
+<!-- ============================ 6 ============================ -->
+<h2>6. Switching behavior: di/dt, dv/dt and ringing</h2>
+
+<h3>6.1 The hot loop (di/dt)</h3>
+<p>In a buck, the input current is pulsed: it jumps between zero and the inductor current at every switching edge. The loop that carries this abruptly changing current is the <b>hot loop</b>: input ceramic capacitor → high-side FET → switch node → low-side FET → ground → back to the capacitor. The inductor current itself is continuous, so the output side is calm. Every nanohenry of hot-loop inductance turns di/dt into a voltage spike: V = L · di/dt.</p>
+
+<figure>
+<svg viewBox="-20 0 580 230" width="80%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <style>.w{stroke:#1d2330;stroke-width:2;fill:none} .h{stroke:#c0392b;stroke-width:3;fill:none;stroke-dasharray:7 4} text{fill:#1d2330}</style>
+  <path class="w" d="M40 30 H200 M200 30 V70 M200 110 V130 M200 150 V170 M200 200 V210 H40 M40 30 V100 M40 130 V210"/>
+  <line x1="25" y1="102" x2="55" y2="102" stroke="#1d2330" stroke-width="2"/><line x1="25" y1="112" x2="55" y2="112" stroke="#1d2330" stroke-width="2"/>
+  <path class="w" d="M40 112 V130"/><text x="-6" y="110">C</text><text x="3" y="114" font-size="8">in</text>
+  <rect x="185" y="70" width="30" height="40" fill="#fdf0e3" stroke="#b8752a" stroke-width="1.5"/><text x="222" y="94">Q<tspan font-size="8" dy="3">HS</tspan></text>
+  <rect x="185" y="150" width="30" height="50" fill="#fdf0e3" stroke="#b8752a" stroke-width="1.5"/><text x="222" y="178">Q<tspan font-size="8" dy="3">LS</tspan></text>
+  <circle cx="200" cy="140" r="4" fill="#1d2330"/><path class="w" d="M200 130 V150"/>
+  <path class="w" d="M200 140 H300"/>
+  <path d="M300 140 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0" stroke="#1d2330" stroke-width="2" fill="none"/><text x="318" y="122">L (current continuous)</text>
+  <path class="w" d="M380 140 H470 V160"/><line x1="455" y1="162" x2="485" y2="162" stroke="#1d2330" stroke-width="2"/><line x1="455" y1="172" x2="485" y2="172" stroke="#1d2330" stroke-width="2"/><path class="w" d="M470 172 V210 H200"/><text x="490" y="170">C<tspan font-size="8" dy="3">out</tspan></text>
+  <text x="232" y="136">switch node</text>
+  <path class="h" d="M60 45 H180 V200 H60 Z"/>
+  <text x="70" y="65" fill="#c0392b" font-weight="600">hot loop</text><text x="70" y="80" fill="#c0392b">pulsed current,</text><text x="70" y="94" fill="#c0392b">keep area tiny</text>
+</svg>
+<figcaption>Figure 2. The hot loop of a buck converter (red dashed). Its area, not trace length alone, sets its inductance.</figcaption>
+</figure>
+
+<h3>6.2 Switch-node ringing</h3>
+<p>When the high-side FET turns on, the hot-loop inductance (L<sub>loop</sub>) resonates with the low-side FET's output capacitance (C<sub>oss</sub>):</p>
+<div class="eq">f<sub>ring</sub> = 1 / (2π √(L<sub>loop</sub> C<sub>oss</sub>)) &nbsp;&nbsp;·&nbsp;&nbsp; Z<sub>0</sub> = √(L<sub>loop</sub> / C<sub>oss</sub>) &nbsp;&nbsp;·&nbsp;&nbsp; overshoot ≈ I · Z<sub>0</sub></div>
+<p>With a good layout, L<sub>loop</sub> ≈ 3 nH and C<sub>oss</sub> ≈ 400 pF: f<sub>ring</sub> ≈ 145 MHz, Z<sub>0</sub> ≈ 2.7 Ω, overshoot ≈ 4 A × 2.7 Ω ≈ 11 V. At 24 V in, the switch node peaks near 35 V. With a careless layout (10–15 nH), the overshoot doubles. This is why the FETs are rated 60 V.</p>
+
+<h3>6.3 RC snubber design (measured, not guessed)</h3>
+<ol>
+  <li>Measure the ringing frequency f<sub>1</sub> on the switch node (ground spring, not the long ground lead: risk R-14).</li>
+  <li>Solder a known capacitor C<sub>add</sub> across the low-side FET (drain to source) and adjust it until the frequency halves to f<sub>2</sub> = f<sub>1</sub>/2. Then C<sub>par</sub> = C<sub>add</sub> / 3.</li>
+  <li>Compute the loop inductance: L<sub>par</sub> = 1 / ((2π f<sub>1</sub>)<sup>2</sup> C<sub>par</sub>).</li>
+  <li>Snubber resistor R<sub>s</sub> ≈ √(L<sub>par</sub> / C<sub>par</sub>) (≈ 2.7 Ω in the example). Snubber capacitor C<sub>s</sub> ≈ 3–4 × C<sub>par</sub> (≈ 1.2–1.5 nF).</li>
+  <li>Snubber loss ≈ C<sub>s</sub> V<sub>in</sub><sup>2</sup> f<sub>s</sub> ≈ 1.2 nF × 24<sup>2</sup> × 200 kHz ≈ 0.14 W. Use a 0805 or 1206 resistor rated ≥ 0.25 W, placed tight across the low-side FET.</li>
+  <li>Capture before/after waveforms for your report.</li>
+</ol>
+<p>Leave the snubber footprint on the board but unpopulated at first. Measure without it, then design it. That sequence is the story interviewers want.</p>
+
+<h3>6.4 dv/dt effects</h3>
+<ul>
+  <li><b>Miller-induced turn-on:</b> when the high side turns on fast, the switch node rises at several V/ns. The current C<sub>gd</sub> · dv/dt flows into the low-side gate through the gate-drive path and can lift V<sub>GS</sub> above threshold, causing brief shoot-through. Keep the low-side turn-off path low-impedance (driver sink + small resistor), keep its gate loop tight, and check V<sub>GS(th)</sub> at high temperature, where it is lower.</li>
+  <li><b>Capacitive coupling:</b> the switch node is a large dv/dt source. Any trace or copper near it picks up noise through stray capacitance. Keep the switch-node copper area as small as the current allows, and route feedback and sense traces far from it on the other side of a ground plane.</li>
+  <li><b>Switching speed knob:</b> a larger gate resistor slows dv/dt and di/dt, reducing ringing and EMI but increasing switching loss. Record the trade-off: measure efficiency and overshoot at two gate-resistor values.</li>
+  <li><b>Bootstrap and driver ground:</b> the driver's HS pin rides on the switch node. Its decoupling and bootstrap capacitors must connect with short, direct traces.</li>
+</ul>
+
+<!-- ============================ 7 ============================ -->
+<h2>7. Sensing</h2>
+<h3>7.1 Inductor current</h3>
+<ul>
+  <li><b>Shunt:</b> 5 mΩ, 1 %, 2512, ≥ 1 W, low-TCR, in series between the inductor and the output capacitors. It sees the full inductor current including ripple.</li>
+  <li><b>Amplifier:</b> a bidirectional current-sense amplifier whose common-mode range covers 0–20 V (including a shorted output), such as the TI INA240 family. Use <b>gain 50 V/V (INA240A2)</b> with its reference driven to <b>0.825 V</b> from a low-impedance source, such as an op-amp follower on a divider from the ADC reference (the REF pins load their source; check the datasheet's REF requirements). That gives 0.25 V/A, a range of about −3.3 … +9.7 A and 3.2 mA per ADC LSB, covering the 6 A trip with its overshoot, the −1 A energy-return limit and the light-load ripple. OCP threshold: 0.825 V + 6 A × 0.25 V/A = 2.325 V (Appendix D.4).</li>
+  <li><b>What the amplifier is <i>not</i> needed for:</b> the shunt sits on the output side of the inductor, so its common-mode voltage is V<sub>out</sub>, which is smooth. The INA240's "enhanced PWM rejection" is aimed at in-line motor-phase sensing and buys nothing here. What does matter is its <b>bandwidth (≈ 400 kHz, verify)</b>, which delays both the OCP trip (D.2) and the sampled current (D.5).</li>
+  <li><b>Kelvin connection:</b> route the two sense traces from the inner edges of the shunt pads, as a tight pair, to the amplifier. Do not let load current flow through the sense traces (profile RET-7).</li>
+  <li><b>Sampling:</b> in continuous conduction, the inductor current at the midpoint of the on-time or of the off-time equals its average. Sample in the <b>longer</b> of the two intervals (on-time when D ≥ 0.5, off-time otherwise), so the sample stays far from both edges even at D = 0.036 (on-time ≈ 180 ns) or D = 0.94. Then <b>delay the ADC trigger by the amplifier lag</b> (≈ 0.4 µs; measure it, T-20). Without that delay the sample reads up to ≈ 0.23 A off, depending on the operating point (Appendix D.5). In DCM (diode emulation) a single sample no longer equals the average: one more reason to stay in forced CCM in power-supply mode (R-18).</li>
+</ul>
+<h3>7.2 Voltages</h3>
+<ul>
+  <li><b>Output voltage for control:</b> divider 56 kΩ / 10 kΩ (0.1%), ratio 0.152, 20 V → 3.03 V, with a small RC filter (e.g. 100 Ω / 1 nF) at the ADC pin. Take the top of the divider from the output terminals (Kelvin), not from the middle of a power trace. The divider's Thevenin resistance (56 kΩ ∥ 10 kΩ ≈ 8.5 kΩ) and the 1 nF form an ≈ 18.5 kHz pole, worth ≈ 6° of lag at the 2 kHz voltage crossover: include it in the loop budget (section 8.2).</li>
+  <li><b>Output overvoltage:</b> a <i>separate</i> divider feeds both the external 22 V OVP comparator and the MCU's tracking-OVP comparator, so a broken control divider cannot also disable its own protection.</li>
+  <li><b>Input voltage:</b> divider into the ADC for UVLO/OVP firmware, for feed-forward (compute duty cycle from measured V<sub>in</sub>) and for the energy-return foldback (section 8.1). The same divider also feeds an MCU comparator for the fast 32 V input-overvoltage trip (section 9.4).</li>
+</ul>
+<h3>7.3 Temperature</h3>
+<ul><li>Three 10 kΩ NTC thermistors: high-side FET, low-side FET, inductor. Each forms a divider into the ADC. Convert with a lookup table or the Steinhart–Hart equation.</li></ul>
+
+<!-- ============================ 8 ============================ -->
+<h2>8. Control system</h2>
+<h3>8.1 Structure</h3>
+<div class="eq">V<sub>set</sub> → [voltage PI] → I<sub>ref</sub> (clamped to I<sub>set</sub>) → [current PI] → duty → PWM → power stage → (I<sub>L</sub>, V<sub>out</sub>) measured</div>
+<ul>
+  <li><b>Inner current loop</b> (fast): controls average inductor current. Its plant is approximately V<sub>in</sub> / (s L), an integrator, which is easy to control with a PI. Target crossover <b>≈ 10 kHz</b>.</li>
+  <li><b>Outer voltage loop</b> (slower): its output is the current reference. With the current loop closed, the inductor looks like a current source, so the plant is the output capacitor in parallel with the load: a single pole at 1 / (2π R C) (≈ 69 Hz at 5 Ω). Target crossover <b>≈ 2 kHz</b>.</li>
+  <li><b>Constant-current mode comes free:</b> clamp I<sub>ref</sub> at the user's I<sub>set</sub>. When the load demands more, the voltage loop saturates the clamp and the converter becomes a current source. Use <b>anti-windup</b> on the voltage integrator so it recovers cleanly when the load is removed.</li>
+  <li><b>Lower current limit (energy-return limit):</b> clamp I<sub>ref</sub> to [I<sub>neg</sub>, I<sub>set</sub>], with I<sub>neg</sub> = −1.0 A while V<sub>in</sub> &lt; 29 V, folding back linearly to 0 A at 30 V. In forced CCM the converter can run backwards: without this clamp, lowering the setpoint pumps the output capacitors' energy into the input capacitors and can lift V<sub>in</sub> to ≈ 36–39 V (risk R-19, Appendix D.1). With the clamp, the excess energy stays in C<sub>out</sub> and drains through the load or the auxiliary supply.</li>
+  <li><b>Input feed-forward:</b> add D<sub>ff</sub> = V<sub>out</sub>/V<sub>in</sub> (measured) to the current-loop output so the loop only corrects the error. This improves line-transient rejection.</li>
+</ul>
+
+<h3>8.2 Digital delay and its cost</h3>
+<p>A digital loop samples, computes, and updates the PWM one period later. The total effective delay is about 1.5 switching periods (sample-and-compute plus the zero-order hold of the PWM): ≈ 7.5 µs at 200 kHz. Delay adds phase lag that grows with frequency:</p>
+<div class="eq">phase lag = 360° × f × t<sub>delay</sub> &nbsp;→ &nbsp;at 10 kHz: 360 × 10k × 7.5 µs ≈ 27°</div>
+<p>That 27° comes straight out of your phase margin, which is why the current loop is placed at ~10 kHz (f<sub>s</sub>/20) and not higher. This is a classic interview question (profile P2-6).</p>
+<p>The analog poles belong in the same budget: the voltage-feedback filter (≈ 18.5 kHz, section 7.2) costs ≈ 6° at the 2 kHz voltage crossover; the current-sense amplifier (≈ 400 kHz) costs ≈ 1.4° at the 10 kHz current crossover, and delaying the ADC trigger by its lag (section 13) adds about another 1.4°.</p>
+
+<h3>8.3 Design procedure</h3>
+<ol>
+  <li>Write the plant transfer functions using the component values from section 4 (use effective, DC-biased capacitance).</li>
+  <li>Design both PI controllers in the continuous domain (MATLAB, Python, or by hand), including the delay as e<sup>−s t<sub>d</sub></sup> or a Padé approximation. Target phase margin ≥ 45°, gain margin ≥ 6 dB.</li>
+  <li>Discretize (Tustin or backward Euler) at the loop's sample rate. Check the discrete version still has the margins.</li>
+  <li>Simulate a load step and a setpoint step (LTspice with an average model, or PLECS/Simulink if available).</li>
+  <li>Implement in firmware in fixed point or single-precision float (the STM32G4 has an FPU). Log the loop variables over USB.</li>
+  <li>Measure on hardware: load-step response at several operating points. Optionally inject a small sine into the reference and measure the loop gain directly (frequency-response analysis), which is excellent report material.</li>
+</ol>
+
+<h3>8.4 Operating modes</h3>
+<table>
+  <tr><th>Mode</th><th>Behavior</th><th>Notes</th></tr>
+  <tr><td>CV</td><td>Regulates V<sub>set</sub>; current limited to I<sub>set</sub></td><td>Default mode</td></tr>
+  <tr><td>CC</td><td>Regulates I<sub>set</sub>; voltage limited to V<sub>set</sub></td><td>For LEDs, plating, battery bulk charge. Mind the stored output energy (section 4.3)</td></tr>
+  <tr><td>Auto CV↔CC</td><td>Crossover by clamp, LED shows active mode</td><td>Log the transition; show it in the report</td></tr>
+  <tr><td>Battery charge (<b>Rev B</b>)</td><td>CC until V<sub>term</sub>, then CV until current &lt; I<sub>term</sub>, then off</td><td>Deferred to Rev B. Requires the reverse-current protection (risk R-9) proven on Rev A, and a configured chemistry profile. Start with a lead-acid or a protected Li-ion pack</td></tr>
+  <tr><td>Soft start</td><td>V<sub>ref</sub> ramps from present V<sub>out</sub> to V<sub>set</sub></td><td>Starting the ramp from the measured output handles a pre-charged output</td></tr>
+  <tr><td>Down-programming</td><td>V<sub>ref</sub> ramps down; negative current limited by the energy-return clamp (section 8.1)</td><td>At no load the first ≈ 31 mJ goes into the input capacitors (24 → 29 V); the rest drains through the ≈ 0.6 W auxiliary load. Target 20 → 5 V in ≤ 200 ms (D.1)</td></tr>
+</table>
+
+<!-- ============================ 9 ============================ -->
+<h2>9. Protection system</h2>
+<p>Protection is organized in layers. The fastest layers are pure hardware and do not depend on firmware running correctly.</p>
+
+<h3>9.1 Protection matrix</h3>
+<table>
+  <tr><th>Threat</th><th>Detection</th><th>Action</th><th class="num">Speed</th><th>Layer</th></tr>
+  <tr><td>Output short / overcurrent</td><td>Comparator on current-sense output at 6 A</td><td>Latch → driver EN low → both FETs off; MCU notified; hiccup retry</td><td class="num">≤ 1 µs (budget 0.72 µs, D.2)</td><td>Hardware</td></tr>
+  <tr><td>Overcurrent (second path)</td><td>MCU internal comparator → PWM timer fault input</td><td>Timer forces outputs off in silicon</td><td class="num">&lt; 1 µs</td><td>MCU hardware</td></tr>
+  <tr><td>Sustained overload</td><td>Firmware average current &gt; I<sub>set</sub></td><td>CC regulation (not a fault)</td><td class="num">loop speed</td><td>Firmware</td></tr>
+  <tr><td>Shoot-through</td><td>Prevented, not detected</td><td>Timer dead time + driver interlock</td><td class="num">n/a</td><td>Hardware + firmware</td></tr>
+  <tr><td>Output overvoltage</td><td>Separate divider → (1) external comparator at 22 V, fixed; (2) MCU comparator with DAC threshold tracking V<sub>set</sub> + 1 V → PWM timer fault input; (3) firmware at V<sub>set</sub> + 1 V</td><td>Gates off, latch. Optional: crowbar SCR across output</td><td class="num">≤ 1 µs / ≤ 1 µs / 100 µs</td><td>Hardware, MCU hardware, firmware</td></tr>
+  <tr><td>Input undervoltage</td><td>ADC</td><td>Stop switching below 19.5 V, restart above 20.5 V</td><td class="num">~ 50 µs</td><td>Firmware</td></tr>
+  <tr><td>Input overvoltage / surge</td><td>TVS clamp; MCU comparator at 32 V → PWM timer fault; ADC at 31 V</td><td>Switching stops before the TVS conducts (D.3); TVS absorbs the spike; firmware holds off until V<sub>in</sub> &lt; 30 V</td><td class="num">ns / &lt; 1 µs / 50 µs</td><td>Hardware, MCU hardware, firmware</td></tr>
+  <tr><td>Energy returned to the input (down-programming)</td><td>V<sub>in</sub> ADC</td><td>Negative current limit folds back from −1 A at 29 V to 0 A at 30 V (section 8.1)</td><td class="num">loop speed</td><td>Firmware</td></tr>
+  <tr><td>Reverse input polarity</td><td>Ideal-diode controller</td><td>Series N-FET stays off; nothing conducts</td><td class="num">instant</td><td>Hardware</td></tr>
+  <tr><td>Overtemperature</td><td>3 NTCs</td><td>Derate current limit linearly 85 → 100 °C, shut down at 100 °C, restart below 75 °C</td><td class="num">~ 10 ms</td><td>Firmware</td></tr>
+  <tr><td>Firmware hang</td><td>Independent watchdog</td><td>MCU reset → PWM pins go high-impedance → pull-downs hold FETs off</td><td class="num">~ 10 ms</td><td>Hardware</td></tr>
+  <tr><td>Bootstrap undervoltage</td><td>Driver's internal UVLO</td><td>Driver holds high-side off</td><td class="num">instant</td><td>Hardware</td></tr>
+  <tr><td>Reverse current (battery back-feed; battery mode is Rev B)</td><td>Bidirectional current sense</td><td>Diode-emulation mode (low-side off when current reverses) or output disconnect</td><td class="num">per cycle</td><td>Firmware</td></tr>
+  <tr><td>Overcurrent at input</td><td>Fuse T6.3 A</td><td>Last resort if everything else fails</td><td class="num">ms–s</td><td>Hardware</td></tr>
+</table>
+
+<h3>9.2 Short-circuit behavior in detail</h3>
+<p>During a hard short, the inductor limits how fast current can rise:</p>
+<div class="eq">di/dt = (V<sub>in</sub> − V<sub>out</sub>) / L ≈ 24 V / 33 µH ≈ 0.73 A/µs</div>
+<ul>
+  <li>From a 4.5 A peak, current reaches the 6 A trip in about 2 µs. The trip path has its own delay: amplifier lag ≈ 0.40 µs, blanking RC ≈ 0.15 µs, comparator ≈ 0.08 µs, latch ≈ 0.01 µs, driver enable-to-off ≈ 0.05 µs, FET turn-off ≈ 0.03 µs: about <b>0.72 µs</b> in total (Appendix D.2; verify the amplifier and driver figures for the chosen parts). In the worst case (28 V in, inductance 20 % low, trip 3 % high) the current reaches ≈ <b>7.0 A</b>, still below the inductor's 8 A saturation rating. This is why a <i>sub-microsecond</i> hardware path is required: a firmware loop running every 5–10 µs is too slow and too unreliable. If the bench shows less margin, the biggest lever is a faster current-sense amplifier (≥ 1 MHz bandwidth class).</li>
+  <li><b>Current runaway:</b> with the output shorted, V<sub>out</sub> ≈ 0, so the inductor current barely ramps down during the off-time. Even the minimum on-time adds current every cycle, and average-current control alone cannot stop it. Peak-current tripping plus <b>hiccup mode</b> (stop for ~100 ms, then retry with soft start) solves this. It is a classic converter failure and an excellent interview topic.</li>
+  <li><b>Output capacitor discharge:</b> the 92 mJ in C<sub>out</sub> flows into the short regardless of the converter. It passes through neither the FETs nor the shunt: the shunt sits between the inductor and C<sub>out</sub>, so it measures inductor current, not output current. It does pass through the copper from the capacitors to the posts and through the posts themselves, so size that path for the pulse. The converter therefore cannot see or limit this discharge, which is why CC mode cannot protect a load connected while the output is live (section 4.3). <i>(Corrected in Rev 1.1: Rev 1.0 said this discharge flows through the shunt.)</i></li>
+  <li><b>Leading-edge blanking:</b> at each high-side turn-on, the body diode's reverse recovery causes a current spike. Without blanking, the comparator would trip on every cycle. Add a small RC filter (≈ 100–200 ns) before the comparator, or use the timer's blanking window on the internal comparator path. Too much blanking delays the real trip; measure both. The ≈ 400 kHz amplifier already strongly attenuates a spike lasting a few tens of nanoseconds, so the external RC may end up small or unpopulated: fit the footprint and decide from measurement (R-12).</li>
+</ul>
+
+<h3>9.3 Fault latch logic</h3>
+<ul>
+  <li>The OCP and OVP comparators (open-drain outputs, wired-OR) set a D flip-flop or SR latch. Its output drives the gate driver's enable pin low.</li>
+  <li>The MCU reads the latch and can only <b>clear</b> it after the fault condition is gone and a retry delay has passed. The MCU cannot override an active fault.</li>
+  <li>The latch output also drives the red FAULT LED directly, so a fault is visible even with dead firmware.</li>
+  <li>At power-up the latch starts in the faulted state (via an RC on its preset or reset input), so switching cannot start until firmware is running and deliberately clears it.</li>
+  <li><b>Tracking OVP during a downward setpoint change:</b> the output still sits at the old voltage while it ramps down, so the tracking threshold must not fall with the setpoint. Hold the old threshold until the measured V<sub>out</sub> is within 0.5 V of the new setpoint, then step it down. The external 22 V comparator stays independent of firmware throughout.</li>
+</ul>
+
+<h3>9.4 Input protection details</h3>
+<ul>
+  <li><b>Fuse:</b> T6.3 A slow-blow. Full-load input current at 22 V is ≈ 3.9 A; the slow-blow survives inrush into the bulk capacitor.</li>
+  <li><b>TVS:</b> 33 V standoff, unidirectional, SMB package (SMBJ33A class). Breakdown starts around 37 V; clamping at rated pulse current is ≈ 53 V. That is below the 60 V FET rating only while the FETs are not switching (switching adds ≈ 11 V of ringing). Check the clamp voltage at your expected surge current.</li>
+  <li><b>Fast input-overvoltage trip:</b> V<sub>in</sub> divider → MCU comparator (threshold from an internal DAC) → PWM timer fault input, set at 32 V: above the 31 V firmware threshold and below the TVS's minimum breakdown (≈ 36.7 V). The trip acts within a fraction of a microsecond, while even an undamped hot-plug ring needs ≈ 0.9 µs to climb from 32 V to 37 V (Appendix D.3).</li>
+  <li><b>Reverse polarity:</b> an ideal-diode controller (TI LM74700-Q1 class) driving a 60 V N-FET in the input path. Loss ≈ I<sup>2</sup>R<sub>DS(on)</sub> ≈ 0.07 W, versus ≈ 2 W for a series Schottky.</li>
+  <li><b>Hot-plug spike:</b> connecting a live 24 V supply through a cable onto ceramic capacitors can ring up toward twice the input voltage (risk R-11). The electrolytic's ESR damps it; the TVS clamps what remains. Capture this on the scope during testing.</li>
+</ul>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Status outputs and user interface</h2>
+<h3>10.1 LEDs</h3>
+<table>
+  <tr><th>LED</th><th>Color</th><th>Meaning</th><th>Driven by</th></tr>
+  <tr><td>PWR</td><td>Green</td><td>3.3 V logic rail present</td><td>Directly from 3.3 V rail</td></tr>
+  <tr><td>OUT</td><td>White</td><td>Output enabled and switching</td><td>MCU</td></tr>
+  <tr><td>CV</td><td>Blue</td><td>Voltage loop in control</td><td>MCU</td></tr>
+  <tr><td>CC</td><td>Amber</td><td>Current clamp active</td><td>MCU</td></tr>
+  <tr><td>TEMP</td><td>Amber</td><td>Thermal derating active (slow blink) or overtemperature shutdown (fast blink)</td><td>MCU</td></tr>
+  <tr><td>FAULT</td><td>Red</td><td>Solid: hardware fault latch set. Blink code: fault type (Appendix B)</td><td>Latch output OR MCU</td></tr>
+</table>
+<p>Use 2 mA LED current with high-efficiency LEDs; bright LEDs are distracting on a bench.</p>
+<h3>10.2 Display (128×64 OLED, I²C)</h3>
+<ul>
+  <li>Main screen: set and measured V and I, output power, mode, hottest temperature, efficiency (from measured input and output power).</li>
+  <li>Fault screen: last 8 faults with timestamp, type and the measured value that caused it.</li>
+  <li>Menu: mode select, soft-start time, charge profile, calibration, logging rate.</li>
+  <li>Update the display at ≤ 10 Hz in a low-priority task; it must never delay the control interrupt.</li>
+</ul>
+<h3>10.3 USB / UART interface</h3>
+<ul>
+  <li>Simple text commands, for example <code>VSET 12.00</code>, <code>ISET 1.50</code>, <code>OUT ON</code>, <code>MODE CC</code>, <code>LOG 100</code>.</li>
+  <li>Logging stream: timestamp, V<sub>in</sub>, I<sub>in</sub> (estimated), V<sub>out</sub>, I<sub>out</sub>, duty, temperatures, mode, fault flags, at up to 1 kHz. Write a small Python script on the PC to record and plot it. Your efficiency and thermal plots come from this.</li>
+  <li><b>Ground warning:</b> USB connects the PC ground to the output negative. If you probe with a mains-earthed scope, or connect outputs of two supplies in series, ground currents can flow through USB. Consider a USB isolator (ADuM3160 class) on Rev B.</li>
+</ul>
+
+<!-- ============================ 11 ============================ -->
+<h2>11. Auxiliary power</h2>
+<table>
+  <tr><th>Rail</th><th>Source</th><th>Load</th><th>Notes</th></tr>
+  <tr><td>12 V, ~100 mA</td><td>Small integrated buck from 24 V (60 V-rated input; TI LMR36015 class)</td><td>Gate driver, fan header</td><td>Its own switching noise: keep it away from sense circuits; synchronize or choose a frequency far from 200 kHz harmonics</td></tr>
+  <tr><td>3.3 V, ~150 mA</td><td>Second small buck from 12 V (an LDO from 12 V would dissipate ~1.3 W)</td><td>MCU, current-sense amp, comparators, OLED, LEDs</td><td>Add a ferrite bead + capacitor filter for the analog supply (VDDA) and ADC reference</td></tr>
+  <tr><td>Reference</td><td>Precision 3.0 V or 2.5 V reference IC (optional)</td><td>ADC reference</td><td>Needed to meet the ±0.2 % voltage target over temperature (Appendix D.6). Rev A on the Nucleo: check how VREF+ is connected; if it is tied to the 3.3 V supply, correct ratiometrically with the internal VREFINT channel</td></tr>
+</table>
+<p>Power-up sequence: the logic rails come up first, the fault latch holds the driver disabled, firmware initializes and self-tests, then the output stays off until the user enables it.</p>
+
+<!-- ============================ 12 ============================ -->
+<h2>12. PCB design and layout rules</h2>
+<h3>12.1 Stackup (4 layers, 1.6 mm, 1 oz outer / 0.5–1 oz inner)</h3>
+<table>
+  <tr><th>Layer</th><th>Use</th></tr>
+  <tr><td>L1 (top)</td><td>Power stage components and power pours, signal routing in the control area</td></tr>
+  <tr><td>L2</td><td><b>Solid ground plane, no splits</b>, directly under the hot loop. This is the single most effective layout decision</td></tr>
+  <tr><td>L3</td><td>Signals and secondary power (12 V, 3.3 V); keep clear of the area under the switch node</td></tr>
+  <tr><td>L4 (bottom)</td><td>Ground pour, thermal copper under the FETs, a few signal routes</td></tr>
+</table>
+
+<h3>12.2 Floorplan</h3>
+<ul>
+  <li>Power flows in a straight line along one edge: input connector → protection → input caps → FETs → inductor → shunt → output caps → output posts.</li>
+  <li>The control area (MCU, comparators, current-sense amplifier, aux supplies, UI) sits on the opposite side, away from the switch node and inductor.</li>
+  <li>The current-sense amplifier sits next to the shunt, with its output (a low-impedance analog signal) traveling to the MCU, not the raw millivolt-level sense traces.</li>
+</ul>
+
+<h3>12.3 Power-stage placement (you do this part yourself)</h3>
+<ol>
+  <li>Place the high-side and low-side FETs next to each other.</li>
+  <li>Place the input ceramics (and the 100 nF) so each capacitor connects from the high-side drain to the low-side source with the shortest possible path, on the same layer. The loop should fit inside roughly 10 × 10 mm.</li>
+  <li>Put many vias from the low-side source and the capacitor ground pads into L2, right at the pads, so the return current flows on L2 directly under the loop (this cancels field and lowers inductance).</li>
+  <li>Place the gate driver within ~10 mm of the FETs, with its VDD and bootstrap capacitors at its pins. Route each gate and its return (source or switch node) as a close pair.</li>
+  <li>Keep the switch node a compact pour just large enough for the current and the inductor pad. No ground or signal copper under it on L3.</li>
+  <li>Place the inductor, then the shunt, then the output capacitors. Output ceramic capacitors go right after the shunt.</li>
+  <li>Place the snubber (R + C) directly across the low-side FET.</li>
+</ol>
+
+<h3>12.4 Routing rules (good jobs for the autorouter, once net classes are set)</h3>
+<table>
+  <tr><th>Net class</th><th>Width / clearance</th><th>Nets</th></tr>
+  <tr><td>POWER_HI</td><td>Pours; ≥ 3 mm if traces; 0.5 mm clearance</td><td>VIN, VIN_PROT, SW, VOUT, PGND (check widths with an IPC-2152 calculator)</td></tr>
+  <tr><td>GATE</td><td>0.4 mm, short, paired with return</td><td>GH, GL, HS, BOOT</td></tr>
+  <tr><td>SENSE</td><td>0.2 mm, differential pair, Kelvin to shunt</td><td>ISNS+, ISNS−, VOUT_SNS</td></tr>
+  <tr><td>AUX</td><td>0.5 mm</td><td>12V, 3V3</td></tr>
+  <tr><td>Default</td><td>0.2 mm / 0.2 mm</td><td>All logic signals</td></tr>
+</table>
+<ul>
+  <li>Never route sense, feedback or ADC traces under or next to the switch node or inductor.</li>
+  <li>Feedback divider: place it near the MCU's ADC pin, and route the high-impedance midpoint short.</li>
+  <li>Stitch ground pours with vias every ~5 mm, and around the board edge.</li>
+  <li>Use thermal reliefs on hand-soldered ground pads, but solid connections (or wide spokes) on high-current pads.</li>
+</ul>
+
+<h3>12.5 Test points and probing</h3>
+<ul>
+  <li>Switch node with a <b>ground-spring pad</b> right beside it (a test point + ground pad spaced for the probe tip and spring).</li>
+  <li>Both gate-to-source voltages (low side directly; high side needs a differential or isolated measurement because its source moves).</li>
+  <li>V<sub>in</sub> at the FETs, V<sub>out</sub> at the terminals, current-sense amplifier output, comparator outputs, fault latch, 12 V, 3.3 V, PWM inputs to the driver.</li>
+  <li>A footprint for a second shunt or a wire loop in the input path to allow measuring input current with a current probe.</li>
+</ul>
+
+<h3>12.6 Review checkpoints</h3>
+<ol>
+  <li>After schematic: <code>pcb-design-review</code> schematic gate (power tree, ratings, fault states, pin mapping).</li>
+  <li>After placement, before routing: placement gate. Trace the hot loop and every decoupling loop on the actual footprints.</li>
+  <li>Before ordering: DRC with zone refill, Gerber inspection in a viewer, BOM/CPL check, release review.</li>
+</ol>
+
+<!-- ============================ 13 ============================ -->
+<h2>13. Firmware architecture</h2>
+<table>
+  <tr><th>Context</th><th>Rate</th><th>Work</th><th>Budget</th></tr>
+  <tr><td>Control ISR (triggered by ADC end of conversion)</td><td>200 kHz</td><td>Read I<sub>L</sub>, V<sub>out</sub>, V<sub>in</sub>; run current PI; update duty; every 4th call run voltage PI</td><td>≤ 2 µs of the 5 µs period</td></tr>
+  <tr><td>Fault ISR</td><td>event</td><td>Record fault type and measured values; start hiccup timer</td><td>short</td></tr>
+  <tr><td>Supervisor task</td><td>1 kHz</td><td>Temperatures, derating, UVLO/OVP, mode logic, soft start, watchdog refresh</td><td></td></tr>
+  <tr><td>UI task</td><td>10–50 Hz</td><td>Encoder, buttons, OLED, LEDs</td><td></td></tr>
+  <tr><td>Comms task</td><td>background</td><td>USB commands and logging</td><td></td></tr>
+</table>
+<ul>
+  <li><b>Timer and ADC sync:</b> trigger the ADC from the PWM timer at the middle of the longer switching interval plus the measured amplifier lag (section 7.1), switching between on-time and off-time sampling as D crosses 0.5 (with hysteresis). The ADC end-of-conversion triggers the control ISR. This fixed timing is what makes the delay model in section 8.2 valid; check that the later trigger still leaves the ISR its 2 µs budget before the next PWM update.</li>
+  <li><b>State machine:</b> INIT → SELFTEST → IDLE (output off) → SOFTSTART → RUN (CV/CC) → FAULT → RETRY or LOCKOUT. Only one place in the code enables the PWM outputs.</li>
+  <li><b>Self-test at boot:</b> check rails, read the fault latch, verify sensor readings are plausible (no open NTC, current offset near zero).</li>
+  <li><b>Calibration:</b> two-point calibration (gain and offset) for V<sub>out</sub>, I<sub>out</sub> and V<sub>in</sub> against your bench multimeter, stored in flash.</li>
+  <li><b>Never</b> block in the control ISR, never print from it, and never let the UI wait on I²C while holding something the control loop needs.</li>
+  <li>Keep a firmware build flag for "open-loop mode" (fixed duty, current limit only) for early bring-up.</li>
+</ul>
+
+<!-- ============================ 14 ============================ -->
+<h2>14. Risk register: issues to watch for</h2>
+<p>These are the problems most likely to cost you days. Each has a symptom, a cause and a prevention or fix.</p>
+<table>
+  <tr><th>#</th><th>Issue</th><th>Symptom</th><th>Cause and fix</th></tr>
+  <tr><td>R-1</td><td>Large hot loop</td><td>Big switch-node ringing, noise in ADC readings, EMI</td><td>Input ceramics too far from FETs or return not on L2. Fix in placement (section 12.3); snubber as a patch</td></tr>
+  <tr><td>R-2</td><td>Miller-induced turn-on</td><td>Extra heat in both FETs, input current spikes at high-side turn-on</td><td>C<sub>gd</sub> · dv/dt lifts the low-side gate. Lower low-side turn-off impedance, slow the high-side turn-on, choose a higher-threshold FET</td></tr>
+  <tr><td>R-3</td><td>Insufficient dead time / shoot-through</td><td>FETs hot even at no load, input current spikes, failed FETs</td><td>Measure dead time on both edges at temperature; keep the driver interlock</td></tr>
+  <tr><td>R-4</td><td>Bootstrap starvation at high duty</td><td>High side drops out near 20 V output, output collapses or oscillates</td><td>Enforce minimum off-time; check bootstrap capacitor and diode; measure HB–HS voltage</td></tr>
+  <tr><td>R-5</td><td>ADC sampling on a switching edge</td><td>Noisy, jumpy current readings that change with duty cycle</td><td>Sync ADC to mid on-time; at extreme duty cycles, move the sample point or use the off-time sample</td></tr>
+  <tr><td>R-6</td><td>Ground bounce resets the MCU</td><td>Random resets under load, especially during faults</td><td>Control ground not separated in placement from power return paths; brown-out on 3.3 V. Check layout and decoupling</td></tr>
+  <tr><td>R-7</td><td>Inductor saturation</td><td>Current waveform bends upward at peak; sudden OCP trips; heat</td><td>Inductor too small for peak current at temperature; trip threshold too high</td></tr>
+  <tr><td>R-8</td><td>Ceramic DC-bias derating</td><td>More ripple than calculated; loop behaves as if C is smaller</td><td>Use effective capacitance from the manufacturer's curve, not the nominal value</td></tr>
+  <tr><td>R-9</td><td>Reverse power flow from a battery (battery mode is Rev B; see also R-19)</td><td>Input voltage rises when the output is connected to a battery and the converter is idle or at light load; input caps or source damaged</td><td>A synchronous buck run backwards is a boost converter. Use diode emulation (low-side off when current goes negative) in battery mode; never start switching with an unknown output voltage; soft start from measured V<sub>out</sub></td></tr>
+  <tr><td>R-10</td><td>Loop instability</td><td>Oscillation at certain loads or voltages; ringing on load steps</td><td>Too much bandwidth for the digital delay; effective capacitance different from design; integrator windup in CC. Measure the step response at several operating points</td></tr>
+  <tr><td>R-11</td><td>Input cable resonance / hot-plug overvoltage</td><td>Spike up to ~2× V<sub>in</sub> when plugging in; input oscillation at high load</td><td>Cable inductance with ceramics. Electrolytic bulk with ESR for damping, TVS clamp. Measure the plug-in transient</td></tr>
+  <tr><td>R-12</td><td>False OCP trips</td><td>Trips at moderate load, especially at high input voltage</td><td>Reverse-recovery spike reaching the comparator. Add or extend leading-edge blanking; check sense routing</td></tr>
+  <tr><td>R-13</td><td>Current runaway in a short</td><td>Repeated OCP trips or FET failure with a shorted output</td><td>See section 9.2. Hiccup mode and peak-current trip</td></tr>
+  <tr><td>R-14</td><td>Measurement artifacts</td><td>"Ringing" that changes when you move the probe lead</td><td>Long ground lead forms an antenna loop. Use the ground spring at the test-point pad; use a 10× probe; check probe bandwidth</td></tr>
+  <tr><td>R-15</td><td>Back-powering through I/O</td><td>MCU partially alive with main power off; strange startup</td><td>USB or debugger powers the 3.3 V rail through I/O protection diodes. Check the power tree with only USB connected</td></tr>
+  <tr><td>R-16</td><td>Thermal hot spots you did not plan</td><td>Connector or shunt hotter than FETs</td><td>Contact resistance, narrow copper necks. Thermal camera at full load after 20 minutes</td></tr>
+  <tr><td>R-17</td><td>Wrong footprint or pinout</td><td>Board dead on arrival or a part smokes</td><td>Pin-to-pad check for every FET, driver and regulator against the exact package drawing (skill rule SCH-9)</td></tr>
+  <tr><td>R-18</td><td>Light-load mode surprises</td><td>Output rises above setpoint at no load; erratic regulation</td><td>In diode-emulation mode the converter enters DCM, where the plant changes. Either stay in forced-CCM in power-supply mode or tune for both</td></tr>
+  <tr><td>R-19</td><td>Energy returned to the input on down-programming</td><td>V<sub>in</sub> jumps when the setpoint is lowered at light load; input OVP trips or the TVS conducts</td><td>Forced CCM runs the buck backwards as a boost. Clamp the negative current reference with V<sub>in</sub> foldback (section 8.1); test T-19</td></tr>
+  <tr><td>R-20</td><td>Current-sense lag mistaken for gain error</td><td>Current reading error that changes with V<sub>in</sub>, V<sub>out</sub> and duty cycle; calibration fixes only one operating point</td><td>The amplifier output lags the ramping current by ≈ 0.4 µs. Delay the ADC trigger by the measured lag (section 7.1); test T-20</td></tr>
+  <tr><td>R-21</td><td>ADC reference not what you think</td><td>Voltage readings off by 1–2 % on Rev A; drift with temperature</td><td>Nucleo VREF+ tied to its 3.3 V regulator, or internal-reference drift. VREFINT ratiometric correction on Rev A, external reference on Rev B (Appendix D.6)</td></tr>
+  <tr><td>R-22</td><td>Switching during an input surge</td><td>FET failure after a hot-plug or supply transient</td><td>TVS clamp voltage plus switch-node ringing exceeds the FET rating. Hardware input-OV trip at 32 V (section 9.4); tests T-14, T-22</td></tr>
+</table>
+
+<!-- ============================ 15 ============================ -->
+<h2>15. Bring-up procedure</h2>
+<div class="box warn"><b class="t">Rule:</b> one change at a time, one stage at a time, with a current-limited bench supply. Write down what you expect before each measurement and what you got. Stop at the first surprise and explain it before going on.</div>
+<ol>
+  <li><b>Visual inspection:</b> orientation of polarized parts, FET and driver pin 1, solder bridges on fine-pitch parts, shunt and inductor joints.</li>
+  <li><b>Unpowered resistance checks:</b> VIN to GND, SW to GND, VOUT to GND, 12 V to GND, 3.3 V to GND. No shorts. Record values.</li>
+  <li><b>Auxiliary rails only:</b> power with the power stage disconnected or the driver disabled (fault latch set). Supply 24 V at 100 mA current limit. Check 12 V and 3.3 V, their ripple, and idle current.</li>
+  <li><b>MCU and firmware:</b> program, check clocks, LEDs, display, USB. Verify the fault latch holds the driver disabled.</li>
+  <li><b>PWM without power stage supply:</b> run PWM at 10 % duty with V<sub>in</sub> to the power stage disconnected (or V<sub>in</sub> very low). Check both gate signals, dead time on both edges, and bootstrap voltage on the scope.</li>
+  <li><b>Open loop, low voltage:</b> V<sub>in</sub> = 5 V, current limit 0.5 A, fixed duty 50 %, 10 Ω load. Expect ≈ 2.5 V out. Check the switch-node waveform and temperatures.</li>
+  <li><b>Open loop, rising voltage:</b> step V<sub>in</sub> to 12 V then 24 V with the supply current limit rising slowly. Watch switch-node overshoot at each step.</li>
+  <li><b>Protection before closed loop:</b> verify OCP by increasing load in open loop; verify both output-OVP paths (fixed and tracking) by injecting a voltage on the OVP sense node; verify UVLO and the 32 V input-OV trip by ramping V<sub>in</sub> on the bench supply.</li>
+  <li><b>Current loop:</b> close only the current loop with a fixed current reference into a resistive load. Step the reference and check the response.</li>
+  <li><b>Voltage loop:</b> close the outer loop. Start with low bandwidth, then raise it while checking load-step response. Then check down-programming at no load (T-19) and current-reading accuracy across duty cycle (T-20).</li>
+  <li><b>Full power:</b> 20 V / 4 A for 20 minutes. Thermal camera, logged temperatures, efficiency.</li>
+  <li><b>Abuse tests:</b> output short at several settings, hot-plug of the input, reverse input polarity (with the bench supply current-limited), load dump (sudden removal of 4 A).</li>
+</ol>
+
+<!-- ============================ 16 ============================ -->
+<h2>16. Verification test plan</h2>
+<table>
+  <tr><th>ID</th><th>Test</th><th>Method</th><th>Pass criterion</th><th>Record</th></tr>
+  <tr><td>T-01</td><td>Output voltage range and accuracy</td><td>Set 1, 5, 12, 20 V at 0, 2, 4 A; compare with calibrated DMM</td><td>Within spec in 2.1</td><td>Table</td></tr>
+  <tr><td>T-02</td><td>Current regulation (CC)</td><td>Set 0.1–4 A into a low-resistance load</td><td>Within spec in 2.1</td><td>Table</td></tr>
+  <tr><td>T-03</td><td>Output ripple</td><td>Scope, 20 MHz bandwidth limit, probe tip + ground spring at output capacitors</td><td>≤ 30 mV p-p</td><td>Screenshot</td></tr>
+  <tr><td>T-04</td><td>Load-step response</td><td>Switched load 0.5 → 3 A → 0.5 A at 5, 12, 20 V</td><td>Deviation ≤ 0.5 V, recovery ≤ 1 ms, no ringing</td><td>Screenshots, compared with simulation</td></tr>
+  <tr><td>T-05</td><td>Line-step response</td><td>Step V<sub>in</sub> 22 → 28 V (supply step or switched source)</td><td>Output deviation ≤ 0.2 V</td><td>Screenshot</td></tr>
+  <tr><td>T-06</td><td>Efficiency curve</td><td>Measure P<sub>in</sub> and P<sub>out</sub> with DMMs at 10 load points × 3 input voltages × 3 output voltages</td><td>≥ 94 % at 20 V / 4 A</td><td>Plot vs calculated losses</td></tr>
+  <tr><td>T-07</td><td>Switch-node waveform</td><td>Scope with ground spring; before and after snubber</td><td>Overshoot ≤ 15 V above V<sub>in</sub>; documented</td><td>Screenshots, snubber calculation</td></tr>
+  <tr><td>T-08</td><td>Dead time</td><td>Gate signals + switch node, both edges, cold and hot</td><td>No overlap; body-diode time ≤ 50 ns</td><td>Screenshots</td></tr>
+  <tr><td>T-09</td><td>Short-circuit response</td><td>Short output with a MOSFET or relay at 5, 12, 20 V; capture current and fault signal</td><td>Gates off within 1 µs of the inductor current crossing 6 A; peak current ≤ 7.0 A; survives 100 repeats</td><td>Screenshot, count</td></tr>
+  <tr><td>T-10</td><td>Hiccup and recovery</td><td>Hold short for 10 s, then remove</td><td>Average input current low during short; clean soft start after removal</td><td>Log plot</td></tr>
+  <tr><td>T-11</td><td>Output OVP, fixed ceiling</td><td>Inject voltage on OVP sense or break feedback divider (test jumper), tracking comparator disabled</td><td>Trip at 22 V within divider and comparator tolerance; shutdown, latch, FAULT code correct</td><td>Screenshot</td></tr>
+  <tr><td>T-12</td><td>Input UVLO / OVP</td><td>Ramp V<sub>in</sub> slowly through thresholds</td><td>Thresholds and hysteresis within ±0.3 V of design</td><td>Log plot</td></tr>
+  <tr><td>T-13</td><td>Reverse polarity</td><td>Apply −24 V with supply current-limited to 1 A</td><td>No current flow, no damage</td><td>Note</td></tr>
+  <tr><td>T-14</td><td>Hot-plug transient</td><td>Plug 24 V through a 1 m cable, capture V<sub>in</sub></td><td>Peak ≤ TVS clamp, well below 60 V</td><td>Screenshot</td></tr>
+  <tr><td>T-15</td><td>Thermal at full load</td><td>20 V / 4 A, 25 °C ambient, 30 minutes</td><td>All parts within ratings with margin; hottest part identified</td><td>Thermal images, log</td></tr>
+  <tr><td>T-16</td><td>Thermal derating</td><td>Restrict airflow or heat the board gently</td><td>Derating starts at 85 °C, shutdown at 100 °C, restart below 75 °C</td><td>Log plot</td></tr>
+  <tr><td>T-17</td><td>Watchdog</td><td>Force firmware hang (debug command)</td><td>Gates off within ~10 ms; recovers to safe state</td><td>Screenshot</td></tr>
+  <tr><td>T-18</td><td>Battery charge profile (<b>Rev B</b>)</td><td>Charge a test battery through a full cycle</td><td>CC → CV transition and termination correct; no back-feed when off</td><td>Log plot</td></tr>
+  <tr><td>T-19</td><td>Down-programming</td><td>No load, V<sub>in</sub> = 24 V and 28 V; step V<sub>set</sub> 20 → 5 V; log V<sub>in</sub> and V<sub>out</sub></td><td>V<sub>in</sub> ≤ 30 V; no OVP trip; V<sub>out</sub> reaches 5 V within 200 ms</td><td>Log plot</td></tr>
+  <tr><td>T-20</td><td>Current reading vs operating point</td><td>Fixed load current checked with a DMM; sweep V<sub>in</sub> and V<sub>out</sub> so D covers 0.1–0.9; repeat with and without the ADC trigger delay</td><td>Within ±(0.5 % + 10 mA) at every point with the delay</td><td>Table, plot</td></tr>
+  <tr><td>T-21</td><td>Tracking OVP</td><td>V<sub>set</sub> = 5 V, inject a voltage on the OVP sense node; then step V<sub>set</sub> 20 → 5 V at no load</td><td>Trip at ≈ 6 V; no false trip during the down-ramp</td><td>Screenshot</td></tr>
+  <tr><td>T-22</td><td>Input overvoltage trip</td><td>Ramp V<sub>in</sub> slowly past 32 V while switching (bench supply, no surge)</td><td>Switching stops at 32 V ± 0.5 V, before the TVS conducts</td><td>Screenshot</td></tr>
+</table>
+
+<!-- ============================ 17 ============================ -->
+<h2>17. Lab equipment and safety</h2>
+<div class="two">
+<div>
+<h4>Needed</h4>
+<ul>
+  <li>Bench supply, ≥ 5 A with adjustable current limit, reaching ≥ 35 V for the input-overvoltage tests (T-12, T-22); a 30 V supply with a small second supply in series also works</li>
+  <li>Oscilloscope, ≥ 100 MHz, 10× probes with <b>ground springs</b></li>
+  <li>Two DMMs (simultaneous input and output measurement)</li>
+  <li>Load: power resistors (1–20 Ω, ≥ 100 W total) or an electronic load</li>
+  <li>Temperature: thermocouple DMM, or a borrowed thermal camera</li>
+  <li>Soldering station with fine tip, hot-air or hot-plate for DFN parts, flux, solder wick</li>
+</ul>
+</div>
+<div>
+<h4>Useful</h4>
+<ul>
+  <li>Current probe (or a calibrated wire loop for a clamp probe)</li>
+  <li>Differential probe for high-side gate measurement</li>
+  <li>MOSFET-switched load for repeatable load steps (a simple extra board)</li>
+  <li>Nucleo-G474RE for firmware development before Rev B</li>
+  <li>Microscope or loupe for inspection</li>
+</ul>
+</div>
+</div>
+<div class="box warn"><b class="t">Safety:</b> 24 V is not a shock hazard, but 80 W and 4 A can burn you and start fires. A shorted electrolytic capacitor or a failing FET can burst. Wear safety glasses during first power-up and abuse tests, keep the bench clear of flammable material, use the bench supply's current limit, and never leave the board running unattended until it has passed T-15.</div>
+
+<!-- ============================ 18 ============================ -->
+<h2>18. Bill of materials outline</h2>
+<p class="small">Part families are examples to start the search. Confirm ratings, package, lifecycle and stock before ordering (skill rules PRT-1 to PRT-7).</p>
+<table>
+  <tr><th>Block</th><th>Part</th><th>Key requirement</th><th class="num">Qty</th></tr>
+  <tr><td rowspan="5">Input</td><td>Fuse + holder</td><td>T6.3 A slow-blow</td><td class="num">1</td></tr>
+  <tr><td>TVS diode</td><td>33 V standoff, SMB, unidirectional</td><td class="num">1</td></tr>
+  <tr><td>Ideal-diode controller + N-FET</td><td>LM74700-Q1 class; 60 V, ≤ 5 mΩ FET</td><td class="num">1 + 1</td></tr>
+  <tr><td>Bulk capacitor</td><td>220 µF 50 V low-ESR electrolytic, ≥ 1 A ripple</td><td class="num">1</td></tr>
+  <tr><td>Ceramic input capacitors</td><td>4.7 µF 50 V X7R 1210; 100 nF 50 V 0603</td><td class="num">6 + 1</td></tr>
+  <tr><td rowspan="5">Power stage</td><td>MOSFETs</td><td>60 V, ≤ 7 mΩ, Q<sub>g</sub> ≤ 25 nC, 5×6 DFN</td><td class="num">2</td></tr>
+  <tr><td>Half-bridge gate driver</td><td>100 V class, bootstrap, EN, interlock (UCC27282 class)</td><td class="num">1</td></tr>
+  <tr><td>Bootstrap capacitor, gate resistors, diodes</td><td>220 nF 25 V; 4.7 Ω, 1 Ω; small Schottky</td><td class="num">set</td></tr>
+  <tr><td>Inductor</td><td>33 µH, I<sub>sat</sub> ≥ 8 A, I<sub>rms</sub> ≥ 5 A, DCR ≤ 25 mΩ, shielded</td><td class="num">1</td></tr>
+  <tr><td>Snubber</td><td>≈ 2.7 Ω 0.25 W + ≈ 1.2 nF C0G 100 V (values from measurement)</td><td class="num">1 + 1</td></tr>
+  <tr><td rowspan="3">Output</td><td>Shunt</td><td>5 mΩ 1 % 2512 ≥ 1 W, low TCR</td><td class="num">1</td></tr>
+  <tr><td>Ceramic output capacitors</td><td>10 µF 50 V X7R 1210</td><td class="num">4</td></tr>
+  <tr><td>Polymer capacitors + binding posts</td><td>220 µF 35 V, ESR ≈ 15 mΩ; 4 mm posts ≥ 10 A</td><td class="num">2 + 2</td></tr>
+  <tr><td rowspan="5">Sensing and protection</td><td>Current-sense amplifier</td><td>INA240A2 class (50 V/V), bidirectional, ≥ 400 kHz bandwidth</td><td class="num">1</td></tr>
+  <tr><td>REF buffer</td><td>0.825 V from the ADC reference, low-impedance (op-amp follower)</td><td class="num">1</td></tr>
+  <tr><td>Fast comparators</td><td>≤ 50 ns, open-drain (or push-pull with gating); OCP and fixed 22 V OVP. Tracking OVP and input-OV trip use MCU comparators</td><td class="num">2</td></tr>
+  <tr><td>Fault latch</td><td>Single D flip-flop (74LVC1G74 class)</td><td class="num">1</td></tr>
+  <tr><td>NTC thermistors, precision dividers</td><td>10 kΩ NTC; 0.1 % resistors</td><td class="num">3 + set</td></tr>
+  <tr><td rowspan="3">Control and UI</td><td>MCU</td><td>STM32G474-class (Rev B); Nucleo-G474RE (Rev A)</td><td class="num">1</td></tr>
+  <tr><td>OLED, encoder, buttons, LEDs</td><td>128×64 I²C; encoder with switch; 6 LEDs</td><td class="num">set</td></tr>
+  <tr><td>USB connector (+ optional isolator)</td><td>USB-C or micro-B; ADuM3160 class</td><td class="num">1</td></tr>
+  <tr><td>Aux power</td><td>Two small buck regulators + passives</td><td>60 V input class for the 24 → 12 V stage</td><td class="num">2</td></tr>
+</table>
+<p><b>Rough cost:</b> parts for one board are typically in the range of a few tens of US dollars, plus 4-layer PCB fabrication. Prices vary widely: check current distributor and fabricator pricing and order spares of the FETs, driver and shunt.</p>
+
+<!-- ============================ 19 ============================ -->
+<h2>19. Schedule and milestones</h2>
+<table>
+  <tr><th>Week</th><th>Milestone</th><th>Exit criteria</th></tr>
+  <tr><td>1–2</td><td>Specs and calculations</td><td>Calculation tool and sheet complete (Appendix A, D), loss and thermal estimate, part families chosen with real candidates</td></tr>
+  <tr><td>3–4</td><td>Simulation</td><td>LTspice switching model (ringing, dead time) and average model (loops, input impedance); controllers designed with margins</td></tr>
+  <tr><td>5–6</td><td>Schematic</td><td>Schematic complete and reviewed with the skill; BOM with in-stock parts</td></tr>
+  <tr><td>7–8</td><td>Layout and order</td><td>Placement reviewed, routing done, DRC clean, Gerbers inspected, ordered</td></tr>
+  <tr><td>8–10</td><td>Firmware on Nucleo (while PCB ships)</td><td>HRTIM PWM with dead time, ADC sync with lag compensation, fault inputs, control loop running against a simulated plant or an RC test circuit</td></tr>
+  <tr><td>10–11</td><td>Assembly and bring-up</td><td>Steps 1–8 of section 15 complete</td></tr>
+  <tr><td>11–13</td><td>Closed loop and protection</td><td>Steps 9–12 complete; T-01 to T-17 and T-19 to T-22 run</td></tr>
+  <tr><td>13–14</td><td>Measurements and report</td><td>All plots, report written, repository published</td></tr>
+  <tr><td>later</td><td>Rev B</td><td>Integrated MCU, UI, external ADC reference, battery-charge mode, fixes from Rev A; "what changed and why" section in report</td></tr>
+</table>
+
+<p class="small">Rev 1.0 planned 8 weeks. Rev 1.1 plans 12–14: a first 4-layer power board, hand assembly of DFN parts and HRTIM firmware each tend to overrun, and a board respin costs about two weeks of fabrication and shipping.</p>
+
+<!-- ============================ 20 ============================ -->
+<h2>20. Working with AI on this project</h2>
+<table>
+  <tr><th>You own (this is what you are tested on)</th><th>AI assists (tedious or error-prone)</th></tr>
+  <tr><td>All calculations in sections 4–6, done on paper first</td><td>Checking your math and pointing out missed corner cases</td></tr>
+  <tr><td>Power-stage placement, hot loop, ground and sense routing</td><td>Routing non-critical nets (or Freerouting); generating net classes</td></tr>
+  <tr><td>Control-loop design and its margins</td><td>Writing firmware boilerplate (drivers, UI, USB parser), plotting scripts</td></tr>
+  <tr><td>Choosing what to measure and explaining every result</td><td>Design reviews with <code>pcb-design-review</code>, BOM and stock checks, footprint/pin checks</td></tr>
+  <tr><td>Debugging decisions during bring-up</td><td>Analyzing scope captures and logs you provide</td></tr>
+</table>
+<p>For every AI-generated piece, you should be able to explain why it is the way it is. Say plainly in your README what AI helped with.</p>
+
+<!-- ============================ 21 ============================ -->
+<h2>21. Deliverables and repository layout</h2>
+<pre class="mono" style="display:block;padding:7pt;white-space:pre;font-size:8.5pt;line-height:1.35;break-inside:avoid">syncbuck-80/
+├── README.md               overview, photos, key results, what AI helped with
+├── docs/
+│   ├── specification.pdf   this document
+│   ├── calculations.md     all design math with sources
+│   ├── report.md           measured vs calculated, with explanations
+│   └── bringup-log.md      dated notes: expected, measured, surprises
+├── hardware/
+│   ├── revA/               KiCad project, Gerbers, BOM, CPL, review record
+│   └── revB/
+├── simulation/             LTspice switching + average models, loop design scripts
+├── firmware/               STM32 project (control, protection, UI, comms)
+├── tools/                  Python logging and plotting scripts
+└── results/                scope screenshots, thermal images, CSV logs, plots</pre>
+<p><b>CV line (fill in measured numbers):</b></p>
+<div class="box">Designed and built an 80 W digitally controlled synchronous buck converter (24 V → 1–20 V, 4 A) with CV/CC/load-adaptive modes, dual-loop firmware control on an STM32G4, and hardware protection against short circuit, shoot-through, switching overshoot and overtemperature; 4-layer PCB in KiCad; measured __ % peak efficiency, __ µs short-circuit shutdown, and __ mV load-step deviation.</div>
+
+<!-- ============================ 22 ============================ -->
+<h2>22. Interview preparation</h2>
+<p>Be able to answer each question without notes, using your own board and measurements as the examples.</p>
+<h3>22.1 Power stage</h3>
+<ul class="check">
+  <li>Explain the two switching states of a buck and derive D = V<sub>out</sub>/V<sub>in</sub> from volt-second balance.</li>
+  <li>How did you choose L? What happens if it is half or double that value?</li>
+  <li>What sets the output capacitance: ripple or transient? Show the numbers.</li>
+  <li>Why is input capacitor RMS current worst at D = 0.5?</li>
+  <li>Why synchronous rather than a diode? What does dead time cost?</li>
+  <li>What happens at light load in a synchronous buck? (Negative inductor current, forced CCM vs diode emulation.)</li>
+</ul>
+<h3>22.2 Losses and thermal</h3>
+<ul class="check">
+  <li>Walk through your loss budget. Which loss is largest at full load, and at light load?</li>
+  <li>Why was your measured efficiency lower than calculated? Name the specific contributors.</li>
+  <li>How does switching frequency trade against size and efficiency?</li>
+  <li>Why is datasheet θ<sub>JA</sub> unreliable for your board? How did you estimate junction temperature?</li>
+</ul>
+<h3>22.3 Layout and switching</h3>
+<ul class="check">
+  <li>Point out your hot loop. Why does its area matter more than trace width?</li>
+  <li>What causes switch-node ringing? Estimate its frequency from L<sub>loop</sub> and C<sub>oss</sub>.</li>
+  <li>Walk through your snubber design from measurement to values.</li>
+  <li>What is Miller-induced turn-on and how did you prevent it?</li>
+  <li>How did you route current sensing and feedback, and why?</li>
+  <li>Why does the long ground lead on a scope probe show fake ringing?</li>
+</ul>
+<h3>22.4 Control</h3>
+<ul class="check">
+  <li>Why two loops? What does the inner current loop buy you?</li>
+  <li>What limits bandwidth in a digital controller? Quantify the phase lag of your delay.</li>
+  <li>How did you verify stability? What do overshoot and ringing in a step response tell you about phase margin?</li>
+  <li>How does CC mode work in your controller? What is integrator windup?</li>
+  <li>Why did your current reading depend on the duty cycle, and how did you fix it? (Amplifier lag, D.5.)</li>
+</ul>
+<h3>22.5 Protection</h3>
+<ul class="check">
+  <li>Why is overcurrent protection in hardware and not firmware? Use the 0.73 A/µs number.</li>
+  <li>What is current runaway in a shorted buck, and how does hiccup mode fix it?</li>
+  <li>What is leading-edge blanking and what happens if it is too long or too short?</li>
+  <li>What happens if the feedback divider opens? If the MCU hangs? If the input is reversed?</li>
+  <li>Why can a synchronous buck damage a battery-powered source when idle? (Reverse power flow.)</li>
+  <li>What happens to the input when you lower the setpoint at no load, and how did you limit it? (Energy return, D.1.)</li>
+  <li>Why is the TVS clamp voltage safe for the FETs only when they are not switching? (D.3.)</li>
+</ul>
+<h3>22.6 Your story</h3>
+<ul class="check">
+  <li>One real failure: what broke, how you found the cause, what you changed (from your bring-up log).</li>
+  <li>What you changed from Rev A to Rev B, and why.</li>
+  <li>What you would do differently with more time or budget.</li>
+</ul>
+
+<!-- ============================ APPENDICES ============================ -->
+<h2 class="pb">Appendix A. Calculation summary</h2>
+<table>
+  <tr><th>Quantity</th><th>Formula</th><th>Inputs</th><th class="num">Result</th></tr>
+  <tr><td>Max duty cycle</td><td>V<sub>out</sub>/V<sub>in</sub></td><td>20 V / 22 V</td><td class="num">0.91</td></tr>
+  <tr><td>Inductance</td><td>V<sub>out</sub>(1 − D)/(f<sub>s</sub> ΔI)</td><td>14 V, D = 0.5, 1.2 A</td><td class="num">29 µH → 33 µH</td></tr>
+  <tr><td>Worst ripple current</td><td>as above with 33 µH</td><td>28 → 14 V</td><td class="num">1.06 A</td></tr>
+  <tr><td>Peak inductor current at 4 A</td><td>I + ΔI/2</td><td></td><td class="num">4.53 A</td></tr>
+  <tr><td>Output ripple (capacitive / ESR)</td><td>ΔI/(8 f<sub>s</sub> C) ; ΔI · ESR</td><td>460 µF, 7.5 mΩ</td><td class="num">1.4 mV / 8 mV</td></tr>
+  <tr><td>LC double pole</td><td>1/(2π√(LC))</td><td>33 µH, 460 µF</td><td class="num">1.3 kHz</td></tr>
+  <tr><td>ESR zero</td><td>1/(2π ESR C)</td><td>7.5 mΩ, 440 µF</td><td class="num">48 kHz</td></tr>
+  <tr><td>Load-step deviation</td><td>ΔI/(2π f<sub>c</sub> C)</td><td>2.5 A, 2 kHz</td><td class="num">0.43 V</td></tr>
+  <tr><td>Output stored energy</td><td>½CV<sup>2</sup></td><td>460 µF, 20 V</td><td class="num">92 mJ</td></tr>
+  <tr><td>Input capacitor RMS current</td><td>I √(D(1−D))</td><td>4 A, D = 0.5</td><td class="num">2.0 A</td></tr>
+  <tr><td>Input ripple at FETs</td><td>I D(1−D)/(f<sub>s</sub> C)</td><td>12 µF effective</td><td class="num">0.42 V</td></tr>
+  <tr><td>Ringing frequency</td><td>1/(2π√(L C<sub>oss</sub>))</td><td>3 nH, 400 pF</td><td class="num">145 MHz</td></tr>
+  <tr><td>Switch-node overshoot</td><td>I √(L/C<sub>oss</sub>)</td><td>4 A, 2.7 Ω</td><td class="num">≈ 11 V</td></tr>
+  <tr><td>Snubber loss</td><td>C<sub>s</sub> V<sup>2</sup> f<sub>s</sub></td><td>1.2 nF, 24 V</td><td class="num">0.14 W</td></tr>
+  <tr><td>Bootstrap capacitor minimum</td><td>SLUA618A Eq. 31</td><td>20 nC, 1 mA, 4.7 µs, 3 V</td><td class="num">8 nF → 220 nF</td></tr>
+  <tr><td>Short-circuit di/dt</td><td>V<sub>in</sub>/L</td><td>24 V, 33 µH</td><td class="num">0.73 A/µs</td></tr>
+  <tr><td>Digital delay phase at 10 kHz</td><td>360° f t<sub>d</sub></td><td>7.5 µs</td><td class="num">27°</td></tr>
+  <tr><td>Voltage-loop plant pole</td><td>1/(2π R C)</td><td>5 Ω, 460 µF</td><td class="num">69 Hz</td></tr>
+  <tr><td>Total loss estimate</td><td>section 5.1</td><td>20 V / 4 A</td><td class="num">≈ 2.1 W; 2.2 W with snubber (η ≈ 97 %)</td></tr>
+  <tr><td>Full-load input current</td><td>P<sub>out</sub>/(V<sub>in</sub> η)</td><td>80 W, 22 V, 94 %</td><td class="num">3.9 A</td></tr>
+  <tr><td>Energy returned, 20 → 5 V</td><td>½ C (V<sub>1</sub><sup>2</sup> − V<sub>2</sub><sup>2</sup>)</td><td>460 µF</td><td class="num">86 mJ</td></tr>
+  <tr><td>V<sub>in</sub> after unlimited return</td><td>√(V<sub>0</sub><sup>2</sup> + 2E / C<sub>in</sub>)</td><td>232 µF, from 24 / 28 V</td><td class="num">36.3 / 39.1 V</td></tr>
+  <tr><td>OCP delay budget / worst-case peak</td><td>Appendix D.2</td><td>28 V, L − 20 %, trip + 3 %</td><td class="num">0.72 µs / 7.0 A</td></tr>
+  <tr><td>Current-sense range / resolution</td><td>−REF / (G R<sub>sh</sub>) … (3.25 V − REF) / (G R<sub>sh</sub>)</td><td>G = 50, 5 mΩ, REF 0.825 V</td><td class="num">−3.3 … +9.7 A / 3.2 mA</td></tr>
+  <tr><td>Sampling error without lag compensation</td><td>slope × τ<sub>amp</sub></td><td>τ ≈ 0.40 µs</td><td class="num">up to 0.23 A</td></tr>
+  <tr><td>Feedback filter pole</td><td>1 / (2π (R<sub>th</sub> + 100 Ω) · 1 nF)</td><td>R<sub>th</sub> = 8.5 kΩ</td><td class="num">18.5 kHz</td></tr>
+  <tr><td>Converter input resistance</td><td>−V<sub>in</sub><sup>2</sup> / P<sub>in</sub></td><td>22 V, 85 W</td><td class="num">−5.7 Ω</td></tr>
+</table>
+
+<h2>Appendix B. Fault codes</h2>
+<table>
+  <tr><th>FAULT LED blinks</th><th>Fault</th><th>Recovery</th></tr>
+  <tr><td>Solid</td><td>Hardware latch set (cause being read)</td><td>Automatic after cause identified</td></tr>
+  <tr><td>1</td><td>Output overcurrent / short (hardware OCP)</td><td>Hiccup retry every 100 ms; lockout after 10 consecutive trips until user resets</td></tr>
+  <tr><td>2</td><td>Output overvoltage (fixed or tracking comparator, or firmware)</td><td>Latched; user reset required</td></tr>
+  <tr><td>3</td><td>Input undervoltage</td><td>Automatic when V<sub>in</sub> &gt; 20.5 V</td></tr>
+  <tr><td>4</td><td>Input overvoltage (firmware 31 V or hardware 32 V trip)</td><td>Automatic when V<sub>in</sub> &lt; 30 V</td></tr>
+  <tr><td>5</td><td>Overtemperature shutdown</td><td>Automatic below 75 °C</td></tr>
+  <tr><td>6</td><td>Watchdog reset occurred</td><td>Output stays off until user enables it</td></tr>
+  <tr><td>7</td><td>Sensor fault (open NTC, implausible reading, current offset)</td><td>Output disabled; user reset after fix</td></tr>
+  <tr><td>8</td><td>Reverse current detected (battery mode, Rev B)</td><td>Switch to diode emulation or disconnect; user reset</td></tr>
+</table>
+
+<h2>Appendix C. Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>CCM / DCM</td><td>Continuous / discontinuous conduction mode: whether inductor current stays above zero for the whole cycle</td></tr>
+  <tr><td>Forced CCM</td><td>Synchronous rectifier stays on, so inductor current can go negative; the converter never enters DCM</td></tr>
+  <tr><td>Diode emulation</td><td>Low-side FET is turned off when inductor current reaches zero, imitating a diode and blocking reverse current</td></tr>
+  <tr><td>Hot loop</td><td>The current loop with the highest di/dt; in a buck, input capacitor → high-side FET → low-side FET</td></tr>
+  <tr><td>Dead time</td><td>Interval when both FETs are off between switching transitions, to prevent shoot-through</td></tr>
+  <tr><td>Shoot-through</td><td>Both FETs on together, shorting the input</td></tr>
+  <tr><td>Miller turn-on</td><td>Unwanted turn-on of a FET caused by dv/dt coupling through its gate-drain capacitance</td></tr>
+  <tr><td>Q<sub>rr</sub></td><td>Reverse-recovery charge of a diode (here the low-side body diode)</td></tr>
+  <tr><td>C<sub>oss</sub></td><td>MOSFET output capacitance (drain-source plus gate-drain)</td></tr>
+  <tr><td>Bootstrap</td><td>Capacitor + diode that create the floating supply for the high-side gate driver</td></tr>
+  <tr><td>Leading-edge blanking</td><td>Ignoring the current-sense signal for a short time after turn-on to reject the switching spike</td></tr>
+  <tr><td>Hiccup mode</td><td>Stop switching for a period after a fault, then retry with soft start</td></tr>
+  <tr><td>Phase / gain margin</td><td>Stability measures of a feedback loop at the crossover and phase-crossover frequencies</td></tr>
+  <tr><td>Anti-windup</td><td>Preventing an integrator from accumulating error while its output is clamped</td></tr>
+  <tr><td>Kelvin connection</td><td>Separate sense wires that connect exactly at the measurement point, carrying no load current</td></tr>
+  <tr><td>TVS</td><td>Transient voltage suppressor: a diode that clamps voltage spikes</td></tr>
+  <tr><td>Ideal diode</td><td>A controlled MOSFET that conducts forward like a diode with very low drop and blocks reverse</td></tr>
+</table>
+
+<h2 class="pb">Appendix D. Rev 1.1 review calculations</h2>
+<p>Each subsection backs one change in the revision history. Values marked "verify" depend on datasheet figures for the part actually chosen.</p>
+
+<h3>D.1 Energy returned to the input on down-programming (C-2)</h3>
+<div class="eq">E = ½ C<sub>out</sub> (V<sub>1</sub><sup>2</sup> − V<sub>2</sub><sup>2</sup>) = ½ × 460 µF × (20<sup>2</sup> − 5<sup>2</sup>) ≈ 86 mJ</div>
+<p>In forced CCM the controller drives the inductor current negative to pull the output down, and the converter runs as a boost from output to input. The input holds ≈ 220 µF of bulk plus ≈ 12 µF of effective ceramic: 232 µF. A bench supply cannot sink current, so all of that energy lands in those capacitors:</p>
+<div class="eq">V<sub>in</sub> = √(V<sub>0</sub><sup>2</sup> + 2E / C<sub>in</sub>) = √(24<sup>2</sup> + 2 × 0.086 / 232 µF) ≈ 36.3 V &nbsp;&nbsp;(from 28 V: ≈ 39.1 V)</div>
+<p>Converter losses and the auxiliary load lower this slightly, not enough: it passes the 31 V firmware OVP, the 32 V hardware trip and the TVS's minimum breakdown. The bench supply's own output capacitance absorbs some energy too, but it is unknown and cannot be relied on.</p>
+<p><b>Limit:</b> I<sub>neg</sub> = −1 A while V<sub>in</sub> &lt; 29 V, falling linearly to 0 A at 30 V. The input capacitors can absorb ½ × 232 µF × (29<sup>2</sup> − 24<sup>2</sup>) ≈ 31 mJ starting from 24 V (only ≈ 6.6 mJ from 28 V). The rest leaves through the ≈ 0.6 W auxiliary load and the converter's own losses, so even with no buffer at all, 20 → 5 V at no load takes at most 86 mJ / 0.6 W ≈ 144 ms; hence the 200 ms target. At −1 A the output slews at 1 A / 460 µF ≈ 2.2 V/ms, so the default 10 ms down-ramp (≈ 0.7 A) fits inside the limit while the buffer lasts.</p>
+<table>
+  <tr><th>Input voltage ladder</th><th class="num">V</th></tr>
+  <tr><td>Maximum operating input</td><td class="num">28</td></tr>
+  <tr><td>Energy-return foldback (start → zero)</td><td class="num">29 → 30</td></tr>
+  <tr><td>Firmware input OVP (restart below 30 V)</td><td class="num">31</td></tr>
+  <tr><td>Hardware input-OV trip</td><td class="num">32</td></tr>
+  <tr><td>TVS minimum breakdown (SMBJ33A class)</td><td class="num">≈ 36.7</td></tr>
+  <tr><td>TVS clamp at rated pulse current</td><td class="num">≈ 53</td></tr>
+  <tr><td>FET V<sub>DS</sub> rating</td><td class="num">60</td></tr>
+</table>
+
+<h3>D.2 Overcurrent delay budget (C-3)</h3>
+<table>
+  <tr><th>Stage</th><th class="num">Delay</th><th>Basis</th></tr>
+  <tr><td>Current-sense amplifier</td><td class="num">0.40 µs</td><td>First-order lag τ = 1 / (2π × 400 kHz); a ramp emerges delayed by τ (verify bandwidth)</td></tr>
+  <tr><td>Blanking RC</td><td class="num">0.15 µs</td><td>Design value; may shrink after measurement (section 9.2)</td></tr>
+  <tr><td>Comparator</td><td class="num">0.08 µs</td><td>Propagation plus low overdrive: the input ramps at only ≈ 0.27 V/µs</td></tr>
+  <tr><td>Latch</td><td class="num">0.01 µs</td><td>74LVC1G74 class</td></tr>
+  <tr><td>Driver enable → outputs low</td><td class="num">0.05 µs</td><td>Verify in the driver datasheet</td></tr>
+  <tr><td>FET turn-off</td><td class="num">0.03 µs</td><td>Gate discharge through the turn-off path</td></tr>
+  <tr><th>Total</th><th class="num">≈ 0.72 µs</th><th></th></tr>
+</table>
+<div class="eq">Worst case: di/dt = 28 V / (0.8 × 33 µH) ≈ 1.06 A/µs &nbsp;·&nbsp; trip = 6 A × 1.03 ≈ 6.18 A &nbsp;·&nbsp; peak ≈ 6.18 + 1.06 × 0.72 ≈ 7.0 A &lt; 8 A</div>
+<p>In a hard short V<sub>out</sub> ≈ 0, so the current rises at V<sub>in</sub> / L. The amplifier output then ramps at 0.25 V/A × 1.06 A/µs ≈ 0.27 V/µs, far below its slew-rate limit, so the first-order lag model holds.</p>
+
+<h3>D.3 FET voltage during an input surge (C-4)</h3>
+<p>Static stress: with switching stopped, each FET sees at most V<sub>in</sub>. Even at the TVS's 53 V clamp, that leaves 12 % margin to 60 V. Dynamic stress: each switching edge adds ≈ 11 V of ringing (section 6.2), so switching while the TVS clamps would reach ≈ 64 V. The 32 V hardware trip prevents that. Is it fast enough? A 1 µH cable onto 12 µF of ceramics rings at ≈ 46 kHz; an undamped step from 24 V follows V = 24 + 24 (1 − cos ωt) and takes ≈ 0.9 µs to climb from 32 V to 37 V. The comparator → timer fault path acts within a fraction of that (verify in the MCU datasheet). Faster transients are the TVS's job; T-14 and T-22 confirm both.</p>
+
+<h3>D.4 Current-sense gain and reference (C-6)</h3>
+<table>
+  <tr><th>Option</th><th class="num">Gain</th><th class="num">REF</th><th class="num">Range</th><th class="num">ADC LSB</th><th class="num">OCP threshold</th></tr>
+  <tr><td>Rev 1.0: INA240A1</td><td class="num">20 V/V</td><td class="num">1.65 V</td><td class="num">−16.5 … +16.0 A</td><td class="num">8.1 mA</td><td class="num">2.25 V</td></tr>
+  <tr><td><b>Rev 1.1: INA240A2</b></td><td class="num">50 V/V</td><td class="num">0.825 V</td><td class="num">−3.3 … +9.7 A</td><td class="num">3.2 mA</td><td class="num">2.325 V</td></tr>
+</table>
+<p>Assumes a 5 mΩ shunt, a 3.3 V ADC and ≈ 50 mV output headroom. The amplifier's input offset (tens of µV, verify) becomes about ±5 mA at 5 mΩ whatever the gain; the boot self-test measures and removes it at zero current.</p>
+
+<h3>D.5 Current-sampling error from amplifier lag (C-7)</h3>
+<p>Once about 3τ has passed since the last switching edge, a ramping current comes out of a first-order amplifier delayed by τ. A sample at the middle of the interval therefore reads I(t<sub>mid</sub> − τ) = I<sub>avg</sub> − slope × τ.</p>
+<table>
+  <tr><th>Operating point</th><th class="num">D</th><th>Interval sampled</th><th class="num">Slope</th><th class="num">Error (τ = 0.4 µs)</th></tr>
+  <tr><td>28 → 14 V</td><td class="num">0.50</td><td>on-time</td><td class="num">0.42 A/µs</td><td class="num">0.17 A</td></tr>
+  <tr><td>24 → 12 V</td><td class="num">0.50</td><td>on-time</td><td class="num">0.36 A/µs</td><td class="num">0.14 A</td></tr>
+  <tr><td>24 → 20 V</td><td class="num">0.83</td><td>on-time</td><td class="num">0.12 A/µs</td><td class="num">0.05 A</td></tr>
+  <tr><td>24 → 5 V</td><td class="num">0.21</td><td>off-time (Rev 1.1 rule)</td><td class="num">0.15 A/µs</td><td class="num">0.06 A</td></tr>
+  <tr><td>24 → 5 V</td><td class="num">0.21</td><td>on-time (Rev 1.0 rule)</td><td class="num">0.58 A/µs</td><td class="num">0.23 A</td></tr>
+</table>
+<p>The budget at 4 A is ±30 mA, so the uncompensated error is up to several times the budget, and it varies with operating point, so two-point calibration cannot remove it. Moving the trigger to t<sub>mid</sub> + τ removes it to first order. The longer interval is at least 2.5 µs, so the delayed sample is still ≥ 1.65 µs (≈ 4τ) after the last edge and ≥ 0.85 µs before the next one. A 10 % error in τ leaves ≤ 17 mA at the steepest point, so measure τ to better than about 5 % (T-20).</p>
+
+<h3>D.6 ADC accuracy budget (C-8)</h3>
+<p>For V<sub>out</sub>, after a two-point calibration at 25 °C, with the board running 40 °C warmer:</p>
+<table>
+  <tr><th>Contributor</th><th class="num">Internal reference, 25 ppm/°C divider</th><th class="num">External 10 ppm/°C reference, ≤ 10 ppm/°C divider</th></tr>
+  <tr><td>Divider ratio drift (worst case, resistors drifting apart)</td><td class="num">0.20 %</td><td class="num">0.08 %</td></tr>
+  <tr><td>Reference drift (internal: tens of ppm/°C, verify)</td><td class="num">≈ 0.15 %</td><td class="num">0.04 %</td></tr>
+  <tr><td>ADC INL/noise after calibration and oversampling</td><td class="num">≈ ±2 LSB ≈ 11 mV</td><td class="num">≈ 11 mV</td></tr>
+  <tr><th>Root-sum-square</th><th class="num">≈ 0.25 % + 11 mV: misses ±(0.2 % + 20 mV)</th><th class="num">≈ 0.09 % + 11 mV: meets it</th></tr>
+</table>
+<p>For current, the main extra term is shunt temperature coefficient × (board rise + self-heating): a ≤ 50 ppm/°C shunt warmed by ≈ 60 °C drifts ≈ 0.3 %, inside the 0.5 % term. On Rev A, check the Nucleo user manual: if VREF+ is tied to VDDA, the ADC is referenced to the board's 3.3 V regulator (typically 1–3 % initial tolerance). In that case measure the factory-calibrated VREFINT channel every supervisor cycle and correct readings ratiometrically.</p>
+
+<h3>D.7 Input-filter stability (Middlebrook) (C-9)</h3>
+<div class="eq">R<sub>in</sub> = −V<sub>in</sub><sup>2</sup> / P<sub>in</sub> = −22<sup>2</sup> / 85 W ≈ −5.7 Ω &nbsp;(within the control bandwidth)</div>
+<p>The criterion: the output impedance of everything feeding the converter (supply, cable, input capacitors) must stay well below |R<sub>in</sub>| at every frequency, or the input network and the converter can oscillate together.</p>
+<table>
+  <tr><th>Network (1 µH ≈ 1 m of cable)</th><th class="num">Resonance</th><th class="num">Z<sub>0</sub></th><th>Peak impedance</th></tr>
+  <tr><td>Cable + 12 µF ceramics only</td><td class="num">46 kHz</td><td class="num">0.29 Ω</td><td>Z<sub>0</sub> × Q; with ≈ 30 mΩ of cable resistance, Q ≈ 10 → ≈ 2.9 Ω, only 2× below 5.7 Ω</td></tr>
+  <tr><td>Cable + ceramics + 220 µF bulk, ESR 0.1–0.5 Ω</td><td class="num">≈ 10 kHz</td><td class="num">0.07 Ω</td><td>Bulk ESR is close to the ceramic Z<sub>0</sub>, near-optimal damping: peak well under 1 Ω, ≥ 15 dB margin</td></tr>
+</table>
+<p>So the electrolytic's ESR is a design parameter, not a defect (section 4.4). A 2 m cable raises Z<sub>0</sub> by √2 and still passes with the bulk capacitor fitted. Phase 2: confirm with the average model by plotting the converter's input impedance against the network's output impedance.</p>
+
+<p class="small" style="margin-top:14pt">References used for specific numbers: TI SLUA618A (bootstrap capacitor, Eq. 31), TI SPRA953D (thermal metrics), TI SLVA959B (motor-driver layout practice, applicable to half-bridges), TI SCAA082A (return paths and crosstalk). R. D. Middlebrook, "Input filter considerations in design and application of switching regulators" (IEEE IAS, 1976), for D.7. Component families named here (UCC27282, INA240, LM74700-Q1, LMR36015, STM32G474, SMBJ33A, ADuM3160) are examples; confirm features and ratings in their current datasheets, in particular the values marked "verify".</p>
+
+</body>
+</html>
