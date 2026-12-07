@@ -6,7 +6,7 @@
 <style>
 @page { size: A4; margin: 18mm 17mm 20mm 17mm;
   @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt "Segoe UI", Arial, sans-serif; color: #777; }
-  @top-right { content: "SyncBuck-80 · Project Specification · Rev 1.1"; font: 8pt "Segoe UI", Arial, sans-serif; color: #999; } }
+  @top-right { content: "SyncBuck-80 · Project Specification · Rev 1.2"; font: 8pt "Segoe UI", Arial, sans-serif; color: #999; } }
 @page :first { @top-right { content: none; } @bottom-center { content: none; } }
 * { box-sizing: border-box; }
 body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1d2330; margin: 0; }
@@ -73,7 +73,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
       <tr><td><b>Owner</b></td><td>Youssef Hamdy</td></tr>
       <tr><td><b>Purpose</b></td><td>Portfolio project for power-electronics / PCB internship applications</td></tr>
       <tr><td><b>Background used</b></td><td>Power Electronics 1 (diodes, transistors, thyristors, rectifiers, DC-DC converters); Microprocessors</td></tr>
-      <tr><td><b>Document status</b></td><td>Rev 1.1 · 7 December 2026 · design review applied (see Revision history) · design targets, not measured results</td></tr>
+      <tr><td><b>Document status</b></td><td>Rev 1.2 · 8 December 2026 · Phase 1 datasheet check applied (see Revision history) · design targets, not measured results</td></tr>
     </table>
     <p class="small">All component values and part families are starting points derived from the calculations in this document. Before ordering, confirm every number against the exact datasheet, current stock, and the fabricator's capabilities. Values marked "target" are goals to be measured, not results.</p>
   </div>
@@ -82,7 +82,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <!-- ============================ TOC ============================ -->
 <h2 style="margin-top:0">Contents</h2>
 <div class="toc">
-  <div>Revision history (Rev 1.1 changes)</div>
+  <div>Revision history (Rev 1.1 and 1.2 changes)</div>
   <div>1. Project overview and goals</div>
   <div>2. Specification</div>
   <div>3. System architecture</div>
@@ -117,6 +117,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><th>Rev</th><th>Date</th><th>Change</th></tr>
   <tr><td>1.0</td><td>7 Dec 2026</td><td>First release.</td></tr>
   <tr><td>1.1</td><td>7 Dec 2026</td><td>Design review. Changes C-1 to C-10 below; the calculations behind them are in Appendix D.</td></tr>
+  <tr><td>1.2</td><td>8 Dec 2026</td><td>Phase 1 check. "Verify" values replaced by datasheet figures and verified errors corrected: E-1 to E-9 below. Derivations: docs/calculations.md.</td></tr>
 </table>
 <table>
   <tr><th>#</th><th>Change in Rev 1.1</th><th>Why</th><th>Sections</th></tr>
@@ -125,11 +126,23 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>C-3</td><td>Overcurrent response re-specified with a delay budget</td><td>The trip path runs through the current-sense amplifier, which lags by ≈ 0.4 µs. Budget ≈ 0.72 µs; worst-case peak ≈ 7.0 A, still below the 8 A inductor saturation rating.</td><td>2.1, 9.2, D.2</td></tr>
   <tr><td>C-4</td><td>Fast hardware input-overvoltage trip at 32 V</td><td>A surge held by the TVS (up to ≈ 53 V) plus ≈ 11 V of switch-node ringing would exceed the 60 V FETs. Stopping switching before the TVS conducts leaves only static stress (≤ 53 V). 60 V FETs kept; 80 V is the fallback.</td><td>2.1, 4.5, 9.1, 9.4, D.3</td></tr>
   <tr><td>C-5</td><td>Setpoint-tracking hardware output OVP</td><td>A fixed 22 V comparator does not catch a runaway from 5 V to 15 V. An MCU comparator with a DAC threshold at V<sub>set</sub> + 1 V acts in silicon; the external 22 V comparator stays as the firmware-independent ceiling.</td><td>2.1, 9.1, 9.3, 16</td></tr>
-  <tr><td>C-6</td><td>Current-sense gain 50 V/V with REF at 0.825 V</td><td>Gain 20 with a mid-supply REF used only ≈ 0.7 V of the output swing up to the trip. New range −3.3 … +9.7 A, resolution 3.2 mA per ADC LSB instead of 8.1 mA.</td><td>7.1, 18, D.4</td></tr>
-  <tr><td>C-7</td><td>Current sampling compensates the amplifier lag</td><td>The amplifier output lags the inductor current by ≈ 0.4 µs, so a mid-interval sample reads up to ≈ 0.23 A off: several times the ±(0.5 % + 10 mA) target. Sample in the longer interval, delayed by the measured lag.</td><td>7.1, 13, 14, 16, D.5</td></tr>
+  <tr><td>C-6</td><td>Current-sense gain 50 V/V with REF at 0.825 V</td><td>Gain 20 with a mid-supply REF used only ≈ 0.6 V of the output swing up to the trip. New range −3.3 … +9.7 A, resolution 3.2 mA per ADC LSB instead of 8.1 mA.</td><td>7.1, 18, D.4</td></tr>
+  <tr><td>C-7</td><td>Current sampling compensates the amplifier lag</td><td>The amplifier output lags the inductor current by ≈ 0.4 µs, so a mid-on-time sample reads up to ≈ 0.23 A off (≈ 0.17 A in the longer interval): several times the ±(0.5 % + 10 mA) target. Sample in the longer interval, delayed by the measured lag.</td><td>7.1, 13, 14, 16, D.5</td></tr>
   <tr><td>C-8</td><td>ADC reference and accuracy budget</td><td>The ±0.2 % voltage target needs a better reference over temperature than the MCU's internal one, and on the Nucleo the ADC may be referenced to the board's 3.3 V regulator.</td><td>11, 14, D.6</td></tr>
   <tr><td>C-9</td><td>Input-filter stability check and a bulk-capacitor ESR window</td><td>A regulated converter has a negative input resistance (≈ −5.7 Ω at 22 V). The input network stays well below that only if the bulk capacitor keeps some ESR.</td><td>4.4, D.7</td></tr>
   <tr><td>C-10</td><td>Corrections</td><td>(a) Output-capacitor discharge into a short does not flow through the shunt, which sits before C<sub>out</sub>. (b) Snubber loss (0.14 W) added to the loss budget. (c) The feedback divider and its 1 nF filter form an ≈ 18.5 kHz pole (≈ 6° at 2 kHz), now in the loop budget. (d) Bench supply must reach ≥ 35 V for the input-OVP tests. (e) Schedule extended to 12–14 weeks. (f) Nucleo interface rules added.</td><td>3.2, 5.1, 7.2, 8.2, 9.2, 17, 19</td></tr>
+</table>
+<table>
+  <tr><th>#</th><th>Change in Rev 1.2</th><th>Source</th><th>Sections</th></tr>
+  <tr><td>E-1</td><td>The fault latch now forces the driver's HI and LI inputs low through AND gates (74LVC2G08 class) instead of pulling the enable pin low. Driver delay in the OCP budget: 0.05 µs (enable) → 0.035 µs (gate + input-to-output). Budget 0.72 µs → 0.70 µs; worst-case peak 7.0 A → 6.9 A.</td><td>UCC27282 (SNVSAQ5B) p5: EN low to outputs disabled t<sub>DIS</sub> = 1.5 µs typ, which would give 2.2 µs and 8.5 A (&gt; 8 A). p6: HI/LI to HO/LO 30 ns max. SN74LVC2G08 (SCES198N): 4.7 ns max at 3.3 V.</td><td>2.1, 3, 9.1, 9.2, 9.3, A, D.2</td></tr>
+  <tr><td>E-2</td><td>Amplifier bandwidth confirmed: INA240 400 kHz typical (no minimum given).</td><td>INA240 (SBOS662C) p5</td><td>D.2</td></tr>
+  <tr><td>E-3</td><td>Amplifier offset: ±25 µV max (±5 mA at 5 mΩ). Output swing to supply is 50 mV typ but 200 mV max: worst-case range −3.3 … +9.1 A.</td><td>INA240 (SBOS662C) p5</td><td>D.4</td></tr>
+  <tr><td>E-4</td><td>C-6 wording: gain 20 with mid-supply REF used ≈ 0.6 V of swing up to the 6 A trip (0.7 V was the 7 A peak).</td><td>Calculation, D.4</td><td>Revision history</td></tr>
+  <tr><td>E-5</td><td>Uncompensated sampling error under the Rev 1.1 longer-interval rule is up to ≈ 0.17 A; 0.23 A applies to the Rev 1.0 mid-on-time rule.</td><td>Calculation, D.5 table</td><td>7.1, A, revision history C-7</td></tr>
+  <tr><td>E-6</td><td>Internal reference drift: VREFINT 30 ppm/°C typ, 50 ppm/°C max (0.12 % typ, 0.20 % max over 40 °C).</td><td>STM32G474 DS12288 Rev 6, Table 20 p87</td><td>D.6</td></tr>
+  <tr><td>E-7</td><td>Nucleo VREF+: by default (JP8 [1-2]) it comes from an on-board TL1431 shunt reference (2.5 V with SB14 fitted, 3.25 V without), not from the 3.3 V regulator; JP8 [2-3] selects VDD. Measure it on the board.</td><td>UM2505 Rev 7, §7.6.3 p24 and Table 4 p7</td><td>14 (R-21), 11, D.6</td></tr>
+  <tr><td>E-8</td><td>Voltage PI runs every ISR call. Running it every 4th call multiplies its delay by four and lowers the voltage-loop phase margin to ≈ 42° (&lt; 45°).</td><td>Calculation, docs/calculations.md §6</td><td>13</td></tr>
+  <tr><td>E-9</td><td>MCU fault-path figures for reference: HRTIM fault input to output 9 ns typ / 20 ns max (digital), 16 / 31 ns (internal comparator); comparator propagation 16.7 ns typ / 31 ns max.</td><td>DS12288 Table 60 p135, Table 79 p163</td><td>9.2</td></tr>
 </table>
 <p class="small">Values marked "verify" depend on datasheet figures that must be confirmed for the part actually chosen (for example the amplifier bandwidth and the driver's enable-to-output delay).</p>
 
@@ -186,7 +199,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>Current accuracy after calibration (target)</td><td>full range</td><td class="num"></td><td class="num"></td><td class="num">±(0.5 % + 10 mA)</td><td></td></tr>
   <tr><td>Efficiency (target)</td><td>24 V in, 20 V / 4 A out</td><td class="num">94</td><td class="num"></td><td class="num"></td><td>%</td></tr>
   <tr><td>Hardware overcurrent trip</td><td>peak inductor current</td><td class="num"></td><td class="num">6.0</td><td class="num"></td><td>A</td></tr>
-  <tr><td>Overcurrent response (target)</td><td>inductor current crosses trip → gates off (budget in D.2)</td><td class="num"></td><td class="num">0.72</td><td class="num">1</td><td>µs</td></tr>
+  <tr><td>Overcurrent response (target)</td><td>inductor current crosses trip → gates off (budget in D.2)</td><td class="num"></td><td class="num">0.70</td><td class="num">1</td><td>µs</td></tr>
   <tr><td>Peak inductor current, hard short (target)</td><td>V<sub>in</sub> = 28 V, any setting</td><td class="num"></td><td class="num"></td><td class="num">7.0</td><td>A</td></tr>
   <tr><td>Output overvoltage trip, hardware</td><td>tracking / fixed ceiling</td><td class="num"></td><td class="num">V<sub>set</sub> + 1 / 22</td><td class="num"></td><td>V</td></tr>
   <tr><td>Input overvoltage trip, hardware</td><td>MCU comparator → PWM fault</td><td class="num"></td><td class="num">32</td><td class="num"></td><td>V</td></tr>
@@ -240,7 +253,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <rect class="c" x="640" y="215" width="110" height="40" rx="5"/><text x="695" y="232" text-anchor="middle" class="t">V<tspan font-size="8" dy="3">out</tspan><tspan dy="-3"> divider ×2</tspan></text><text x="695" y="246" text-anchor="middle">(ADC + OVP)</text>
   <rect class="c" x="345" y="140" width="90" height="50" rx="5"/><text x="390" y="160" text-anchor="middle" class="t">V<tspan font-size="8" dy="3">in</tspan><tspan dy="-3"> divider</tspan></text><text x="390" y="175" text-anchor="middle">+ 3 NTC</text><text x="390" y="187" text-anchor="middle">sensors</text>
   <!-- protection -->
-  <rect class="f" x="455" y="225" width="150" height="60" rx="5"/><text x="530" y="245" text-anchor="middle" class="t">Hardware fault logic</text><text x="530" y="260" text-anchor="middle">OCP + OVP comparators</text><text x="530" y="274" text-anchor="middle">→ latch → driver EN</text>
+  <rect class="f" x="455" y="225" width="150" height="60" rx="5"/><text x="530" y="245" text-anchor="middle" class="t">Hardware fault logic</text><text x="530" y="260" text-anchor="middle">OCP + OVP comparators</text><text x="530" y="274" text-anchor="middle">→ latch → driver inputs</text>
   <path class="lf" d="M640 172 C620 190 615 230 607 240"/><path class="lf" d="M640 236 H607"/><path class="lf" d="M502 225 V192"/>
   <!-- MCU -->
   <rect class="b" x="225" y="220" width="200" height="110" rx="6"/><text x="325" y="242" text-anchor="middle" class="t">MCU (STM32G474-class)</text>
@@ -272,7 +285,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>Topology</td><td>Synchronous buck</td><td>Lower conduction loss than a diode rectifier at 4 A (a Schottky at ~0.5 V would waste ~0.3–1.7 W depending on duty cycle). Teaches dead time and gate drive.</td></tr>
   <tr><td>Switching frequency</td><td>200 kHz</td><td>Balance of inductor size and switching loss. Low enough that a digital loop running every cycle is practical on a 170 MHz MCU.</td></tr>
   <tr><td>Control</td><td>Digital, average-current-mode inner loop + voltage outer loop</td><td>Inherent current limiting, natural CC mode, removes the LC double pole from the voltage loop. Programmability for the modes.</td></tr>
-  <tr><td>Overcurrent protection</td><td>Analog comparator → latch → driver enable</td><td>Works in about a microsecond and works even if firmware crashes or is being debugged.</td></tr>
+  <tr><td>Overcurrent protection</td><td>Analog comparator → latch → driver inputs (HI/LI gated)</td><td>Works in about a microsecond and works even if firmware crashes or is being debugged.</td></tr>
   <tr><td>MCU</td><td>STM32G474-class</td><td>High-resolution PWM timer with dead-time and fault inputs, fast ADCs, internal comparators/DACs, USB. A Nucleo-G474RE board exists for early firmware.</td></tr>
   <tr><td>PCB</td><td>4 layers</td><td>A solid ground plane directly under the power stage (layer 2) shrinks the hot-loop inductance and gives every signal a clean return.</td></tr>
 </table>
@@ -473,7 +486,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <li><b>Amplifier:</b> a bidirectional current-sense amplifier whose common-mode range covers 0–20 V (including a shorted output), such as the TI INA240 family. Use <b>gain 50 V/V (INA240A2)</b> with its reference driven to <b>0.825 V</b> from a low-impedance source, such as an op-amp follower on a divider from the ADC reference (the REF pins load their source; check the datasheet's REF requirements). That gives 0.25 V/A, a range of about −3.3 … +9.7 A and 3.2 mA per ADC LSB, covering the 6 A trip with its overshoot, the −1 A energy-return limit and the light-load ripple. OCP threshold: 0.825 V + 6 A × 0.25 V/A = 2.325 V (Appendix D.4).</li>
   <li><b>What the amplifier is <i>not</i> needed for:</b> the shunt sits on the output side of the inductor, so its common-mode voltage is V<sub>out</sub>, which is smooth. The INA240's "enhanced PWM rejection" is aimed at in-line motor-phase sensing and buys nothing here. What does matter is its <b>bandwidth (≈ 400 kHz, verify)</b>, which delays both the OCP trip (D.2) and the sampled current (D.5).</li>
   <li><b>Kelvin connection:</b> route the two sense traces from the inner edges of the shunt pads, as a tight pair, to the amplifier. Do not let load current flow through the sense traces (profile RET-7).</li>
-  <li><b>Sampling:</b> in continuous conduction, the inductor current at the midpoint of the on-time or of the off-time equals its average. Sample in the <b>longer</b> of the two intervals (on-time when D ≥ 0.5, off-time otherwise), so the sample stays far from both edges even at D = 0.036 (on-time ≈ 180 ns) or D = 0.94. Then <b>delay the ADC trigger by the amplifier lag</b> (≈ 0.4 µs; measure it, T-20). Without that delay the sample reads up to ≈ 0.23 A off, depending on the operating point (Appendix D.5). In DCM (diode emulation) a single sample no longer equals the average: one more reason to stay in forced CCM in power-supply mode (R-18).</li>
+  <li><b>Sampling:</b> in continuous conduction, the inductor current at the midpoint of the on-time or of the off-time equals its average. Sample in the <b>longer</b> of the two intervals (on-time when D ≥ 0.5, off-time otherwise), so the sample stays far from both edges even at D = 0.036 (on-time ≈ 180 ns) or D = 0.94. Then <b>delay the ADC trigger by the amplifier lag</b> (≈ 0.4 µs; measure it, T-20). Without that delay the sample reads up to ≈ 0.17 A off (≈ 0.23 A with a mid-on-time sample), depending on the operating point (Appendix D.5). In DCM (diode emulation) a single sample no longer equals the average: one more reason to stay in forced CCM in power-supply mode (R-18).</li>
 </ul>
 <h3>7.2 Voltages</h3>
 <ul>
@@ -530,7 +543,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <h3>9.1 Protection matrix</h3>
 <table>
   <tr><th>Threat</th><th>Detection</th><th>Action</th><th class="num">Speed</th><th>Layer</th></tr>
-  <tr><td>Output short / overcurrent</td><td>Comparator on current-sense output at 6 A</td><td>Latch → driver EN low → both FETs off; MCU notified; hiccup retry</td><td class="num">≤ 1 µs (budget 0.72 µs, D.2)</td><td>Hardware</td></tr>
+  <tr><td>Output short / overcurrent</td><td>Comparator on current-sense output at 6 A</td><td>Latch → driver HI/LI forced low → both FETs off; MCU notified; hiccup retry</td><td class="num">≤ 1 µs (budget 0.70 µs, D.2)</td><td>Hardware</td></tr>
   <tr><td>Overcurrent (second path)</td><td>MCU internal comparator → PWM timer fault input</td><td>Timer forces outputs off in silicon</td><td class="num">&lt; 1 µs</td><td>MCU hardware</td></tr>
   <tr><td>Sustained overload</td><td>Firmware average current &gt; I<sub>set</sub></td><td>CC regulation (not a fault)</td><td class="num">loop speed</td><td>Firmware</td></tr>
   <tr><td>Shoot-through</td><td>Prevented, not detected</td><td>Timer dead time + driver interlock</td><td class="num">n/a</td><td>Hardware + firmware</td></tr>
@@ -550,7 +563,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <p>During a hard short, the inductor limits how fast current can rise:</p>
 <div class="eq">di/dt = (V<sub>in</sub> − V<sub>out</sub>) / L ≈ 24 V / 33 µH ≈ 0.73 A/µs</div>
 <ul>
-  <li>From a 4.5 A peak, current reaches the 6 A trip in about 2 µs. The trip path has its own delay: amplifier lag ≈ 0.40 µs, blanking RC ≈ 0.15 µs, comparator ≈ 0.08 µs, latch ≈ 0.01 µs, driver enable-to-off ≈ 0.05 µs, FET turn-off ≈ 0.03 µs: about <b>0.72 µs</b> in total (Appendix D.2; verify the amplifier and driver figures for the chosen parts). In the worst case (28 V in, inductance 20 % low, trip 3 % high) the current reaches ≈ <b>7.0 A</b>, still below the inductor's 8 A saturation rating. This is why a <i>sub-microsecond</i> hardware path is required: a firmware loop running every 5–10 µs is too slow and too unreliable. If the bench shows less margin, the biggest lever is a faster current-sense amplifier (≥ 1 MHz bandwidth class).</li>
+  <li>From a 4.5 A peak, current reaches the 6 A trip in about 2 µs. The trip path has its own delay: amplifier lag ≈ 0.40 µs, blanking RC ≈ 0.15 µs, comparator ≈ 0.08 µs, latch ≈ 0.01 µs, AND gate + driver input-to-off ≈ 0.035 µs, FET turn-off ≈ 0.03 µs: about <b>0.70 µs</b> in total (Appendix D.2). The driver's enable pin is not used here: it takes 1.5 µs to disable the outputs (UCC27282). In the worst case (28 V in, inductance 20 % low, trip 3 % high) the current reaches ≈ <b>6.9 A</b>, still below the inductor's 8 A saturation rating. This is why a <i>sub-microsecond</i> hardware path is required: a firmware loop running every 5–10 µs is too slow and too unreliable. If the bench shows less margin, the biggest lever is a faster current-sense amplifier (≥ 1 MHz bandwidth class).</li>
   <li><b>Current runaway:</b> with the output shorted, V<sub>out</sub> ≈ 0, so the inductor current barely ramps down during the off-time. Even the minimum on-time adds current every cycle, and average-current control alone cannot stop it. Peak-current tripping plus <b>hiccup mode</b> (stop for ~100 ms, then retry with soft start) solves this. It is a classic converter failure and an excellent interview topic.</li>
   <li><b>Output capacitor discharge:</b> the 92 mJ in C<sub>out</sub> flows into the short regardless of the converter. It passes through neither the FETs nor the shunt: the shunt sits between the inductor and C<sub>out</sub>, so it measures inductor current, not output current. It does pass through the copper from the capacitors to the posts and through the posts themselves, so size that path for the pulse. The converter therefore cannot see or limit this discharge, which is why CC mode cannot protect a load connected while the output is live (section 4.3). <i>(Corrected in Rev 1.1: Rev 1.0 said this discharge flows through the shunt.)</i></li>
   <li><b>Leading-edge blanking:</b> at each high-side turn-on, the body diode's reverse recovery causes a current spike. Without blanking, the comparator would trip on every cycle. Add a small RC filter (≈ 100–200 ns) before the comparator, or use the timer's blanking window on the internal comparator path. Too much blanking delays the real trip; measure both. The ≈ 400 kHz amplifier already strongly attenuates a spike lasting a few tens of nanoseconds, so the external RC may end up small or unpopulated: fit the footprint and decide from measurement (R-12).</li>
@@ -558,7 +571,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 
 <h3>9.3 Fault latch logic</h3>
 <ul>
-  <li>The OCP and OVP comparators (open-drain outputs, wired-OR) set a D flip-flop or SR latch. Its output drives the gate driver's enable pin low.</li>
+  <li>The OCP and OVP comparators (open-drain outputs, wired-OR) set a D flip-flop or SR latch. Its output forces the driver's HI and LI inputs low through AND gates (74LVC2G08 class). The driver's enable pin is too slow for this (UCC27282: 1.5 µs typ from EN low to outputs off).</li>
   <li>The MCU reads the latch and can only <b>clear</b> it after the fault condition is gone and a retry delay has passed. The MCU cannot override an active fault.</li>
   <li>The latch output also drives the red FAULT LED directly, so a fault is visible even with dead firmware.</li>
   <li>At power-up the latch starts in the faulted state (via an RC on its preset or reset input), so switching cannot start until firmware is running and deliberately clears it.</li>
@@ -607,7 +620,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><th>Rail</th><th>Source</th><th>Load</th><th>Notes</th></tr>
   <tr><td>12 V, ~100 mA</td><td>Small integrated buck from 24 V (60 V-rated input; TI LMR36015 class)</td><td>Gate driver, fan header</td><td>Its own switching noise: keep it away from sense circuits; synchronize or choose a frequency far from 200 kHz harmonics</td></tr>
   <tr><td>3.3 V, ~150 mA</td><td>Second small buck from 12 V (an LDO from 12 V would dissipate ~1.3 W)</td><td>MCU, current-sense amp, comparators, OLED, LEDs</td><td>Add a ferrite bead + capacitor filter for the analog supply (VDDA) and ADC reference</td></tr>
-  <tr><td>Reference</td><td>Precision 3.0 V or 2.5 V reference IC (optional)</td><td>ADC reference</td><td>Needed to meet the ±0.2 % voltage target over temperature (Appendix D.6). Rev A on the Nucleo: check how VREF+ is connected; if it is tied to the 3.3 V supply, correct ratiometrically with the internal VREFINT channel</td></tr>
+  <tr><td>Reference</td><td>Precision 3.0 V or 2.5 V reference IC (optional)</td><td>ADC reference</td><td>Needed to meet the ±0.2 % voltage target over temperature (Appendix D.6). Rev A on the Nucleo: VREF+ comes from an on-board TL1431 by default (JP8), or VDD; measure it, and if it is VDD correct ratiometrically with the internal VREFINT channel</td></tr>
 </table>
 <p>Power-up sequence: the logic rails come up first, the fault latch holds the driver disabled, firmware initializes and self-tests, then the output stays off until the user enables it.</p>
 
@@ -675,7 +688,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <h2>13. Firmware architecture</h2>
 <table>
   <tr><th>Context</th><th>Rate</th><th>Work</th><th>Budget</th></tr>
-  <tr><td>Control ISR (triggered by ADC end of conversion)</td><td>200 kHz</td><td>Read I<sub>L</sub>, V<sub>out</sub>, V<sub>in</sub>; run current PI; update duty; every 4th call run voltage PI</td><td>≤ 2 µs of the 5 µs period</td></tr>
+  <tr><td>Control ISR (triggered by ADC end of conversion)</td><td>200 kHz</td><td>Read I<sub>L</sub>, V<sub>out</sub>, V<sub>in</sub>; run current PI; update duty; run voltage PI (every call: every 4th call lowers its phase margin to ≈ 42°)</td><td>≤ 2 µs of the 5 µs period</td></tr>
   <tr><td>Fault ISR</td><td>event</td><td>Record fault type and measured values; start hiccup timer</td><td>short</td></tr>
   <tr><td>Supervisor task</td><td>1 kHz</td><td>Temperatures, derating, UVLO/OVP, mode logic, soft start, watchdog refresh</td><td></td></tr>
   <tr><td>UI task</td><td>10–50 Hz</td><td>Encoder, buttons, OLED, LEDs</td><td></td></tr>
@@ -715,7 +728,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>R-18</td><td>Light-load mode surprises</td><td>Output rises above setpoint at no load; erratic regulation</td><td>In diode-emulation mode the converter enters DCM, where the plant changes. Either stay in forced-CCM in power-supply mode or tune for both</td></tr>
   <tr><td>R-19</td><td>Energy returned to the input on down-programming</td><td>V<sub>in</sub> jumps when the setpoint is lowered at light load; input OVP trips or the TVS conducts</td><td>Forced CCM runs the buck backwards as a boost. Clamp the negative current reference with V<sub>in</sub> foldback (section 8.1); test T-19</td></tr>
   <tr><td>R-20</td><td>Current-sense lag mistaken for gain error</td><td>Current reading error that changes with V<sub>in</sub>, V<sub>out</sub> and duty cycle; calibration fixes only one operating point</td><td>The amplifier output lags the ramping current by ≈ 0.4 µs. Delay the ADC trigger by the measured lag (section 7.1); test T-20</td></tr>
-  <tr><td>R-21</td><td>ADC reference not what you think</td><td>Voltage readings off by 1–2 % on Rev A; drift with temperature</td><td>Nucleo VREF+ tied to its 3.3 V regulator, or internal-reference drift. VREFINT ratiometric correction on Rev A, external reference on Rev B (Appendix D.6)</td></tr>
+  <tr><td>R-21</td><td>ADC reference not what you think</td><td>Voltage readings off by 1–2 % on Rev A; drift with temperature</td><td>Nucleo VREF+ fed by its on-board TL1431 reference (JP8 default, 2.5 V or 3.25 V depending on SB14) or by VDD (JP8 [2-3]), or internal-reference drift. VREFINT ratiometric correction on Rev A, external reference on Rev B (Appendix D.6)</td></tr>
   <tr><td>R-22</td><td>Switching during an input surge</td><td>FET failure after a hot-plug or supply transient</td><td>TVS clamp voltage plus switch-node ringing exceeds the FET rating. Hardware input-OV trip at 32 V (section 9.4); tests T-14, T-22</td></tr>
 </table>
 
@@ -949,9 +962,9 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>Full-load input current</td><td>P<sub>out</sub>/(V<sub>in</sub> η)</td><td>80 W, 22 V, 94 %</td><td class="num">3.9 A</td></tr>
   <tr><td>Energy returned, 20 → 5 V</td><td>½ C (V<sub>1</sub><sup>2</sup> − V<sub>2</sub><sup>2</sup>)</td><td>460 µF</td><td class="num">86 mJ</td></tr>
   <tr><td>V<sub>in</sub> after unlimited return</td><td>√(V<sub>0</sub><sup>2</sup> + 2E / C<sub>in</sub>)</td><td>232 µF, from 24 / 28 V</td><td class="num">36.3 / 39.1 V</td></tr>
-  <tr><td>OCP delay budget / worst-case peak</td><td>Appendix D.2</td><td>28 V, L − 20 %, trip + 3 %</td><td class="num">0.72 µs / 7.0 A</td></tr>
+  <tr><td>OCP delay budget / worst-case peak</td><td>Appendix D.2</td><td>28 V, L − 20 %, trip + 3 %</td><td class="num">0.70 µs / 6.9 A</td></tr>
   <tr><td>Current-sense range / resolution</td><td>−REF / (G R<sub>sh</sub>) … (3.25 V − REF) / (G R<sub>sh</sub>)</td><td>G = 50, 5 mΩ, REF 0.825 V</td><td class="num">−3.3 … +9.7 A / 3.2 mA</td></tr>
-  <tr><td>Sampling error without lag compensation</td><td>slope × τ<sub>amp</sub></td><td>τ ≈ 0.40 µs</td><td class="num">up to 0.23 A</td></tr>
+  <tr><td>Sampling error without lag compensation</td><td>slope × τ<sub>amp</sub></td><td>τ ≈ 0.40 µs</td><td class="num">up to 0.17 A (0.23 A mid-on-time)</td></tr>
   <tr><td>Feedback filter pole</td><td>1 / (2π (R<sub>th</sub> + 100 Ω) · 1 nF)</td><td>R<sub>th</sub> = 8.5 kΩ</td><td class="num">18.5 kHz</td></tr>
   <tr><td>Converter input resistance</td><td>−V<sub>in</sub><sup>2</sup> / P<sub>in</sub></td><td>22 V, 85 W</td><td class="num">−5.7 Ω</td></tr>
 </table>
@@ -1015,15 +1028,15 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <h3>D.2 Overcurrent delay budget (C-3)</h3>
 <table>
   <tr><th>Stage</th><th class="num">Delay</th><th>Basis</th></tr>
-  <tr><td>Current-sense amplifier</td><td class="num">0.40 µs</td><td>First-order lag τ = 1 / (2π × 400 kHz); a ramp emerges delayed by τ (verify bandwidth)</td></tr>
+  <tr><td>Current-sense amplifier</td><td class="num">0.40 µs</td><td>First-order lag τ = 1 / (2π × 400 kHz); a ramp emerges delayed by τ (INA240: 400 kHz typ, SBOS662C p5)</td></tr>
   <tr><td>Blanking RC</td><td class="num">0.15 µs</td><td>Design value; may shrink after measurement (section 9.2)</td></tr>
   <tr><td>Comparator</td><td class="num">0.08 µs</td><td>Propagation plus low overdrive: the input ramps at only ≈ 0.27 V/µs</td></tr>
   <tr><td>Latch</td><td class="num">0.01 µs</td><td>74LVC1G74 class</td></tr>
-  <tr><td>Driver enable → outputs low</td><td class="num">0.05 µs</td><td>Verify in the driver datasheet</td></tr>
+  <tr><td>AND gate + driver HI/LI → outputs low</td><td class="num">0.035 µs</td><td>74LVC2G08 4.7 ns max; UCC27282 30 ns max (p6). Not the EN pin: 1.5 µs typ (p5)</td></tr>
   <tr><td>FET turn-off</td><td class="num">0.03 µs</td><td>Gate discharge through the turn-off path</td></tr>
-  <tr><th>Total</th><th class="num">≈ 0.72 µs</th><th></th></tr>
+  <tr><th>Total</th><th class="num">≈ 0.70 µs</th><th></th></tr>
 </table>
-<div class="eq">Worst case: di/dt = 28 V / (0.8 × 33 µH) ≈ 1.06 A/µs &nbsp;·&nbsp; trip = 6 A × 1.03 ≈ 6.18 A &nbsp;·&nbsp; peak ≈ 6.18 + 1.06 × 0.72 ≈ 7.0 A &lt; 8 A</div>
+<div class="eq">Worst case: di/dt = 28 V / (0.8 × 33 µH) ≈ 1.06 A/µs &nbsp;·&nbsp; trip = 6 A × 1.03 ≈ 6.18 A &nbsp;·&nbsp; peak ≈ 6.18 + 1.06 × 0.70 ≈ 6.9 A &lt; 8 A</div>
 <p>In a hard short V<sub>out</sub> ≈ 0, so the current rises at V<sub>in</sub> / L. The amplifier output then ramps at 0.25 V/A × 1.06 A/µs ≈ 0.27 V/µs, far below its slew-rate limit, so the first-order lag model holds.</p>
 
 <h3>D.3 FET voltage during an input surge (C-4)</h3>
@@ -1035,7 +1048,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>Rev 1.0: INA240A1</td><td class="num">20 V/V</td><td class="num">1.65 V</td><td class="num">−16.5 … +16.0 A</td><td class="num">8.1 mA</td><td class="num">2.25 V</td></tr>
   <tr><td><b>Rev 1.1: INA240A2</b></td><td class="num">50 V/V</td><td class="num">0.825 V</td><td class="num">−3.3 … +9.7 A</td><td class="num">3.2 mA</td><td class="num">2.325 V</td></tr>
 </table>
-<p>Assumes a 5 mΩ shunt, a 3.3 V ADC and ≈ 50 mV output headroom. The amplifier's input offset (tens of µV, verify) becomes about ±5 mA at 5 mΩ whatever the gain; the boot self-test measures and removes it at zero current.</p>
+<p>Assumes a 5 mΩ shunt, a 3.3 V ADC and ≈ 50 mV output headroom (typical; 200 mV max, which lowers the top of the range to +9.1 A). The amplifier's input offset (INA240: ±25 µV max) becomes about ±5 mA at 5 mΩ whatever the gain; the boot self-test measures and removes it at zero current.</p>
 
 <h3>D.5 Current-sampling error from amplifier lag (C-7)</h3>
 <p>Once about 3τ has passed since the last switching edge, a ramping current comes out of a first-order amplifier delayed by τ. A sample at the middle of the interval therefore reads I(t<sub>mid</sub> − τ) = I<sub>avg</sub> − slope × τ.</p>
@@ -1054,11 +1067,11 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <table>
   <tr><th>Contributor</th><th class="num">Internal reference, 25 ppm/°C divider</th><th class="num">External 10 ppm/°C reference, ≤ 10 ppm/°C divider</th></tr>
   <tr><td>Divider ratio drift (worst case, resistors drifting apart)</td><td class="num">0.20 %</td><td class="num">0.08 %</td></tr>
-  <tr><td>Reference drift (internal: tens of ppm/°C, verify)</td><td class="num">≈ 0.15 %</td><td class="num">0.04 %</td></tr>
+  <tr><td>Reference drift (VREFINT 30 typ / 50 max ppm/°C, DS12288 Table 20)</td><td class="num">≈ 0.15 % (0.20 % at max)</td><td class="num">0.04 %</td></tr>
   <tr><td>ADC INL/noise after calibration and oversampling</td><td class="num">≈ ±2 LSB ≈ 11 mV</td><td class="num">≈ 11 mV</td></tr>
   <tr><th>Root-sum-square</th><th class="num">≈ 0.25 % + 11 mV: misses ±(0.2 % + 20 mV)</th><th class="num">≈ 0.09 % + 11 mV: meets it</th></tr>
 </table>
-<p>For current, the main extra term is shunt temperature coefficient × (board rise + self-heating): a ≤ 50 ppm/°C shunt warmed by ≈ 60 °C drifts ≈ 0.3 %, inside the 0.5 % term. On Rev A, check the Nucleo user manual: if VREF+ is tied to VDDA, the ADC is referenced to the board's 3.3 V regulator (typically 1–3 % initial tolerance). In that case measure the factory-calibrated VREFINT channel every supervisor cycle and correct readings ratiometrically.</p>
+<p>For current, the main extra term is shunt temperature coefficient × (board rise + self-heating): a ≤ 50 ppm/°C shunt warmed by ≈ 60 °C drifts ≈ 0.3 %, inside the 0.5 % term. On Rev A: by default (JP8 [1-2]) the Nucleo's VREF+ comes from an on-board TL1431 shunt reference, 2.5 V or 3.25 V depending on SB14 (UM2505 §7.6.3); with JP8 [2-3] it is VDD. Measure it, and in the VDD case measure the factory-calibrated VREFINT channel every supervisor cycle and correct readings ratiometrically.</p>
 
 <h3>D.7 Input-filter stability (Middlebrook) (C-9)</h3>
 <div class="eq">R<sub>in</sub> = −V<sub>in</sub><sup>2</sup> / P<sub>in</sub> = −22<sup>2</sup> / 85 W ≈ −5.7 Ω &nbsp;(within the control bandwidth)</div>
