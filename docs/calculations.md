@@ -469,14 +469,16 @@ $$R_{d,opt} = R_0\sqrt{\frac{(2+n)(4+3n)}{2n^2(4+n)}}, \qquad
 **Findings.**
 
 1. Ceramics only, the margin is ≈ 6 dB. The bulk part is required, as the spec says.
-2. With bulk, the peak sits at ≈ 45–50 kHz, not at 10 kHz: the ceramic resonance is
-   damped by the bulk ESR.
+2. With bulk ESR in the 0.1–0.5 Ω window, the peak is the ceramic resonance
+   (≈ 47 kHz with 1 m, ≈ 34 kHz with 2 m), damped by the bulk branch. It is not the
+   10 kHz cable–bulk resonance; that one only dominates with a very low-ESR bulk part.
 3. The whole 0.1–0.5 Ω window passes with ≥ 20 dB margin.
-4. The spec's warning not to fit low-ESR polymer depends on the cable resistance.
-   With 30 mΩ/m even a 10 mΩ part passes, because the cable damps the resonance.
-   Sensitivity: with a 5 mΩ/m cable, the peak is 0.308 Ω with 10 mΩ ESR
-   (25.3 dB), 0.293 Ω with 0.3 Ω ESR, and 11.9 Ω for ceramics
-   only. The damped electrolytic therefore stays the robust choice.
+4. The spec's warning not to fit low-ESR polymer is **not supported by this model**.
+   With 30 mΩ/m a 10 mΩ part passes with > 30 dB. Even with a 5 mΩ/m cable the peak is
+   0.308 Ω with 10 mΩ ESR (25.3 dB) against 0.293 Ω with 0.3 Ω ESR;
+   ceramics alone reach 11.9 Ω. The 220 µF bulk *capacitance* is what keeps
+   $|Z|$ far below $|R_{in}|$; its ESR hardly matters below ≈ 1 Ω. A damping resistor
+   is therefore optional: fit a footprint and decide after T-06.
 5. Above ≈ 1.6 Ω ESR the 15 dB margin is lost. A cold electrolytic has a much
    higher ESR, so check the ESR at 0 °C.
 
@@ -556,10 +558,10 @@ design.
 | F5 | D.6 divider term | 0.20 % | 0.17 % exact | low |
 | F6 | D.4 C-6 wording | ≈0.7 V | 0.6 V to the 6 A trip | wording |
 | F7 | D.4 swing | VS − 50 mV | VS − 200 mV max → 9.1 A | low |
-| F8 | D.7 peak location | ≈10 kHz | ≈47 kHz, cable R dominates damping | low |
+| F8 | D.7 peak location | ≈10 kHz | ≈34–47 kHz (ceramic resonance) for ESR in the window | low |
 | F9 | D.3 formula label | — | 0.88 µs (24 V on 24 V) vs 0.81 µs (from 0 V) | wording |
 | F10 | Nucleo VREF+ | 3.3 V regulator | JP8 default: TL1431 shunt reference (UM2505 §7.6.3 p24) | medium |
-| F11 | Bulk cap ESR window | 0.1–0.5 Ω | EEU-FR1H221 ≈ 30 mΩ → needs a series $R_d$ (≈0.1–0.3 Ω) | medium |
+| F11 | Bulk cap ESR window | 0.1–0.5 Ω needed | any ESR from 10 mΩ to ≈ 1.6 Ω keeps ≥ 15 dB (model); window not required, $R_d$ optional | low |
 | F13 | §8.2 current-loop gain vs $V_{in}$, $L$ tolerance | PM ≥ 45° | 42.5° at 28 V, $L$ −20 % (designed at 24 V) | medium |
 | F12 | Shunt TC | ≤ 50 ppm/°C | CSS2H 75 ppm, WSL2512 5 mΩ 110 ppm | low |
 

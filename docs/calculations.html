@@ -8772,14 +8772,16 @@ leads in T-06).</p>
 <p><strong>Findings.</strong></p>
 <ol>
 <li>Ceramics only, the margin is ≈ 6 dB. The bulk part is required, as the spec says.</li>
-<li>With bulk, the peak sits at ≈ 45–50 kHz, not at 10 kHz: the ceramic resonance is
-   damped by the bulk ESR.</li>
+<li>With bulk ESR in the 0.1–0.5 Ω window, the peak is the ceramic resonance
+   (≈ 47 kHz with 1 m, ≈ 34 kHz with 2 m), damped by the bulk branch. It is not the
+   10 kHz cable–bulk resonance; that one only dominates with a very low-ESR bulk part.</li>
 <li>The whole 0.1–0.5 Ω window passes with ≥ 20 dB margin.</li>
-<li>The spec's warning not to fit low-ESR polymer depends on the cable resistance.
-   With 30 mΩ/m even a 10 mΩ part passes, because the cable damps the resonance.
-   Sensitivity: with a 5 mΩ/m cable, the peak is 0.308 Ω with 10 mΩ ESR
-   (25.3 dB), 0.293 Ω with 0.3 Ω ESR, and 11.9 Ω for ceramics
-   only. The damped electrolytic therefore stays the robust choice.</li>
+<li>The spec's warning not to fit low-ESR polymer is <strong>not supported by this model</strong>.
+   With 30 mΩ/m a 10 mΩ part passes with &gt; 30 dB. Even with a 5 mΩ/m cable the peak is
+   0.308 Ω with 10 mΩ ESR (25.3 dB) against 0.293 Ω with 0.3 Ω ESR;
+   ceramics alone reach 11.9 Ω. The 220 µF bulk <em>capacitance</em> is what keeps
+   <span class="arithmatex">\(|Z|\)</span> far below <span class="arithmatex">\(|R_{in}|\)</span>; its ESR hardly matters below ≈ 1 Ω. A damping resistor
+   is therefore optional: fit a footprint and decide after T-06.</li>
 <li>Above ≈ 1.6 Ω ESR the 15 dB margin is lost. A cold electrolytic has a much
    higher ESR, so check the ESR at 0 °C.</li>
 </ol>
@@ -8976,7 +8978,7 @@ design.</p>
 <td>F8</td>
 <td>D.7 peak location</td>
 <td>≈10 kHz</td>
-<td>≈47 kHz, cable R dominates damping</td>
+<td>≈34–47 kHz (ceramic resonance) for ESR in the window</td>
 <td>low</td>
 </tr>
 <tr>
@@ -8996,9 +8998,9 @@ design.</p>
 <tr>
 <td>F11</td>
 <td>Bulk cap ESR window</td>
-<td>0.1–0.5 Ω</td>
-<td>EEU-FR1H221 ≈ 30 mΩ → needs a series <span class="arithmatex">\(R_d\)</span> (≈0.1–0.3 Ω)</td>
-<td>medium</td>
+<td>0.1–0.5 Ω needed</td>
+<td>any ESR from 10 mΩ to ≈ 1.6 Ω keeps ≥ 15 dB (model); window not required, <span class="arithmatex">\(R_d\)</span> optional</td>
+<td>low</td>
 </tr>
 <tr>
 <td>F13</td>

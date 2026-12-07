@@ -73,8 +73,9 @@ one of the two is wrong, and either way it is worth finding out which.
    BSC072N08NS5 is ready as the fallback.
 3. **D-04 INA296A3.** Check its pin-out, its REF behaviour (does it also need a
    low-impedance REF source?), and its PWM rejection, which does not matter here.
-4. **D-06 damping resistor.** Measure the bench-cable resistance first. If it is ≥ 20 mΩ,
-   a plain low-ESR part may be fine.
+4. **D-06 bulk ESR.** The model says the spec's 0.1–0.5 Ω window is not needed (any
+   ESR up to ≈ 1.6 Ω passes). Check this by hand (H-4) and with a T-06 measurement
+   before dropping the window from the spec; spec C-9 was left unchanged.
 5. **D-07 / D-08 loop structure.** Decide whether to gain-schedule $K_p$ by $V_{in}$ or
    design for the worst corner.
 6. **D-02 derating fit.** Refit once the Murata curves are in. D.1 and the low-V loop

@@ -105,15 +105,16 @@ independent OCP path.
 
 | Position | Candidate | Values | Source | Verdict |
 |---|---|---|---|---|
-| Input bulk 220 µF ≥ 35 V, ESR 0.1–0.5 Ω | Panasonic EEU-FR1H221 (50 V) | ESR/Z ≈ 30 mΩ @100 kHz, 1.65 A ripple | distributor data only — **UNVERIFIED** against Panasonic sheet | **Below the ESR window** → add series $R_d$ ≈ 0.1–0.3 Ω, or choose a standard-ESR series |
+| Input bulk 220 µF ≥ 35 V, ESR 0.1–0.5 Ω | Panasonic EEU-FR1H221 (50 V) | ESR/Z ≈ 30 mΩ @100 kHz, 1.65 A ripple | distributor data only — **UNVERIFIED** against Panasonic sheet | Below the spec's 0.1 Ω window, but D.7 shows that is acceptable (see below); fit an $R_d$ footprint (0 Ω default) |
 | Input ceramics 6 × 4.7 µF 50 V X7R 1210 | Murata GRM32ER71H475KA88L | derating curve **UNVERIFIED** (model: 2 µF @24 V) | — | Primary pending curve check |
 | Output ceramics 4 × 10 µF 50 V X7R 1210 | Murata GRM32ER71H106KA12L | derating curve **UNVERIFIED** (model: 5 µF @20 V) | — | Primary pending curve check |
 | Output polymer 2 × 220 µF 35 V, 15 mΩ | — | **UNVERIFIED**: no part number with these values was found | — | **Open** |
 
 ESR window check (D.7, 1 m and 2 m cable, 30 mΩ/m): every ESR from 10 mΩ to about
-1.6 Ω keeps ≥ 15 dB margin. The window exists for robustness against low-resistance
-cables, and because a low-ESR bulk part does not damp the ceramic resonance at all if
-the cable resistance is small (see calculations.md D.7).
+1.6 Ω keeps ≥ 15 dB margin. Even with a 5 mΩ/m cable a 10 mΩ bulk part keeps ≈ 25 dB.
+In this model the 220 µF capacitance, not its ESR, keeps the impedance far below
+$|R_{in}|$, so the spec's 0.1–0.5 Ω window is conservative rather than required. The
+upper limit (≈ 1.6 Ω, e.g. a cold electrolytic) is the one to respect.
 
 ## 9. Input protection
 
@@ -157,5 +158,5 @@ Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 throu
 | TVS / ideal diode | SMBJ33A / LM74700-Q1 |
 | Aux | LMR36015 + TPS62160 |
 | Reference | REF35300 (to confirm) |
-| Input bulk | 220 µF electrolytic + series damping resistor |
+| Input bulk | 220 µF electrolytic (ESR ≤ ≈ 1 Ω), optional $R_d$ footprint |
 | Output polymer | **open** |

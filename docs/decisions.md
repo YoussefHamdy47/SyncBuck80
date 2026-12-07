@@ -59,7 +59,7 @@ LI. EN is used only for slow enable and power-up.
 * Lower offset: 10 µV max vs 25 µV.
 * In stock (4,886), while the INA240A2 and INA241A3 are at 0 stock until 2027.
 
-**Same:** G = 50 V/V and 1 nF max load. The INA296 has a different pin-out, so this
+**Same:** G = 50 V/V. The INA296 maximum capacitive load was not checked (**UNVERIFIED**; INA240 and INA241: 1 nF). It has a different pin-out, so this
 decision affects the schematic.
 
 **Reverse if:** INA240 stock returns and the slower response proves fine in T-20.
@@ -87,19 +87,22 @@ decision affects the schematic.
 * T-07 shows the switch node above about 50 V: go to 80 V;
 * or the measured $Q_{rr}$ loss is large. **review**
 
-### D-06 Input bulk: electrolytic + explicit damping resistor
-**Decision:** use the 220 µF electrolytic plus a series $R_d$ (about 0.1–0.3 Ω), sized
-so ESR + $R_d$ falls in the spec window.
+### D-06 Input bulk: electrolytic, damping resistor optional
+**Decision:** use a 220 µF electrolytic with ESR ≤ about 1 Ω (including at 0 °C), and fit
+a series-resistor footprint that defaults to 0 Ω.
 
-**Why:** the candidate EEU-FR1H221 has about 30 mΩ ESR (from distributor data,
-**UNVERIFIED**), below the 0.1 Ω window. The D.7 Middlebrook optimum $R_d$ is 82 mΩ
-(1 m) to 115 mΩ (2 m).
+**Why:**
 
-**Note:** with 30 mΩ/m cable resistance even a 10 mΩ bulk part passes. The damping
-resistor guards against low-resistance cables and stays cheap.
+* The candidate EEU-FR1H221 has about 30 mΩ ESR (distributor data, **UNVERIFIED**),
+  below the spec's 0.1 Ω window.
+* The D.7 model shows that the window is not needed. Any ESR from 10 mΩ to about
+  1.6 Ω keeps ≥ 15 dB margin. That holds with a 5 mΩ/m cable too (≈ 25 dB with 10 mΩ
+  ESR), because the bulk capacitance itself keeps $|Z|$ far below $|R_{in}|$.
+* The Middlebrook optimum $R_d$ is 82 mΩ (1 m) to 115 mΩ (2 m), if damping is ever
+  wanted.
 
-**Reverse if:** the measured cable resistance (T-06) and the real ESR make it
-unnecessary.
+**Reverse if:** the T-06 measurement of the real cable and source impedance shows a
+higher peak than the model. In that case populate $R_d$ ≈ 0.1 Ω. **review**
 
 ### D-07 Voltage PI every ISR, not every 4th
 **Decision:** run the voltage loop at 200 kHz, or include the 4× delay if decimating.
