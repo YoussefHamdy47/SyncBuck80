@@ -7,6 +7,10 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import os as _os
+_os.environ.setdefault("SOURCE_DATE_EPOCH", "1796601600")  # reproducible SVG date
+import matplotlib as _mpl
+_mpl.rcParams["svg.hashsalt"] = "syncbuck"  # reproducible SVG ids
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
