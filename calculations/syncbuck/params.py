@@ -243,7 +243,26 @@ class Design:
     r_ov_bot: float = 3.74e3                  # R56 (D-34)
     r_uv_top: float = 100e3                   # R57
     r_uv_bot: float = 6.34e3                  # R58
-    c_dvdt: float = 47e-9                     # C63
+    c_dvdt: float = 2.2e-6                    # C63, 100 V X7R 1210 (D-34); MPN UNVERIFIED
+    # D-34 worst-case inrush: C63 low / high factors (tolerance, X7R, DC bias)
+    c_dvdt_tol: float = 0.10
+    c_dvdt_temp: float = 0.15                 # X7R over temperature
+    c_dvdt_bias: float = 0.50                 # ASSUMPTION: bound on DC-bias loss up to 40 V
+    cin_bulk_tol: float = 0.20                # C2, assumption +-20 %
+    cin_cer_tol: float = 0.10                 # C3-C8, C40/C41, "K" code
+    # Q4 SOA: ISC060N06NM6 Rev 2.1 p7 Diagram 3 DC line, read from the graph; slope V^-2
+    soa_dc_i28: float = 0.09                  # A at V_DS = 28 V, T_C = 25 C
+    soa_t_case: float = 75.0                  # derated linearly to 0 W at 175 C (Diagram 1)
+    soa_margin_min: float = 2.0
+    # U10 EN divider: LMR36015 starts only near the end of the ramp (D-34)
+    r_en12_top: float = 154e3                 # R60
+    r_en12_bot: float = 10e3                  # R61
+    u10_v_en: tuple = (1.157, 1.231, 1.30)    # V_EN-VOUT-H, SNVSAY8D p7
+    u10_v_en_hys: float = 0.11
+    u10_t_ss_min: float = 3e-3                # internal soft start min, SNVSAY8D
+    c_12v_total: float = 54e-6                # C44, C45, C46 nominal
+    i_12v_start_load: float = 0.05            # ASSUMPTION: +12 V static load at start (3V3 logic, driver)
+    aux12_eff_start: float = 0.80             # ASSUMPTION
     c_lm_cap: float = 220e-9                  # C1, CAP to VS
     vin_uvlo_rise: float = 20.5               # spec 2.1 input UVLO rising / falling
     vin_uvlo_fall: float = 19.5

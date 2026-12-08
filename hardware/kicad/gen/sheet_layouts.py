@@ -125,7 +125,10 @@ def input_protection(sh):
     L.cap_gnd("C62", 132, 92)
     L.label("Q4_GATE", 152, 90, 90)
     L.wire((152, 90), (152, 92))
-    L.cap_gnd("C63", 152, 92)
+    r59b = L.vpart("R59", 152, 92)
+    L.wire((152, r59b), (152, r59b + 2), (152, r59b + 4))
+    L.label("C63_R", 152, r59b + 2)
+    L.cap_gnd("C63", 152, r59b + 4)
     L.wire(u["8"], g4)                                   # HGATE
     L.label("Q4_GATE", g4[0], 70, 90)
     L.wire(u["9"], s4)                                   # OUT
@@ -171,7 +174,7 @@ def input_protection(sh):
            f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 LM74800: Q3 ideal diode blocks reverse input,\n"
            f"Q4 disconnects above {lm['ov']:.1f} V (OV, R55/R56) and below {lm['uv_fall']:.1f} V "
            f"(UVLO on at {lm['uv']:.1f} V, R57/R58)\n"
-           f"C63 ramps VIN at {lm['slew'][1] / 1e3:.2f} V/ms typ: inrush {lm['i_inrush_max'] * 1e3:.0f} mA max (D-33)\n"
+           f"C63 (with R59) ramps VIN at {lm['slew'][1]:.0f} V/s typ: inrush {lm['i_inrush_max'] * 1e3:.0f} mA max (D-34)\n"
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
            f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge\n"
@@ -639,7 +642,14 @@ def aux_supplies(sh):
     boot, sw, fb, nc = pin("4"), pin("12"), pin("7"), pin("3")
     L.wire((18, 48), (26, 48), (44, 48), (58, 48), (58, vin[1]), vin)
     L.power("VIN", 18, 48)
-    L.wire((58, vin[1]), (58, en[1]), en)
+    L.wire(en, (en[0] - 2, en[1]))
+    L.label("U10_EN", en[0] - 2, en[1], 180)
+    L.power("VIN", 34, 22)
+    L.wire((34, 22), (34, 24))
+    L.vpart("R60", 34, 24)
+    L.wire((34, 30), (34, 32), (34, 34))
+    L.cap_gnd("R61", 34, 34)
+    L.label("U10_EN", 34, 32)
     for ref, x in (("C40", 26), ("C41", 44)):
         L.wire((x, 48), (x, 50))
         L.cap_gnd(ref, x, 50, lab="L")

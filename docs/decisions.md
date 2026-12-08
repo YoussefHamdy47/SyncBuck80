@@ -687,5 +687,16 @@ VSNS is on VIN_CD, the common drain: input side of Q4, board side of the ideal d
 Board-side energy return therefore does reach it (through Q4 or its body diode). It cannot
 trip it: foldback ends at 30 V, 2.5 V below the worst-case threshold.
 
-**Open (datasheets not in `docs/datasheets/`):** S-2 (ISC060N06NM6 pin-out, V_GS(max),
-Q4 SOA) and the F1 part. The schematic is **not** frozen until both are closed.
+**Closed the same day (S-2, F1):**
+
+- **F1 = Vishay MFU1206FF06300P500** (6.3 A, 63 V DC, 50 A). The 5 A part allows only
+  0.7 × 5 = 3.5 A continuous against 3.73 A.
+- **Inrush slowed for Q4's SOA.** The D-33 ramp (0.41 A at V_DS = 28 V) was far above the
+  DC line (≈ 0.09 A, ISC060N06NM6 p7; 0.06 A at T_C = 75 °C). C63 is now 2.2 µF with
+  R59 = 1 kΩ in series, so the HGATE turn-off (OV, UVLO) stays fast. Worst-case inrush
+  27 mA; total 29 mA at the start, margin 2.07×. Ramp about 1.1 s typ, 2.0 s worst.
+- **U10 starts late:** EN divider R60 / R61 = 154 k / 10 k (18.6–21.7 V). Its soft-start
+  current (≤ 0.23 A) flows through Q4 at V_DS ≤ 9.4 V: margin 2.05×.
+- **Firmware:** no PWM until VIN has settled (≥ 1 s above UVLO).
+- Both margins are close to 2×. They rest on these assumptions: C63 DC-bias loss ≤ 50 %,
+  C2 +20 %, +12 V load at start ≤ 50 mA at 80 % efficiency, and V_DS from V_in = 28 V.

@@ -1,5 +1,56 @@
 # Hand-off note
 
+## 2026-12-08 — D-34 closed; schematic FROZEN
+
+**What changed**
+- F1 = Vishay MFU1206FF06300P500. S-2 closed.
+- C63 2.2 µF + new R59 1 k: inrush ≤ 27 mA. New R60/R61: U10 starts at 18.6-21.7 V.
+- Q4 SOA margin at T_C = 75 °C: 2.07x at start, 2.05x at U10 start-up (`q4_start_soa()`).
+- Do not run `build.py` again; edit in KiCad and keep the netlist test.
+
+**Open (UNVERIFIED), margins are near 2x so check these**
+- C63 part: choose an MPN with DC-bias loss <= 50 % at 40 V.
+- +12 V load at U10 start <= 50 mA (break-even about 60 mA); scope the inrush on the bench.
+- R59 value; C63's GND end; quick re-plug behaviour.
+- SNOSD95C p4 asks >= 0.1 uF from A to GND: the design has none on VIN_FUSED. Check
+  before layout.
+- F1: source short-circuit <= 50 A; hot-plug I2t.
+- Above 28 V input (up to the OV cut-off) the SOA margin is below 2x.
+- Firmware: no PWM until VIN has settled. The notebook was not rebuilt.
+
+**Next:** PCB layout setup (S-10 land patterns, now including F1), after the A-pin
+capacitor question. **Model: Opus 5.5 · Effort: high · New chat: yes** for that question;
+Sonnet 5.5, medium, for the layout setup.
+
+## 2026-12-08 — D-34 STOPPED: Q4 SOA fails (not committed, schematic NOT frozen)
+
+**S-2 (ISC060N06NM6 Rev 2.1)**
+- Pin-out OK: 1-3 S, 4 G, 5-8/tab D (p1).
+- V_GS ±20 V (p3) against HGATE-OUT / DGATE-A abs max 15 V (SNOSD95C): OK.
+- **Q4 SOA FAILS** (p7 Diagram 3, T_C = 25 °C; read from the graph). The ramp (17-34 ms)
+  is longer than 10 ms, so the DC / 10 ms line applies: ≈ 0.09 A at 28 V.
+  `lm74800()` starts at V_DS 28 V with 0.41 A (fast), 0.21 A (slow): margin 0.22x-0.44x
+  (2x needed). The 1 ms line (≈ 0.32 A) is exceeded too at the fast ramp.
+
+**F1 (Vishay MFU, doc 28747, 11-Mar-13)**
+- **The 5 A part fails:** continuous limit 0.7 x I_R = 3.5 A (p1), load 3.73 A.
+- 6.3 A MFU1206FF06300P500 would pass: 4.41 A, needs rating factor >= 85 % (to about
+  95 °C ambient, p6); 63 V DC, 50 A; I²t 0.516 A²s (p5) against 0.0027 A²s inrush.
+- Land pattern (p3, reflow): G 1.5, Y 1.15, X 1.75, Z 3.8 mm.
+- UNVERIFIED: source short-circuit current <= 50 A; hot-plug I²t.
+
+**Nothing else changed:** no generator, parameter or test edits; nothing regenerated.
+
+**Decide:**
+1. Q4: slow the ramp (C63 about 470-680 nF gives 28-41 mA at 28 V; ramp up to about 0.5 s),
+   or a linear-mode-rated FET. For the slow ramp, check first that the aux converters do
+   not load VIN during the ramp (their current also flows in Q4), the LM74800 limits on
+   C_dVdT, and T_C derating.
+2. F1: accept 6.3 A.
+
+**Model: Opus 5.5 · Effort: high · New chat: yes**, because the inrush redesign reaches
+the board.
+
 ## 2026-12-08 — D-34: OV cut-off re-picked (partial; schematic NOT frozen)
 
 **What changed**

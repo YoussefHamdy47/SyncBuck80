@@ -124,7 +124,7 @@ upper limit (≈ 1.6 Ω, e.g. a cold electrolytic) is the one to respect.
 | TVS | Bourns SMBJ33A (unidirectional) | same values | REV 09/20 p2 | Replaced: a reversed input would blow F1 |
 | Ideal-diode controller | TI LM74700-Q1 | 3.2–65 V operating, −65 V reverse | SNOSD17G | Replaced by LM74800-Q1 (D-33): no inrush control, no OV cut-off |
 | Ideal diode + load disconnect | **TI LM74800-Q1** (DRR WSON-12) | A to GND −60…65 V (ROC p4); V(OVR) / V(UVLOR) 1.195 / 1.231 / 1.267 V, V(OVF) 1.13 V, V(UVLOF) 1.132 V (p5); OV / EN leakage 200 nA max (p5–6); HGATE source 39 / 55 / 75 µA, sink 168 mA min (p6); gate drive 10–14.5 V, FET V_GS ≥ 15 V (p6, p24); CAP ≥ 0.1 µF and ≥ 10 × ΣC_iss (p4, p23); inrush C_dVdT = I_HGATE × C_out / I_inrush (Eq. 2 p16) | SNOSD95C (Dec 2020), `docs/datasheets/lm7480-q1.pdf` | **Primary** |
-| Fuse F1 | **UNVERIFIED** (no datasheet on file; holder footprint is a placeholder) | Requirements (D-33): rated ≥ 5 A (input 3.73 A at 22 V full load); ≥ 63 V DC rating (above the 53.3 V TVS clamp); DC breaking capacity ≥ the source's short-circuit current; melting I²t ≫ the controlled inrush I²t, 2.7 mA²s at the fastest ramp (`lm74800()`), so the hot-plug ringing current before Q4 closes, not the inrush, sets the time-lag choice | — | open |
+| Fuse F1 | **Vishay MFU1206FF06300P500** | 6.3 A very quick acting, 63 V DC, 50 A breaking (p1, p5); continuous 0.7 × I_R (p1), rating factor 100 % to 85 °C (p6); I²t 0.516 A²s (p5); land pattern p3. The 5 A part fails (3.5 A < 3.73 A) | Vishay doc 28747 (11-Mar-13), `docs/datasheets/fuse-vishay-mfu.pdf` | **Primary** (D-34); source short-circuit current ≤ 50 A and hot-plug I²t UNVERIFIED |
 
 ## 10. Auxiliary supplies
 

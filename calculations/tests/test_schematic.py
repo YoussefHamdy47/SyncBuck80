@@ -207,8 +207,19 @@ def test_lm74800_d33(p):
     assert r["uv_hi"] < p.vin_min                                          # always on at 22 V
     assert r["uv_fall"] < p.vin_uvlo_fall                                  # firmware UVLO acts first
     assert r["p_r53_margin"] > 100                                         # R53 inside its 2.5 W rating
-    assert r["inrush"]["i_peak"] < 0.5 and r["t_ramp_max"] < 50e-3
+    assert r["i_inrush_max"] <= 30e-3 and r["t_ramp_max"] < 2.5            # D-34
     assert r["leak_ratio"] > 50                                            # ladder current vs 200 nA leakage
+
+
+def test_q4_soa_d34(p):
+    s = sc.q4_start_soa(p)
+    assert sc.q4_soa_limit(p, 28.0) == pytest.approx(0.06)                 # 0.09 A derated to 75 C
+    assert s["margins"]["start"] >= p.soa_margin_min
+    assert s["margins"]["aux"] >= p.soa_margin_min
+    en = sc.u10_en(p)
+    assert 18.0 < en["on_lo"] and en["on_hi"] < p.vin_min                  # starts late, always at 22 V
+    assert en["v_en_max"] < p.vin_min
+    assert sc.q4_start_soa(p.with_(c_dvdt=47e-9))["margin"] < 1            # the D-33 ramp failed
 
 
 def test_inrush_scales_with_slew(p):

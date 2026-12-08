@@ -39,7 +39,9 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | VIN_FUSED | After F1; TVS and ideal-diode FET Q3 source (LM74800 A) |
 | VIN_CD | Q3 / Q4 common drain (LM74800 C, VS, VSNS; UVLO ladder top) (D-33) |
 | VIN_RP | Q4 source (LM74800 OUT), before the input shunt R53 (D-30, D-33) |
-| Q3_GATE / Q4_GATE | LM74800 DGATE / HGATE (C63 dV/dt on Q4_GATE) |
+| Q3_GATE / Q4_GATE | LM74800 DGATE / HGATE (R59 + C63 dV/dt on Q4_GATE) |
+| C63_R | R59 / C63 junction (D-34) |
+| U10_EN | U10 enable, R60 / R61 from VIN (D-34) |
 | LM_VCAP, LM_SW, LM_OV, LM_EN | LM74800 CAP, SW, OV, EN/UVLO nodes (D-33) |
 | VIN | After R53; power-stage input, 22–28 V |
 | ISNS_IN_P / ISNS_IN_N | U15 sense lines, tied to VIN_RP / VIN only at R53's pads by NT4 / NT5 (D-30) |
@@ -120,14 +122,15 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
 | J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
-| F1 | Fuse | T6.3 A slow-blow | **UNVERIFIED** part / holder | Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open (**PLACEHOLDER**, Phase 2c) | spec §6 (fuse) |
+| F1 | Fuse, very quick acting | 6.3 A, 63 V DC, 50 A breaking, I²t 0.516 A²s | Vishay MFU1206FF06300P500 | Fuse:Fuse_1206_3216Metric (land pattern to MFU p3: G 1.5, Y 1.15, X 1.75, Z 3.8 mm; S-10) | D-34; MFU doc 28747 p1, p5, p6; continuous 0.7 × I_R = 4.41 A ≥ 3.73 A |
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
 | U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm (**PLACEHOLDER**: DRR0012E EP is 1.3 × 2.5 mm nominal, SNOSD95C p43; EP = RTN, left floating, p3; S-10) | D-33; shortlist §9 |
-| Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; V_GS(max) ≥ 15 V and SOA UNVERIFIED, S-2) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
-| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (same part as Q3: 60 V > 53.3 V clamp; V_GS(max) ≥ 15 V and inrush SOA UNVERIFIED, S-2) | PG-TDSON-8 (5×6) | D-33; carries the inrush: ≤ 11.5 W at start, ≈ 0.10 J (`lm74800()`) |
+| Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (V_GS ±20 V p3; pins 1–3 S, 4 G, 5–8 D p1) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
+| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (same part as Q3: 60 V > 53.3 V clamp) | PG-TDSON-8 (5×6) | D-33 / D-34; carries the inrush: SOA margin ≥ 2× at T_C = 75 °C (`q4_start_soa()`; Rev 2.1 p7) |
 | C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss not on file, bounded by 2 Q_g,max / 10 V = 5.4 nF → ≥ 54 nF (**ASSUMPTION**) |
 | C62 | LM74800 VS decoupling, VS to GND | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C p3 (100 nF VS to GND); 100 V for the 53.3 V clamp |
-| C63 | Inrush dV/dt, Q4_GATE to GND | 47 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C Eq. 2 p16: dV/dt = I_HGATE / C = 0.83 / 1.17 / 1.60 V/ms; GND end **ASSUMPTION** (Fig. 9-3 is a drawing); no series R (optional, p16) |
+| C63 | Inrush dV/dt, R59 to GND | 2.2 µF 100 V X7R | **UNVERIFIED** (DC-bias loss at 40 V must be ≤ 50 %) | Capacitor_SMD:C_1210_3225Metric | SNOSD95C Eq. 2 p16: 25 V/s typ; worst-case inrush 27 mA; ramp ≤ 2.0 s; no C_dVdT limit given (p4); GND end **ASSUMPTION** (Fig. 9-3 is a drawing) |
+| R59 | In series with C63, from Q4_GATE | 1 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | SNOSD95C p16: improves turn-off; value **ASSUMPTION** (≤ 15 mA from C63 against the 168 mA HGATE sink, p6) |
 | R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
 | R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
@@ -151,7 +154,7 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 | 5 | OV | LM_OV: R55 / R56 |
 | 6 | EN/UVLO | LM_EN: R57 / R58 |
 | 7 | GND | GND |
-| 8 | HGATE | Q4_GATE (C63) |
+| 8 | HGATE | Q4_GATE (R59, C63) |
 | 9 | OUT | VIN_RP (Q4 source; ahead of R53, so the shunt drop is outside the ideal-diode regulation) |
 | 10 | VS | VIN_CD (common drain), C62 to GND |
 | 11 | CAP | LM_VCAP: C1, other end to VS |
@@ -495,6 +498,7 @@ are inside the STM32G474. They need no external comparator, only these dividers
 |---|---|---|---|---|---|
 | U10 | 24 → 12 V buck | LMR36015-Q1, 2.1 MHz, adjustable, spread spectrum ±4 %, FPWM | TI LMR36015FSCQRNXRQ1 | Package_DFN_QFN:Texas_RNX0012C_VQFN-14-11-1EP_2x3mm_P0.5mm_EP0.25x1.825mm (RNX 2 × 3 mm; pads 1–12 match SNVSAY8D p51 by text, land pattern S-10) | SNVSAY8D p4; D-17 |
 | C40, C41 | U10 input | **PLACEHOLDER** 2 × 4.7 µF **100 V** X7S (same part as C3) | TDK C3225X7S2A475K200AB | C_1210 | D-25 rating; count from the datasheet table still open (S-6) |
+| R60, R61 | U10 EN divider, VIN → EN → GND | 154 kΩ / 10 kΩ 1 % | — | R60 Resistor_SMD:R_0603_1608Metric, R61 Resistor_SMD:R_0402_1005Metric | D-34, `u10_en()`: on 20.2 V (18.6–21.7 V), off 18.4 V typ; V_EN 1.157 / 1.231 / 1.3 V, 110 mV hysteresis (SNVSAY8D) |
 | C42 | U10 BOOT | 100 nF | — | C_0402 | p4: "high-quality 100-nF capacitor" BOOT–SW |
 | C43 | U10 VCC | 1 µF | — | C_0603 | p4: "high-quality 1-µF capacitor" VCC–GND |
 | R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12.0 V; V_FB 0.985 / 1 / 1.015 V (SNVSAY8D p7) |
@@ -525,7 +529,7 @@ pin-out is the same as the LMR36015 (SNVSB49D p4), whose page is quoted below.
 | 6 | AGND | GND |
 | 7 | FB | R40/R41 tap |
 | 8 | PG | not connected ("can be open or grounded") |
-| 9 | EN | VIN ("can be connected directly to VIN") |
+| 9 | EN | U10_EN: R60 / R61 (D-34) |
 | 12 | SW | SW_12 → L2 |
 
 **U10 operating point** (`aux12()`, D-17):
@@ -614,6 +618,10 @@ CSA_REF and VTRIP are 0 V; the HI/LI pull-downs and the latch preset keep the br
 REF_EN is ≤ +3V3 = U12 VIN, inside the EN abs-max of VIN + 0.3 V (SNAS809C p4), and the
 EN threshold is 0.7 × VIN (p5).
 
+**Firmware start-up rule** (D-34): do not enable PWM until VIN_SNS has been above the
+input UVLO for ≥ 1 s and has stopped rising. Q4 is still in its linear region while VIN
+ramps (14–34 V/s), and converter load there is outside its SOA.
+
 **Firmware ADC rules** (DS12288 Rev 6 Table 67, p141, 12-bit, f_ADC = 60 MHz):
 
 | Pin | Source seen by the ADC | Minimum sampling time |
@@ -646,7 +654,7 @@ or a DNP part. The table says which items are closed.
 | # | Item | Blocks | Action |
 |---|---|---|---|
 | S-1 | ~~Reverse polarity blows F1~~ **closed**: SMBJ33CA (bidirectional, V_WM 33 V) does not conduct at −28 V; same clamp 53.3 V. VIN_SNS and U10 sit after Q3, so they never see the reversed input. | — | D-16 |
-| S-2 | Q3 / Q4 as ISC060N06NM6: V_GS(max) (≥ 15 V, SNOSD95C p4, p24) and Q4 inrush SOA (11.5 W falling to 0 over 17–34 ms, 0.10 J) not checked | Q3, Q4 | Read the ISC060N06NM6 V_GS rating and SOA pages (datasheet not on file). |
+| S-2 | ~~Q3 / Q4 pin-out, V_GS(max), Q4 inrush SOA~~ **closed** (D-34): pins as drawn; ±20 V against 15 V abs max gate drive; SOA margin 2.05× at T_C = 75 °C with the 2.2 µF ramp. | — | Bench: scope the inrush and VIN ramp, including a quick re-plug. |
 | S-3 | ~~LM74700 VCAP value and node~~ **closed** (Phase 2c): C1 = 100 nF from VCAP to ANODE, SNOSD17G p5 (≥ 0.1 µF). | — | — |
 | S-4 | ~~LATCH_CLR_N held low during a fault enables EN_PWM~~ **closed** (D-23): EN_PWM = Q̅ · PRE_N, so a fault holds EN_PWM low whatever C̅L̅R̅ does. | — | Firmware still pulses CLR only: a stuck-low CLR re-arms the latch as soon as the fault clears. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
@@ -684,13 +692,13 @@ It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block be
 
 | Sheet | Doc section | Parts |
 |---|---|---|
-| `input_protection` | §1 | J1, F1, D1, U1, Q3, Q4, C1, C2, C62, C63, R1, R53, R55–R58, NT4, NT5 |
+| `input_protection` | §1 | J1, F1, D1, U1, Q3, Q4, C1, C2, C62, C63, R1, R53, R55–R59, NT4, NT5 |
 | `power_stage` | §2.1 | Q1, Q2, L1, R10, NT1–NT3, C3–C8, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
 | `gate_driver` | §2.2–2.3 | U2, U3, C9, C10, C12, C22, R2–R7, R14–R17, D2, D3 |
 | `current_sense` | §3 | U4, U5, U6, U15, C23–C29, C60, C61, R18–R23, R54 |
 | `fault_logic` | §3 | U7, U8, U14, C30–C32, C56, R24–R27, R48, R49, D4 |
 | `ovp_sense` | §4 | U9, R28–R34, C33–C36 |
-| `aux_supplies` | §5 | U10, U11, L2, L3, FB1, C40–C51, C57–C59, R40–R45, R50–R52, RT1–RT3, D5 |
+| `aux_supplies` | §5 | U10, U11, L2, L3, FB1, C40–C51, C57–C59, R40–R45, R50–R52, R60, R61, RT1–RT3, D5 |
 | `nucleo` | §6 | J3, J4, U12, C52, C53, R46 |
 
 **Symbols.** KiCad library symbols are used where their pin numbers match the cited pin

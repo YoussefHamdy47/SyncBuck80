@@ -310,20 +310,24 @@ def input_ratings(d: Design) -> dict:
     return dict(ratings=r, clamp=d.v_tvs_clamp, min_margin=min(r.values()) - d.v_tvs_clamp)
 
 
-def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400) -> dict:
-    """Controlled inrush (Phase 2e, open): the input FET ramps VIN at ``slew`` (V/s)
+def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400,
+           worst_c: bool = False) -> dict:
+    """Controlled inrush: the input FET ramps VIN at ``slew`` (V/s)
     into every VIN capacitor (bulk, power-stage and aux ceramics at their DC-bias
     capacitance), with the converter off.  I(v) = C(v) * slew.
 
+    ``worst_c`` takes every capacitor at its upper tolerance with no DC-bias loss.
     Returns the peak current, ramp time, I^2 t through F1 and the energy in R53
-    (r_shunt_in).  The F1 melting I^2 t and the R53 pulse rating are not on file
-    (F1 part UNVERIFIED, CSS2H pulse curve UNVERIFIED), so no limit is applied here.
+    (r_shunt_in).  The CSS2H pulse curve is UNVERIFIED, so no limit is applied here.
     """
     from .caps import ceramic_ceff
     vin = d.vin_max if vin is None else vin
     v = np.linspace(0.0, vin, n)
-    c = d.cin_bulk + (d.n_cin_cer + d.n_aux_in_cer) * np.asarray(
-        [float(ceramic_ceff(d.cin_cer, x)) for x in v])
+    n_cer = d.n_cin_cer + d.n_aux_in_cer
+    if worst_c:
+        c = np.full(n, d.cin_bulk * (1 + d.cin_bulk_tol) + n_cer * d.cin_cer.c_nom * (1 + d.cin_cer_tol))
+    else:
+        c = d.cin_bulk + n_cer * np.asarray([float(ceramic_ceff(d.cin_cer, x)) for x in v])
     i = c * slew
     i2t = float(np.trapezoid(i ** 2, v / slew))
     return dict(slew=slew, c_max=float(c.max()), i_peak=float(i.max()), t_ramp=vin / slew,
@@ -331,8 +335,44 @@ def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400) -> di
                 p_r53_peak=float(i.max()) ** 2 * d.r_shunt_in)
 
 
+def q4_soa_limit(d: Design, vds: float) -> float:
+    """DC SOA current of Q4 at ``vds``, derated from 25 C to soa_t_case (Diagrams 1, 3)."""
+    return d.soa_dc_i28 * (28.0 / vds) ** 2 * (175.0 - d.soa_t_case) / 150.0
+
+
+def u10_en(d: Design, tol: float = 0.01) -> dict:
+    """VIN thresholds of the LMR36015 EN divider R60 / R61 (D-34)."""
+    k = d.r_en12_top / d.r_en12_bot
+    spread = (1 + tol) / (1 - tol)
+    return dict(on=d.u10_v_en[1] * (1 + k), on_lo=d.u10_v_en[0] * (1 + k / spread),
+                on_hi=d.u10_v_en[2] * (1 + k * spread),
+                off=(d.u10_v_en[1] - d.u10_v_en_hys) * (1 + k),
+                v_en_max=d.v_tvs_clamp / (1 + k))
+
+
+def q4_start_soa(d: Design) -> dict:
+    """Q4 SOA during the ramp with worst-case tolerances (D-34).
+
+    Two points: the start (V_DS = vin_max) and U10 start-up (V_DS = vin_max - earliest EN
+    threshold), where the aux converter's soft-start current also flows through Q4.  The
+    resistive loads (VIN_SNS, EN divider) are taken at their largest voltage.
+    """
+    c63_min = d.c_dvdt * (1 - d.c_dvdt_tol) * (1 - d.c_dvdt_temp) * (1 - d.c_dvdt_bias)
+    i_c = inrush(d, d.lm_i_hgate[2] / c63_min, worst_c=True)["i_peak"]
+    i_res = d.vin_max / (d.r_vin_top + d.r_vin_bot) + d.vin_max / (d.r_en12_top + d.r_en12_bot)
+    en = u10_en(d)
+    i_charge = d.c_12v_total * (1 + d.cin_cer_tol) * d.aux12_v / d.u10_t_ss_min
+    i_aux = d.aux12_v * (i_charge + d.i_12v_start_load) / (d.aux12_eff_start * en["on_lo"])
+    points = dict(start=(d.vin_max, i_c + i_res), aux=(d.vin_max - en["on_lo"], i_c + i_res + i_aux))
+    margins = {k_: q4_soa_limit(d, v) / i for k_, (v, i) in points.items()}
+    c63_max = d.c_dvdt * (1 + d.c_dvdt_tol) * (1 + d.c_dvdt_temp)
+    return dict(i_inrush_worst=i_c, i_res=i_res, i_aux=i_aux, points=points, margins=margins,
+                margin=min(margins.values()), slew_min=d.lm_i_hgate[0] / c63_max,
+                t_ramp_max=d.vin_max * c63_max / d.lm_i_hgate[0])
+
+
 def lm74800(d: Design) -> dict:
-    """LM74800-Q1 thresholds and inrush (D-33, SNOSD95C).
+    """LM74800-Q1 thresholds and inrush (D-33 / D-34, SNOSD95C).
 
     OV ladder from SW: V_ov = V(OVR) (1 + R55/R56); UVLO ladder from VS: V_uv = V(UVLOR) (1 + R57/R58).
     Worst cases: threshold min/max with 1 % resistors.  Inrush: HGATE sources I_HGATE into
@@ -346,11 +386,12 @@ def lm74800(d: Design) -> dict:
     ov, ov_lo, ov_hi = thr(d.lm_v_th, d.r_ov_top, d.r_ov_bot)
     uv, uv_lo, uv_hi = thr(d.lm_v_th, d.r_uv_top, d.r_uv_bot)
     slews = [i / d.c_dvdt for i in d.lm_i_hgate]
-    worst = inrush(d, slews[2])
+    soa = q4_start_soa(d)
+    worst = inrush(d, soa["i_inrush_worst"] / inrush(d, 1.0, worst_c=True)["c_max"], worst_c=True)
     i_ladder_min = min(d.lm_v_th[0] / d.r_ov_bot, d.lm_v_th[0] / d.r_uv_bot)
     return dict(ov=ov, ov_lo=ov_lo, ov_hi=ov_hi, ov_fall=d.lm_v_ovf * (1 + d.r_ov_top / d.r_ov_bot),
                 uv=uv, uv_lo=uv_lo, uv_hi=uv_hi, uv_fall=d.lm_v_uvlof * (1 + d.r_uv_top / d.r_uv_bot),
-                slew=slews, i_inrush_max=worst["i_peak"], t_ramp_max=d.vin_max / slews[0],
+                slew=slews, i_inrush_max=worst["i_peak"], t_ramp_max=soa["t_ramp_max"], soa=soa,
                 inrush=worst, p_r53_margin=d.r53_p_rated / worst["p_r53_peak"],
                 p_q4_start=worst["i_peak"] * d.vin_max, e_q4=0.5 * worst["charge"] * d.vin_max,
                 leak_ratio=i_ladder_min / d.lm_i_leak_max)
