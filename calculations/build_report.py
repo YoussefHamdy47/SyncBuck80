@@ -362,10 +362,12 @@ def compute():
                       ("up20", "20 V, 1 → 4 A"), ("down20", "20 V, 4 → 1 A"),
                       ("line", "12 V, 2 A, Vin 24 → 30 V"),
                       ("cc_on", "CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after)"),
-                      ("cc_off", "CC → CV: 2 Ω → 6 Ω (to 12 V)")):
+                      ("cc_off", "CC → CV: 2 Ω → 6 Ω, V_ref ramps 8 → 12 V (settling = ramp)")):
         m = res[key][1]
         st = "in band" if m.t_settle == 0 else f"{m.t_settle * 1e3:.2f} ms"
-        rows.append(f"| {name} | {m.over_mv:.0f} mV | {m.under_mv:.0f} mV | {st} | "
+        # CC -> CV starts from the 8 V CC point: "undershoot" there is the start, not a dip
+        un = "— (ramp start)" if key == "cc_off" else f"{m.under_mv:.0f} mV"
+        rows.append(f"| {name} | {m.over_mv:.0f} mV | {un} | {st} | "
                     f"{m.ss_err_mv:+.1f} mV | {m.ripple_mv:.1f} mV |")
     v["sim_table"] = "\n".join(rows)
     c = sim.pm_check(p)

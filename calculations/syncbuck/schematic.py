@@ -331,6 +331,31 @@ def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400) -> di
                 p_r53_peak=float(i.max()) ** 2 * d.r_shunt_in)
 
 
+def lm74800(d: Design) -> dict:
+    """LM74800-Q1 thresholds and inrush (D-33, SNOSD95C).
+
+    OV ladder from SW: V_ov = V(OVR) (1 + R55/R56); UVLO ladder from VS: V_uv = V(UVLOR) (1 + R57/R58).
+    Worst cases: threshold min/max with 1 % resistors.  Inrush: HGATE sources I_HGATE into
+    C63, the source follows, so dV/dt = I_HGATE / C_dVdT (Eq. 2 p16).
+    """
+    def thr(v, top, bot, tol=0.01):
+        nom = v[1] * (1 + top / bot)
+        lo = v[0] * (1 + top * (1 - tol) / (bot * (1 + tol)))
+        hi = v[2] * (1 + top * (1 + tol) / (bot * (1 - tol)))
+        return nom, lo, hi
+    ov, ov_lo, ov_hi = thr(d.lm_v_th, d.r_ov_top, d.r_ov_bot)
+    uv, uv_lo, uv_hi = thr(d.lm_v_th, d.r_uv_top, d.r_uv_bot)
+    slews = [i / d.c_dvdt for i in d.lm_i_hgate]
+    worst = inrush(d, slews[2])
+    i_ladder_min = min(d.lm_v_th[0] / d.r_ov_bot, d.lm_v_th[0] / d.r_uv_bot)
+    return dict(ov=ov, ov_lo=ov_lo, ov_hi=ov_hi, ov_fall=d.lm_v_ovf * (1 + d.r_ov_top / d.r_ov_bot),
+                uv=uv, uv_lo=uv_lo, uv_hi=uv_hi, uv_fall=d.lm_v_uvlof * (1 + d.r_uv_top / d.r_uv_bot),
+                slew=slews, i_inrush_max=worst["i_peak"], t_ramp_max=d.vin_max / slews[0],
+                inrush=worst, p_r53_margin=d.r53_p_rated / worst["p_r53_peak"],
+                p_q4_start=worst["i_peak"] * d.vin_max, e_q4=0.5 * worst["charge"] * d.vin_max,
+                leak_ratio=i_ladder_min / d.lm_i_leak_max)
+
+
 # ------------------------------------------------------------ aux supplies
 def aux12(d: Design) -> dict:
     vout = d.aux12_v_fb * (1 + d.aux12_r_fb_top / d.aux12_r_fb_bot)

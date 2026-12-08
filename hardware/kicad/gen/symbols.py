@@ -42,6 +42,12 @@ PROJECT_SYMBOLS = {
         ("6", "AGND", "power_in", "L"),
         ("12", "SW", "output", "R"), ("3", "NC", "passive", "R"), ("4", "BOOT", "passive", "R"),
         ("7", "FB", "input", "R"), ("8", "PG", "open_collector", "R")]),
+    "LM74800_DRR": ("U", "LM74800-Q1 ideal-diode + load-disconnect controller, DRR WSON-12 (SNOSD95C Table 6-1 p3); EP = RTN, leave floating", [
+        ("2", "A", "passive", "L"), ("1", "DGATE", "output", "L"), ("12", "C", "passive", "L"),
+        ("10", "VS", "passive", "L"), ("11", "CAP", "passive", "L"), ("8", "HGATE", "output", "R"),
+        ("9", "OUT", "passive", "R"), ("3", "VSNS", "passive", "L"), ("4", "SW", "passive", "L"),
+        ("5", "OV", "input", "L"), ("6", "EN/UVLO", "input", "L"), ("7", "GND", "power_in", "R"),
+        ("13", "RTN", "passive", "R")]),
     "ISC060N06NM6": ("Q", "60 V N-MOSFET, PG-TDSON-8: 1-3 S, 4 G, 5 D tab (pinout UNVERIFIED: datasheet not in repo)", [
         ("4", "G", "input", "L"),
         ("5", "D", "passive", "R"), ("1", "S", "passive", "R"), ("2", "S", "passive", "R", True),
@@ -152,6 +158,15 @@ GEOMETRY = {
         "1": (-2.54, -10.16, 90, 2.54), "11": (-2.54, -10.16, 90, 2.54), "6": (2.54, -10.16, 90, 2.54),
         "4": (10.16, 5.08, 180, 2.54), "12": (10.16, 2.54, 180, 2.54), "3": (10.16, 0, 180, 2.54),
         "7": (10.16, -2.54, 180, 2.54), "8": (10.16, -5.08, 180, 2.54)})]),
+    # LM74800: power path along the top (A, DGATE, C, VS, CAP, HGATE, OUT, left to right,
+    # as the back-to-back FETs above it), sense ladder inputs left, GND / RTN at the bottom.
+    "LM74800_DRR": dict(names=True, numbers=True, units=[((-17.78, 10.16, 17.78, -10.16), {
+        "2": (-15.24, 12.7, 270, 2.54), "1": (-10.16, 12.7, 270, 2.54), "12": (-2.54, 12.7, 270, 2.54),
+        "10": (0, 12.7, 270, 2.54), "11": (2.54, 12.7, 270, 2.54), "8": (10.16, 12.7, 270, 2.54),
+        "9": (15.24, 12.7, 270, 2.54),
+        "6": (-20.32, 7.62, 0, 2.54), "3": (-20.32, 2.54, 0, 2.54), "4": (-20.32, 0, 0, 2.54),
+        "5": (-20.32, -5.08, 0, 2.54),
+        "7": (0, -12.7, 90, 2.54), "13": (5.08, -12.7, 90, 2.54)})]),
     "ISC060N06NM6": dict(names=False, numbers=False, units=[("nmos", {
         "4": (-5.08, 0, 0, 3.81), "5": (2.54, 5.08, 270, 3.302),
         "1": (2.54, -5.08, 90, 3.302), "2": (2.54, -5.08, 90, 3.302), "3": (2.54, -5.08, 90, 3.302)})]),

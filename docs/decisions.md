@@ -630,3 +630,45 @@ the measurement error, so firmware should compare against $I_{set}$ with the D.4
 accuracy in mind.
 
 **Reverse if:** bench CC transitions ring or overshoot, or the OCP trips at the clamp.
+
+### D-33 LM74800-Q1 with back-to-back FETs: ideal diode, inrush ramp, 32 V OV cut-off, UVLO
+**Decision:** U1 is the TI LM74800-Q1 (DRR WSON-12, SNOSD95C) in the common-drain
+topology (§10.2 p19). Q3 (DGATE) is the ideal diode from VIN_FUSED to VIN_CD. Q4
+(HGATE) is a second ISC060N06NM6 from VIN_CD to VIN_RP, ahead of R53.
+- **Inrush:** C63 = 47 nF from HGATE to GND. dV/dt = I_HGATE / C63 = 0.83 / 1.17 / 1.60 V/ms
+  (39 / 55 / 75 µA, p6; Eq. 2 p16). Into 258 µF on VIN (bulk + 8 ceramics at 0 V bias),
+  that is at most 0.41 A, with a 17–34 ms ramp at 28 V.
+- **OV:** R55 / R56 = 100 k / 4.02 k from SW. Cut-off 31.9 V (30.3–33.4 V worst case),
+  recovery 29.2 V.
+- **UVLO:** R57 / R58 = 100 k / 6.34 k from VIN_CD. On at 20.6 V (19.7–21.7 V), off at
+  19.0 V, so the firmware 19.5 V UVLO acts first, and the converter is always on at 22 V.
+- **Other parts:** C1 = 220 nF CAP–VS; C62 = 100 nF 100 V VS–GND. RTN (EP) is floating.
+
+**Why:** the LM74700 has no inrush control and no OV disconnect. The datasheet values
+are from SNOSD95C pp3–6, 16, 19, 23–24 and 43, read as extracted text.
+
+**Checks (`schematic.lm74800()`, `test_lm74800_d33`):**
+- R53 peak 0.84 mW against its 2.5 W continuous rating. The CSS2H pulse curve is not on
+  file, so the continuous rating is used as the bound.
+- F1 sees an I²t of 2.7 mA²s.
+- Ladder current is over 900 × the 200 nA input leakage.
+
+ERC 0, the netlist test passes, and 136 tests pass.
+
+**Assumptions / UNVERIFIED:**
+- C63's GND end (Fig. 9-3 is a drawing). It is consistent with Eq. 2.
+- No series R with C63. It is optional (p16); OV turn-off discharges 47 nF at ≥ 168 mA.
+- ISC060N06NM6 V_GS(max) ≥ 15 V and Q4 SOA for 11.5 W falling over 17–34 ms (0.10 J) (S-2).
+- C_iss for the C1 rule.
+- WSON-12 footprint EP 1.5 × 2.5 mm against DRR0012E 1.3 × 2.5 mm nominal (S-10).
+- F1 part (requirements in `parts-shortlist.md` §9).
+
+**Consequences:**
+- The spec §9.4 reverse-polarity line ("LM74700-Q1 class") is not changed; it is not an
+  error. The 32 V MCU comparator trip (C-4) stays: it stops switching in < 1 µs, while U1
+  disconnects the source.
+- `primary_parts()` loss model: Q4 adds one more `r_revpol` in series. That is not yet in
+  the loss table.
+
+**Reverse if:** Q4 SOA fails at the fastest ramp (then raise C63), or a bench hot-plug
+shows OV chatter.

@@ -36,8 +36,11 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | Net | Meaning |
 |---|---|
 | VIN_CONN | Input connector + |
-| VIN_FUSED | After F1; TVS and ideal-diode FET source (LM74700 ANODE) |
-| VIN_RP | Q3 drain (LM74700 CATHODE), before the input shunt R53 (D-30) |
+| VIN_FUSED | After F1; TVS and ideal-diode FET Q3 source (LM74800 A) |
+| VIN_CD | Q3 / Q4 common drain (LM74800 C, VS, VSNS; UVLO ladder top) (D-33) |
+| VIN_RP | Q4 source (LM74800 OUT), before the input shunt R53 (D-30, D-33) |
+| Q3_GATE / Q4_GATE | LM74800 DGATE / HGATE (C63 dV/dt on Q4_GATE) |
+| LM_VCAP, LM_SW, LM_OV, LM_EN | LM74800 CAP, SW, OV, EN/UVLO nodes (D-33) |
 | VIN | After R53; power-stage input, 22–28 V |
 | ISNS_IN_P / ISNS_IN_N | U15 sense lines, tied to VIN_RP / VIN only at R53's pads by NT4 / NT5 (D-30) |
 | ISNS_IN_RAW / ISNS_IN | U15 OUT / ADC-side RC (D-30) |
@@ -119,9 +122,14 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
 | F1 | Fuse | T6.3 A slow-blow | **UNVERIFIED** part / holder | Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open (**PLACEHOLDER**, Phase 2c) | spec §6 (fuse) |
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
-| U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
-| Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
-| C1 | LM74700 VCAP, VCAP to ANODE | 100 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD17G p5 (Recommended Operating Conditions: VCAP to ANODE ≥ 0.1 µF; the p6 test condition is C(VCAP) = 0.1 µF); S-3 closed |
+| U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm (**PLACEHOLDER**: DRR0012E EP is 1.3 × 2.5 mm nominal, SNOSD95C p43; EP = RTN, left floating, p3; S-10) | D-33; shortlist §9 |
+| Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; V_GS(max) ≥ 15 V and SOA UNVERIFIED, S-2) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
+| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (same part as Q3: 60 V > 53.3 V clamp; V_GS(max) ≥ 15 V and inrush SOA UNVERIFIED, S-2) | PG-TDSON-8 (5×6) | D-33; carries the inrush: ≤ 11.5 W at start, ≈ 0.10 J (`lm74800()`) |
+| C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss not on file, bounded by 2 Q_g,max / 10 V = 5.4 nF → ≥ 54 nF (**ASSUMPTION**) |
+| C62 | LM74800 VS decoupling, VS to GND | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C p3 (100 nF VS to GND); 100 V for the 53.3 V clamp |
+| C63 | Inrush dV/dt, Q4_GATE to GND | 47 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C Eq. 2 p16: dV/dt = I_HGATE / C = 0.83 / 1.17 / 1.60 V/ms; GND end **ASSUMPTION** (Fig. 9-3 is a drawing); no series R (optional, p16) |
+| R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 4.02 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 31.9 V (30.3–33.4 V), recovery 29.2 V |
+| R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
 | R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
 | NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |
 | C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
@@ -132,16 +140,23 @@ C3–C8 sit at the half-bridge drain/PGND (spec §6.2 loop) and are listed here 
 they sit on VIN. They are drawn on the `power_stage` sheet beside Q1/Q2: place them
 directly against Q1 drain and Q2 source, with minimum loop area.
 
-**U1 LM74700-Q1, DBV SOT-23-6.** Source: SNOSD17G Table 5-1, p3.
+**U1 LM74800-Q1, DRR WSON-12.** Source: SNOSD95C Table 6-1, p3 (common-drain topology, §10.2 p19).
 
 | Pin | Name | Net |
 |---|---|---|
-| 1 | VCAP | C1, other end to ANODE (VIN_FUSED): SNOSD17G p5 |
-| 2 | GND | GND |
-| 3 | EN | VIN_FUSED. The table says EN "can be connected to ANODE for always ON operation". |
-| 4 | CATHODE | VIN_RP (Q3 drain; ahead of R53, so the shunt drop is outside the ideal-diode regulation) |
-| 5 | GATE | Q3 gate |
-| 6 | ANODE | VIN_FUSED (Q3 source) |
+| 1 | DGATE | Q3_GATE |
+| 2 | A | VIN_FUSED (Q3 source) |
+| 3 | VSNS | VIN_CD (switch input; SW is the ladder top) |
+| 4 | SW | LM_SW: R55 top |
+| 5 | OV | LM_OV: R55 / R56 |
+| 6 | EN/UVLO | LM_EN: R57 / R58 |
+| 7 | GND | GND |
+| 8 | HGATE | Q4_GATE (C63) |
+| 9 | OUT | VIN_RP (Q4 source; ahead of R53, so the shunt drop is outside the ideal-diode regulation) |
+| 10 | VS | VIN_CD (common drain), C62 to GND |
+| 11 | CAP | LM_VCAP: C1, other end to VS |
+| 12 | C | VIN_CD (Q3 drain) |
+| 13 | RTN (EP) | not connected: "leave exposed pad floating" (p3) |
 
 ## 2. Half-bridge, gate driver, HI/LI gating
 
@@ -631,7 +646,7 @@ or a DNP part. The table says which items are closed.
 | # | Item | Blocks | Action |
 |---|---|---|---|
 | S-1 | ~~Reverse polarity blows F1~~ **closed**: SMBJ33CA (bidirectional, V_WM 33 V) does not conduct at −28 V; same clamp 53.3 V. VIN_SNS and U10 sit after Q3, so they never see the reversed input. | — | D-16 |
-| S-2 | Q3 as ISC060N06NM6: V_GS(max) and inrush SOA not checked | Q3 | Read the ISC060N06NM6 SOA page and LM74700 gate-drive voltage. |
+| S-2 | Q3 / Q4 as ISC060N06NM6: V_GS(max) (≥ 15 V, SNOSD95C p4, p24) and Q4 inrush SOA (11.5 W falling to 0 over 17–34 ms, 0.10 J) not checked | Q3, Q4 | Read the ISC060N06NM6 V_GS rating and SOA pages (datasheet not on file). |
 | S-3 | ~~LM74700 VCAP value and node~~ **closed** (Phase 2c): C1 = 100 nF from VCAP to ANODE, SNOSD17G p5 (≥ 0.1 µF). | — | — |
 | S-4 | ~~LATCH_CLR_N held low during a fault enables EN_PWM~~ **closed** (D-23): EN_PWM = Q̅ · PRE_N, so a fault holds EN_PWM low whatever C̅L̅R̅ does. | — | Firmware still pulses CLR only: a stuck-low CLR re-arms the latch as soon as the fault clears. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
@@ -669,7 +684,7 @@ It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block be
 
 | Sheet | Doc section | Parts |
 |---|---|---|
-| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1, C2, R1, R53, NT4, NT5 |
+| `input_protection` | §1 | J1, F1, D1, U1, Q3, Q4, C1, C2, C62, C63, R1, R53, R55–R58, NT4, NT5 |
 | `power_stage` | §2.1 | Q1, Q2, L1, R10, NT1–NT3, C3–C8, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
 | `gate_driver` | §2.2–2.3 | U2, U3, C9, C10, C12, C22, R2–R7, R14–R17, D2, D3 |
 | `current_sense` | §3 | U4, U5, U6, U15, C23–C29, C60, C61, R18–R23, R54 |
@@ -679,7 +694,7 @@ It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block be
 | `nucleo` | §6 | J3, J4, U12, C52, C53, R46 |
 
 **Symbols.** KiCad library symbols are used where their pin numbers match the cited pin
-page: `Power_Management:LM74700` (SNOSD17G p3), `74xGxx:74LVC2G08` for U3/U7/U14
+page: `74xGxx:74LVC2G08` for U3/U7/U14
 (SCES198N p3), `Regulator_Switching:TPS62162DSG` (SLVSAM2E p4),
 `Reference_Voltage:REF35250QDBVR` (SNAS809C p3), and the generic `Device` /
 `Connector_Generic` parts. Project symbols (`SyncBuck80.kicad_sym`, pin numbers from this

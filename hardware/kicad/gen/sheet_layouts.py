@@ -92,30 +92,57 @@ def input_protection(sh):
     L.wire(j1, (33, 50))
     L.label("VIN_CONN", 25, 50)
     f1r = L.hpart("F1", 33, 50)
-    L.part("Q3", 76, 52, rot=90, mirror="y", lab="IR", dx=3, dy=-5)
-    L.part("U1", 76, 70, lab="IR", dx=8, dy=5)
-    s, dr, g = L.pin("Q3", "1"), L.pin("Q3", "5"), L.pin("Q3", "4")
-    an, gt, ca = L.pin("U1", "6"), L.pin("U1", "5"), L.pin("U1", "4")
-    vcap, en, ug = L.pin("U1", "1"), L.pin("U1", "3"), L.pin("U1", "2")
-    L.wire((f1r, 50), (42, 50), (46, 50), (52, 50), (56, 50), (an[0], 50), s)
-    L.label("VIN_FUSED", 57, 50)
+    # D-33: Q3 (ideal diode, DGATE) and Q4 (load disconnect, HGATE), common drain VIN_CD
+    L.part("Q3", 68, 52, rot=90, mirror="y", lab="IR", dx=-4, dy=-5)
+    L.part("Q4", 84, 52, rot=90, lab="IR", dx=3, dy=-5)
+    L.part("U1", 76, 82, lab="IR", dx=13, dy=6)
+    s3, d3, g3 = L.pin("Q3", "1"), L.pin("Q3", "5"), L.pin("Q3", "4")
+    d4, s4, g4 = L.pin("Q4", "5"), L.pin("Q4", "1"), L.pin("Q4", "4")
+    u = {n: L.pin("U1", n) for n in ("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12")}
+    L.wire((f1r, 50), (42, 50), (46, 50), (52, 50), s3)
+    L.label("VIN_FUSED", 52, 50)
     L.flag("VIN_FUSED", 46, 50)
     L.part("D1", 42, 56, rot=270, lab="L")
     L.wire((42, 50), L.pin("D1", "1"))
     dn(L, L.pin("D1", "2"))
-    L.wire(en, (52, en[1]), (52, 50))
-    c1b = L.vpart("C1", 56, 64, flip=True)
-    L.wire((56, 50), (56, 64))
-    L.wire((56, c1b), (56, vcap[1]), vcap)
-    L.label("LM_VCAP", 57, vcap[1])
-    L.wire(an, (an[0], 50))
-    L.wire(g, gt)
-    L.label("Q3_GATE", gt[0], gt[1] - 1, 90)
+    L.wire(u["2"], s3)                                   # A at Q3 source
+    L.wire(u["1"], g3)                                   # DGATE
+    L.label("Q3_GATE", g3[0], 64, 90)
+    L.wire(d3, (74, 50), (76, 50), (78, 50), d4)         # VIN_CD, common drain
+    L.label("VIN_CD", 76, 50)
+    L.wire(u["12"], (74, 50))                            # C
+    L.wire(u["10"], (76, 50))                            # VS
+    L.wire(d3, (d3[0], 52))
+    L.cap_gnd("C62", d3[0], 52, lab="L")
+    c1b = L.vpart("C1", 78, 62, flip=True)
+    L.wire((78, 62), (78, 50))
+    L.wire((78, c1b), u["11"])
+    L.label("LM_VCAP", 78, c1b + 2)
+    L.wire(u["8"], (g4[0], 60), g4)                      # HGATE
+    L.label("Q4_GATE", g4[0], 66, 90)
+    L.wire((g4[0], 60), (81, 60))
+    L.cap_gnd("C63", 81, 60)
+    L.wire(u["9"], s4)                                   # OUT
+    # UVLO ladder from VIN_CD, OV ladder from SW (D-33)
+    L.wire((52, 68), (52, 70))
+    L.label("VIN_CD", 52, 68, 90)
+    r57b = L.vpart("R57", 52, 70, lab="L")
+    L.wire(u["6"], (52, r57b), (52, r57b + 2))
+    L.label("LM_EN", 56, r57b)
+    L.cap_gnd("R58", 52, r57b + 2, lab="L")
+    L.wire(u["3"], (56, u["3"][1]))
+    L.label("VIN_CD", 56, u["3"][1], 180)
+    L.wire(u["4"], (56, u["4"][1]))
+    L.label("LM_SW", 58, u["4"][1])
+    r55b = L.vpart("R55", 56, u["4"][1], lab="L")
+    L.wire(u["5"], (58, u["5"][1]), (58, r55b), (56, r55b), (56, r55b + 2))
+    L.label("LM_OV", 58, r55b - 1)
+    L.cap_gnd("R56", 56, r55b + 2, lab="L")
+    ug = u["7"]
     L.wire(ug, (ug[0], ug[1] + 4), (ug[0] - 4, ug[1] + 4))
     L.power("GND", ug[0], ug[1] + 4)
     L.flag("GND", ug[0] - 4, ug[1] + 4)
-    L.wire(dr, (ca[0], 50), (90, 50), (94, 50))
-    L.wire(ca, (ca[0], 50))
+    L.wire(s4, (90, 50), (94, 50))
     L.label("VIN_RP", 90, 50, 90)
     r53 = L.hpart("R53", 94, 50)
     L.wire((r53, 50), (104, 50), (118, 50), (124, 50), (136, 50))
@@ -132,13 +159,16 @@ def input_protection(sh):
     L.wire((118, r1b), (118, r1b + 3))
     L.label("C2_RD", 118, r1b + 2)
     L.cap_gnd("C2", 118, r1b + 3)
-    r = c.ratings
+    r, lm = c.ratings, sc.lm74800(c.d)
     L.note(f"INPUT PROTECTION\n"
-           f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 + Q3 ideal diode blocks reverse input\n"
+           f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 LM74800: Q3 ideal diode blocks reverse input,\n"
+           f"Q4 disconnects above {lm['ov']:.1f} V (OV, R55/R56) and below {lm['uv_fall']:.1f} V "
+           f"(UVLO on at {lm['uv']:.1f} V, R57/R58)\n"
+           f"C63 ramps VIN at {lm['slew'][1] / 1e3:.2f} V/ms typ: inrush {lm['i_inrush_max'] * 1e3:.0f} mA max (D-33)\n"
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
            f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge\n"
-           f"R53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)", 20, 94)
+           f"R53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)", 20, 108)
     return L
 
 

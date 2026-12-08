@@ -198,6 +198,19 @@ def test_voltage_loop_after_rescale(p, r, vout):
     assert m.gm_db >= 6
 
 
+def test_lm74800_d33(p):
+    r = sc.lm74800(p)
+    assert r["ov"] == pytest.approx(p.vin_ov_cut, abs=0.3)                  # 32 V cut-off
+    assert p.vin_max + 1.0 < r["ov_lo"] and r["ov_hi"] < p.v_tvs_br_min       # never in band, below the TVS
+    assert r["ov_fall"] > p.vin_max                                         # recovers above 28 V
+    assert r["uv"] == pytest.approx(p.vin_uvlo_rise, abs=0.3)
+    assert r["uv_hi"] < p.vin_min                                          # always on at 22 V
+    assert r["uv_fall"] < p.vin_uvlo_fall                                  # firmware UVLO acts first
+    assert r["p_r53_margin"] > 100                                         # R53 inside its 2.5 W rating
+    assert r["inrush"]["i_peak"] < 0.5 and r["t_ramp_max"] < 50e-3
+    assert r["leak_ratio"] > 50                                            # ladder current vs 200 nA leakage
+
+
 def test_inrush_scales_with_slew(p):
     a, b = sc.inrush(p, 1e3), sc.inrush(p, 2e3)
     assert b["i_peak"] == pytest.approx(2 * a["i_peak"])            # I = C dV/dt

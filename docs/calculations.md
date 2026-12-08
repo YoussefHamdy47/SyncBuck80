@@ -602,7 +602,7 @@ steady-state error shows only quantisation, not accuracy (see D.6). Settling is 
 | 20 V, 4 → 1 A | 417 mV | 1 mV | 0.46 ms | -0.3 mV | 1.6 mV |
 | 12 V, 2 A, Vin 24 → 30 V | 101 mV | 104 mV | in band | -0.2 mV | 1.6 mV |
 | CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after) | 60 mV | 0 mV | in band | +1.3 mV | 0.3 mV |
-| CC → CV: 2 Ω → 6 Ω (to 12 V) | 65 mV | 3999 mV | 3.15 ms | -0.2 mV | 1.7 mV |
+| CC → CV: 2 Ω → 6 Ω, V_ref ramps 8 → 12 V (settling = ramp) | 65 mV | — (ramp start) | 3.15 ms | -0.2 mV | 1.7 mV |
 
 Against the linear model (12 V): `loops.py` gives PM 65.9°, GM 15.6 dB at
 2.20 kHz.

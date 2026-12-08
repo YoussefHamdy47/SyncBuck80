@@ -1,5 +1,37 @@
 # Hand-off note
 
+## 2026-12-08 — D-33: LM74800-Q1 input protection (Phase 2e part 3, done)
+
+**What changed**
+- U1 is now the LM74800-Q1 (project symbol `LM74800_DRR`, WSON-12). Q3 is the ideal
+  diode; new Q4 (same ISC060N06NM6) is the load disconnect.
+  - New net VIN_CD is the common drain.
+  - C63 47 nF sets the inrush ramp: 0.41 A max, 17–34 ms.
+  - R55/R56 set the OV cut-off at 31.9 V; R57/R58 set UVLO on 20.6 V / off 19.0 V.
+  - C1 is now 220 nF CAP–VS; new C62 100 nF VS–GND.
+- `schematic.lm74800()` and its test. `schematic-design.md` §0, §1 and the U1 pin table
+  are updated. `parts-shortlist.md` §9 has the LM74800 values and the F1 requirements.
+- The report's CC→CV row now reads "ramp start" instead of the 3999 mV.
+- Schematic regenerated: ERC 0, netlist test passes, 136 tests pass, report rebuilt.
+  The notebook was not rebuilt.
+
+**Next:** the schematic is ready for layout. Then **freeze it: do not run `build.py`
+again.**
+- S-10 land patterns: U1 EP 1.3 × 2.5 mm (DRR0012E p43); R10/R53 Kelvin.
+- S-2 for Q3 and Q4: V_GS(max) ≥ 15 V, and Q4 SOA (11.5 W, ≈ 0.10 J).
+- Add Q4's R_DS(on) to the loss table.
+
+**Model: Sonnet 5.5 · Effort: medium · New chat: yes** for the layout setup (a clear spec).
+Use Opus for S-2 if the SOA is marginal.
+
+**Open (UNVERIFIED):**
+- F1 part (requirements in shortlist §9).
+- CSS2H pulse curve; the continuous 2.5 W is used as the bound.
+- C63's GND end (Fig. 9-3 read as text only).
+- The input-protection sheet was not rendered and checked by eye.
+
+**Deferred to Rev B:** remote sense.
+
 ## 2026-12-08 — Phase 2e: D-32 current limiting and loop-delay fix (parts 1-2 done, part 3 blocked)
 
 **What changed**

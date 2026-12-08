@@ -19,6 +19,7 @@ C0402, C0603, C0805, C1210 = (f"Capacitor_SMD:C_{s}" for s in
 SOT23_5, SOT23_6 = "Package_TO_SOT_SMD:SOT-23-5", "Package_TO_SOT_SMD:SOT-23-6"
 VSSOP8 = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 TDSON8 = "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm"
+WSON12 = "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm"
 LED0603 = "LED_SMD:LED_0603_1608Metric"
 TERM2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 MORPHO = "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical"
@@ -100,12 +101,23 @@ input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 
          {"1": "VIN_CONN", "2": "VIN_FUSED"}, rot=90, status="PLACEHOLDER holder; part UNVERIFIED"),
     Part("D1", "Device:D_TVS", "SMBJ33CA", "Diode_SMD:D_SMB", {"1": "VIN_FUSED", "2": "GND"},
          mpn="Bourns SMBJ33CA", rot=90),
-    Part("U1", "Power_Management:LM74700", "LM74700-Q1", SOT23_6,
-         {"1": "LM_VCAP", "2": "GND", "3": "VIN_FUSED", "4": "VIN_RP", "5": "Q3_GATE", "6": "VIN_FUSED"},
-         mpn="TI LM74700QDBVRQ1"),
-    FET("Q3", d="VIN_RP", g="Q3_GATE", s="VIN_FUSED"),
-    C("C1", "100n 25V X7R", C0603, "LM_VCAP", "VIN_FUSED",
-      status="S-3: VCAP to ANODE, 0.1 uF (SNOSD17G p5 recommended operating conditions)"),
+    Part("U1", f"{PROJ}:LM74800_DRR", "LM74800-Q1", WSON12,
+         {"1": "Q3_GATE", "2": "VIN_FUSED", "3": "VIN_CD", "4": "LM_SW", "5": "LM_OV", "6": "LM_EN",
+          "7": "GND", "8": "Q4_GATE", "9": "VIN_RP", "10": "VIN_CD", "11": "LM_VCAP", "12": "VIN_CD",
+          "13": None},
+         mpn="TI LM74800QDRRRQ1",
+         status="D-33; EP (13) = RTN, floating (SNOSD95C p3); PLACEHOLDER footprint EP 1.5x2.5 vs DRR0012E 1.3x2.5 nom (p43), S-10"),
+    FET("Q3", d="VIN_CD", g="Q3_GATE", s="VIN_FUSED"),
+    FET("Q4", d="VIN_CD", g="Q4_GATE", s="VIN_RP"),
+    C("C1", "220n 25V X7R", C0603, "LM_VCAP", "VIN_CD",
+      status="D-33: CAP to VS, >= 0.1 uF and >= 10 x (Ciss3 + Ciss4) (SNOSD95C p4, p23)"),
+    C("C62", "100n 100V X7R", C0805, "VIN_CD", "GND", status="D-33: VS to GND 100 nF (SNOSD95C p3)"),
+    C("C63", "47n 100V X7R", C0805, "Q4_GATE", "GND",
+      status="D-33: CdVdT, HGATE ramp 55 uA / 47 nF (SNOSD95C Eq. 2 p16); GND end ASSUMPTION (Fig. 9-3 not readable as text)"),
+    R("R55", "100k 1%", R0603, "LM_SW", "LM_OV", status="D-33: OV ladder top (SW to OV)"),
+    R("R56", "4.02k 1%", R0603, "LM_OV", "GND", status="D-33: OV ladder bottom, cut-off 31.9 V"),
+    R("R57", "100k 1%", R0603, "VIN_CD", "LM_EN", status="D-33: UVLO ladder top (VS node)"),
+    R("R58", "6.34k 1%", R0603, "LM_EN", "GND", status="D-33: UVLO ladder bottom, on 20.6 V / off 19.0 V"),
     R("R53", "5m 2.5W 1%", R2512, "VIN_RP", "VIN", mpn="Bourns CSS2H-2512K-5L00F",
       status="D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"),
     NETTIE("NT4", "VIN_RP", "ISNS_IN_P", status="D-30: join at the R53 Q3-side pad"),
@@ -299,7 +311,7 @@ SHEETS = [input_protection, power_stage, gate_driver, current_sense, fault_logic
 PWR_FLAG_NETS = {
     "GND": "return via J1/J2 and the plane",
     "VIN_FUSED": "J1 through F1",
-    "VIN": "Q3 drain (FET, passive pin) through R53",
+    "VIN": "Q4 source (FET, passive pin) through R53",
     "+12V": "U10 through L2",
     "+3V3": "U11 through L3 (VOS is a sense input)",
     "+3V3A": "+3V3 through FB1",
