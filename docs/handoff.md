@@ -1,5 +1,30 @@
 # Hand-off note
 
+## 2026-12-08 — D-19: REF35300 sources the OCP thresholds (done)
+
+**What changed**
+- U12 REF35300 is now fitted. It feeds both threshold dividers (D-19):
+  - VTRIP: 18.7 k / 64.9 k, giving 2.329 V;
+  - CSA_REF: 30.9 k / 11.8 k, giving 0.829 V;
+  - so I_trip = 6.00 A.
+- Datasheet checks (SNAS809C p4–6): 106 µA load against 10 mA allowed; C53 = 1 µF,
+  inside the 0.1–10 µF stable range; C52 = 100 nF input capacitor; 65 mV headroom on
+  +3V3A at its minimum.
+- `primary_parts()` now derives `trip_tol` from `trip_tolerance_stack()`: 2.1 %, with
+  the reference contributing 0.11 % and the shunt 1.45 %. The D.2 peak is 6.65 A,
+  down from 6.88 A under D-18. The report was regenerated, and 101 tests pass.
+- `v_ref_csa` in `primary_parts()` is the actual 0.829 V. R46 (U12 → Nucleo VREF+)
+  stays DNP.
+
+**Next (Phase 2b), first:**
+1. **S-14:** VOUT_SNS ADC loading. 8.6 kΩ with 1 nF, sampled at 200 kHz, can give up
+   to 35 LSB (≈ 0.17 V at the output) if the ADC is shared. Choose a dedicated ADC, a
+   bigger C, or a buffer.
+2. **S-15:** read the STM32G474 ADC sample-capacitor value (5 pF assumed) and internal
+   R in DS12288, then rerun `adc_source()` for VIN_SNS (22 nF) and VOUT_SNS.
+
+Then do the KiCad entry and the remaining open items in `schematic-design.md` §7.
+
 ## 2026-12-08 — Phase 2a follow-up: S-1, S-6 and the three checks (done)
 
 **What changed**

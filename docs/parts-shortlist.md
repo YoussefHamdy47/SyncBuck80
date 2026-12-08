@@ -137,7 +137,7 @@ upper limit (≈ 1.6 Ω, e.g. a cold electrolytic) is the one to respect.
 
 | Part | Values | Source | Verdict |
 |---|---|---|---|
-| **TI REF35300** | 3.0 V ±0.05 %, 12 ppm/°C max (SOT-23), 650 nA | SNAS809C | **Primary candidate**: confirm it can drive VREF+ with the ADC's dynamic load (a nanopower reference may need a buffer + large C) |
+| **TI REF35300** | 3.0 V ±0.05 %, 12 ppm/°C max (SOT-23), 650 nA; I_L −5…+10 mA (p4); load reg 60 ppm/mA max; VDO 120 mV @5 mA; C_L 0.1–10 µF, ESR ≤ 0.4 Ω (p5–6) | SNAS809C | **Fitted** (D-19) as the OCP-trip / CSA-REF threshold source. VREF+ drive (ADC dynamic load) still unchecked |
 | TI REF5030, TI REF3430, ADI ADR4530 | — | **UNVERIFIED** (datasheet downloads failed) | Read in winter break |
 
 Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 through JP8

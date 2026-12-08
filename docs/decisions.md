@@ -240,3 +240,33 @@ The D.2 peak becomes 6.88 A instead of 6.70 A.
 
 **Reverse if:** the threshold dividers are fed from the REF35300 (open item S-7). The
 worst trip then becomes 6.11 A and the budget can return to ≈ 2 %.
+
+### D-19 REF35300 fitted: it sources the OCP trip and CSA reference dividers
+**Decision:** fit the REF35300 (3.0 V) and feed both threshold dividers from it:
+
+* VTRIP: 18.7 k / 64.9 k, giving 2.329 V;
+* CSA_REF: 30.9 k / 11.8 k, giving 0.829 V.
+
+Together they set I_trip = 6.00 A. `primary_parts()` now *derives* `trip_tol` from
+`schematic.trip_tolerance_stack()`, rounded up to 0.1 %: 2.1 %, giving a D.2 peak of
+6.65 A. It also sets `v_ref_csa` to the divider's actual 0.829 V.
+
+**Why:**
+
+* The ±4 % +3V3 rail dominated the trip error (D-18). The REF35300 contributes 0.11 %:
+  0.05 % initial + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis
+  (SNAS809C p5).
+* The shunt (1.45 %) is now the largest term.
+
+**Datasheet checks (SNAS809C p4–6):**
+
+* Divider load is 106 µA against 10 mA recommended (p4), and load regulation is 6 ppm.
+* C_L = 1 µF, inside the 0.1–10 µF stable range with ESR ≤ 0.4 Ω (p6). C_IN = 100 nF,
+  meeting the ≥ 0.1 µF minimum (p6).
+* Supplied from +3V3A, the headroom is 65 mV at the −3.5 % rail minimum, even with the
+  120 mV dropout specified at 5 mA.
+
+**Reverse if:** the +3V3A headroom proves too small on the bench. In that case, supply
+U12 from a 5 V source or choose the 2.5 V REF35250 and re-pick the dividers.
+
+D-18 (6 % budget) is superseded.

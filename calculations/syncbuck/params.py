@@ -14,6 +14,7 @@ are *nominal* here; :mod:`syncbuck.caps` turns them into DC-bias-derated
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field, replace
 from typing import Dict, Tuple
 
@@ -167,10 +168,22 @@ class Design:
 
     # --- Rev A schematic values (docs/schematic-design.md) ---
     v_logic: float = 3.3              # power-board logic rail (TPS62162, fixed 3.3 V)
-    r_ref_top: float = 30e3           # CSA REF divider 3.3 V -> 0.825 V, 0.1 %
-    r_ref_bot: float = 10e3
-    r_trip_top: float = 10e3          # OCP threshold divider 3.3 V -> V_trip, 0.1 %
-    r_trip_bot: float = 23.7e3
+    # threshold source: REF35300 3.0 V feeds the CSA REF and OCP trip dividers (D-19)
+    v_thr_src: float = 3.0
+    thr_src_acc: float = 0.0005       # initial accuracy max, SNAS809C p5
+    thr_src_tc: float = 12e-6         # TC max (-40..105 C), p5
+    thr_src_ltd: float = 40e-6        # long-term stability 1000 h, p5
+    thr_src_hyst: float = 70e-6       # thermal hysteresis cycle 1, p5
+    thr_src_load_reg: float = 60e-6   # per mA, sourcing, max, p5
+    thr_src_il_max: float = 10e-3     # recommended output current (source), p4
+    thr_src_vdo: float = 0.12         # dropout at 5 mA max, p5
+    thr_src_cl_min: float = 0.1e-6    # stable output capacitor range, p6 (ESR <= 0.4 Ohm)
+    thr_src_cl_max: float = 10e-6
+    c_thr_src_out: float = 1e-6       # C53
+    r_ref_top: float = 30.9e3         # CSA REF divider 3.0 V -> 0.829 V, 0.1 % (E96)
+    r_ref_bot: float = 11.8e3
+    r_trip_top: float = 18.7e3        # OCP threshold divider 3.0 V -> 2.329 V, 0.1 % (E96)
+    r_trip_bot: float = 64.9e3
     r_blank: float = 150.0            # leading-edge blanking RC (tau = 0.15 us, D.2 chain)
     c_blank: float = 1e-9
     r_isns: float = 100.0             # INA296 OUT -> ISNS (ADC / COMP1) RC
@@ -252,8 +265,8 @@ def primary_parts() -> Design:
                   "a second 2G08 ORs the active-low faults into PRE)",
         "driver": "TI UCC27282, SNVSAQ5B p6: HI/LI to output 16/30 ns; EN-to-off 1.5 us (p5) "
                   "-> EN is NOT used in the fast path",
-        "trip_tol": "6 % >= worst-case stack of rail, dividers, offsets, gain and shunt "
-                    "(schematic.trip_tolerance_stack); the spec assumed 3 %",
+        "trip_tol": "derived: worst-case stack of REF35300, dividers, offsets, gain and shunt "
+                    "(schematic.trip_tolerance_stack, D-19); the spec assumed 3 %",
         "ref_tc_int": "STM32G474 DS12288 Rev 6 Table 20 p87: VREFINT TCoeff 30 typ / 50 max ppm/C",
     }
     chain = (
@@ -268,7 +281,7 @@ def primary_parts() -> Design:
         ("Driver HI->HO off (UCC27282)", 0.03e-6, "tDHFF 30 ns max"),
         ("FET turn-off", 0.03e-6, "gate discharge (spec value)"),
     )
-    return Design(
+    d = Design(
         name="primary parts",
         dcr=20.0e-3, isat=16.7,
         rds_on_25=6.0e-3, rds_on_hot=9.0e-3, qg=15.5e-9, qrr=45e-9, coss=430e-12,
@@ -276,7 +289,10 @@ def primary_parts() -> Design:
         csa_bw=1.1e6, csa_vos=10e-6, csa_headroom=0.2,
         ocp_chain=chain,
         shunt_tc=75e-6,
-        trip_tol=0.06,                 # covers schematic.trip_tolerance_stack() (5.8 %)
         ref_tc_int=50e-6,
         notes=notes,
     )
+    from .schematic import csa_ref, trip_tolerance_stack   # lazy: schematic imports this module
+    d = d.with_(v_ref_csa=csa_ref(d))                      # 0.829 V from the E96 divider
+    rel = trip_tolerance_stack(d)["rel_vs_target"]
+    return d.with_(trip_tol=math.ceil(rel * 1000) / 1000)  # rounded up to 0.1 %

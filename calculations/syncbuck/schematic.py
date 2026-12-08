@@ -37,18 +37,33 @@ def r_parallel(a: float, b: float) -> float:
 
 # ------------------------------------------------------- current sense / OCP
 def csa_ref(d: Design) -> float:
-    """REF buffer input: 3.3 V divided; the OPA320 copies it to REF1 = REF2."""
-    return divider(d.v_logic, d.r_ref_top, d.r_ref_bot)
+    """REF buffer input: REF35300 divided; the OPA320 copies it to REF1 = REF2."""
+    return divider(d.v_thr_src, d.r_ref_top, d.r_ref_bot)
+
+
+def thr_src_load(d: Design) -> dict:
+    """REF35300 load: both dividers (the OPA320 and TLV3201 inputs draw ~nothing)."""
+    i = d.v_thr_src / (d.r_ref_top + d.r_ref_bot) + d.v_thr_src / (d.r_trip_top + d.r_trip_bot)
+    return dict(i_load=i, il_margin=d.thr_src_il_max / i,
+                load_reg=d.thr_src_load_reg * i * 1e3,
+                cl_ok=d.thr_src_cl_min <= d.c_thr_src_out <= d.thr_src_cl_max,
+                vin_headroom=d.v_logic * (1 - 0.035) - d.v_thr_src - d.thr_src_vdo)
+
+
+def thr_src_tol(d: Design) -> float:
+    """REF35300 worst-case error: accuracy + TC x rise + long-term + hysteresis + load reg."""
+    return (d.thr_src_acc + d.thr_src_tc * d.t_rise + d.thr_src_ltd + d.thr_src_hyst
+            + thr_src_load(d)["load_reg"])
 
 
 def ocp_threshold(d: Design) -> dict:
     """TLV3201 threshold from the 3.3 V divider and the trip current it gives."""
     k = d.csa_gain * d.r_shunt
-    v_trip = divider(d.v_logic, d.r_trip_top, d.r_trip_bot)
+    v_trip = divider(d.v_thr_src, d.r_trip_top, d.r_trip_bot)
     i_trip = (v_trip - csa_ref(d)) / k
-    target = d.v_ref_csa + d.i_trip * k
+    target = csa_ref(d) + d.i_trip * k
     return dict(v_trip=v_trip, i_trip=i_trip, v_trip_target=target,
-                r_bot_exact=d.r_trip_top * target / (d.v_logic - target))
+                r_bot_exact=d.r_trip_top * target / (d.v_thr_src - target))
 
 
 def blanking_tau(d: Design) -> float:
@@ -70,23 +85,24 @@ def isns_tau(d: Design) -> float:
 def trip_tolerance_stack(d: Design) -> dict:
     """Worst-case high OCP trip current from the Rev A threshold circuit.
 
-    I_trip = (V_trip - V_ref) / (G R_sh).  Both dividers hang on +3V3, so the rail
-    tolerance scales the difference directly.  Offsets add to the difference;
+    I_trip = (V_trip - V_ref) / (G R_sh).  Both dividers hang on the REF35300, so
+    its tolerance scales the difference directly (D-19; was the +3V3 rail, D-18).  Offsets add to the difference;
     gain error and a low shunt divide it.
     """
     k = d.csa_gain * d.r_shunt
-    v_ref, v_trip = csa_ref(d), divider(d.v_logic, d.r_trip_top, d.r_trip_bot)
+    v_ref, v_trip = csa_ref(d), divider(d.v_thr_src, d.r_trip_top, d.r_trip_bot)
     dv = v_trip - v_ref
     kt = d.r_trip_bot / (d.r_trip_top + d.r_trip_bot)
     kr = d.r_ref_bot / (d.r_ref_top + d.r_ref_bot)
-    e_div = d.v_logic * (kt * (1 - kt) + kr * (1 - kr)) * 2 * d.r_tol_precision
+    e_div = d.v_thr_src * (kt * (1 - kt) + kr * (1 - kr)) * 2 * d.r_tol_precision
     e_off = d.cmp_vos + d.cmp_hyst / 2 + d.buf_vos + d.csa_vos * d.csa_gain
     shunt_low = d.shunt_tol + d.shunt_tc * d.shunt_rise
     i_nom = dv / k
-    i_max = (dv * (1 + d.rail_tol) + e_div + e_off) / (k * (1 - d.csa_gain_err) * (1 - shunt_low))
+    src = thr_src_tol(d)
+    i_max = (dv * (1 + src) + e_div + e_off) / (k * (1 - d.csa_gain_err) * (1 - shunt_low))
     return dict(i_nom=i_nom, i_max=i_max, rel=i_max / i_nom - 1,
                 rel_vs_target=i_max / d.i_trip - 1,
-                parts=dict(rail=d.rail_tol, dividers=e_div / dv, offsets=e_off / dv,
+                parts=dict(reference=src, dividers=e_div / dv, offsets=e_off / dv,
                            gain=d.csa_gain_err, shunt=shunt_low))
 
 
@@ -229,7 +245,7 @@ def summary(d: Design) -> dict:
     """All schematic numbers in one dict (used by docs/schematic-design.md)."""
     return dict(csa_ref=csa_ref(d), ocp=ocp_threshold(d), t_blank=blanking_tau(d),
                 t_isns=isns_tau(d), t_csa=rv.csa_tau(d), ocp_delay=rv.d2_total_delay(d),
-                ocp_peak=ocp_peak_revA(d), trip_stack=trip_tolerance_stack(d),
+                ocp_peak=ocp_peak_revA(d), thr_src=thr_src_load(d), trip_stack=trip_tolerance_stack(d),
                 ocp_peak_tol=ocp_peak_tolerance(d), vin_adc=vin_adc(d),
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),

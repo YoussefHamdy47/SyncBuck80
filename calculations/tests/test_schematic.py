@@ -12,14 +12,23 @@ def p():
 
 
 def test_csa_reference(p):
-    assert sc.csa_ref(p) == approx(p.v_ref_csa, rel=1e-6)          # 0.825 V
+    assert sc.csa_ref(p) == approx(0.825, abs=0.005)                # 0.829 V from REF35300
+    assert p.v_ref_csa == approx(sc.csa_ref(p))                      # D.4 uses the real value
+
+
+def test_reference_source_limits(p):
+    r = sc.thr_src_load(p)
+    assert r["i_load"] == approx(106e-6, rel=0.01)                   # both dividers
+    assert r["il_margin"] > 50                                       # vs 10 mA (SNAS809C p4)
+    assert r["cl_ok"]                                                # 1 uF in 0.1-10 uF (p6)
+    assert r["vin_headroom"] > 0                                     # +3V3A min - 3.0 V - VDO
+    assert sc.thr_src_tol(p) == approx(0.0011, abs=0.0001)
 
 
 def test_ocp_threshold_e96_and_trip_current(p):
     o = sc.ocp_threshold(p)
-    assert o["v_trip_target"] == approx(2.325)
-    assert sc.e_nearest(o["r_bot_exact"]) == p.r_trip_bot           # 23.7 k is nearest E96
-    assert o["i_trip"] == approx(p.i_trip, rel=0.01)                # 5.98 A
+    assert sc.e_nearest(o["r_bot_exact"]) == p.r_trip_bot           # 64.9 k is nearest E96
+    assert o["i_trip"] == approx(p.i_trip, rel=0.001)               # 6.00 A
     assert o["v_trip"] < p.v_logic - p.csa_headroom                  # reachable by the CSA
 
 
@@ -34,7 +43,7 @@ def test_isns_rc_small_vs_csa_lag(p):
 
 def test_ocp_peak_with_fault_or_gate(p):
     assert rv.d2_total_delay(p) == approx(0.491e-6, abs=0.002e-6)
-    assert sc.ocp_peak_revA(p) == approx(6.88, abs=0.01)            # with trip_tol 6 %
+    assert sc.ocp_peak_revA(p) == approx(6.65, abs=0.01)            # trip_tol 2.1 % (D-19)
     assert sc.ocp_peak_revA(p) < p.isat
     assert sc.ocp_peak_revA(p) < 8.0                                 # spec saturation requirement
 
@@ -48,13 +57,13 @@ def test_fixed_ovp(p):
 
 def test_trip_tolerance_stack(p):
     t = sc.trip_tolerance_stack(p)
-    assert t["i_max"] == approx(6.35, abs=0.01)
-    assert t["parts"]["rail"] > 0.5 * t["rel"]                      # the rail dominates
+    assert t["i_max"] == approx(6.13, abs=0.01)
+    assert t["parts"]["shunt"] > 0.5 * t["rel"]                     # the shunt now dominates
+    assert t["parts"]["reference"] < 0.002
+    assert p.trip_tol == approx(0.021)                               # derived, rounded up
     assert p.i_trip * (1 + p.trip_tol) >= t["i_max"]                 # D.2 budget covers it
-    assert sc.ocp_peak_tolerance(p) == approx(6.87, abs=0.01)
+    assert sc.ocp_peak_tolerance(p) == approx(6.65, abs=0.01)
     assert sc.ocp_peak_tolerance(p) < 8.0
-    ext = sc.trip_tolerance_stack(p.with_(rail_tol=0.0005))          # REF35300-derived option
-    assert ext["i_max"] == approx(6.11, abs=0.01)
 
 
 def test_vin_adc_source(p):

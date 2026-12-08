@@ -93,7 +93,7 @@ def test_d2_real_enable_delay_finding(d):
 def test_d2_primary_parts(p):
     peak, _, _ = rv.d2_worst_peak(p)
     assert rv.d2_total_delay(p) < 0.5e-6
-    assert peak < 6.9          # 6 % trip tolerance (Rev A stack, D-18); was 6.70 A with 3 %
+    assert peak < 6.7          # trip tolerance from the REF35300 stack (D-19)
 
 
 # ------------------------------------------------------------------ D.3

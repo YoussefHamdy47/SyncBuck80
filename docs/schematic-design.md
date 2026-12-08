@@ -47,8 +47,9 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | POR_N | Power-on preset, active low (TPS62162 PG + RC) |
 | PRE_N | Fault OR → latch P̅R̅E̅ |
 | LATCH_CLR_N | From the Nucleo; latch C̅L̅R̅, pulled up |
-| CSA_REF | 0.825 V REF-buffer output |
-| VTRIP | 2.321 V OCP threshold |
+| VREF3 | 3.000 V REF35300 output: feeds the CSA_REF and VTRIP dividers (D-19) |
+| CSA_REF | 0.829 V REF-buffer output |
+| VTRIP | 2.329 V OCP threshold |
 | ISNS_RAW / ISNS / ISNS_BLK | INA296 OUT / ADC-side RC / blanking RC to the comparator |
 | VOUT_SNS, VOUT_OVP, VIN_SNS, OVP_THR | Divider taps |
 | NTC_HS, NTC_LS, NTC_L | NTC divider taps |
@@ -187,13 +188,13 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 | U4 | Current-sense amplifier | G = 50 V/V | TI INA296A3 (DDF) | Package_TO_SOT_SMD:SOT-23-8 | D-04 |
 | C23 | U4 VS decoupling | 100 nF X7R | — | C_0402 | **ASSUMPTION** (p2/p3 give no value) |
 | U5 | REF buffer | OPA320, unity gain | TI OPA320AIDBV (DBV) | SOT-23-5 | shortlist §7 |
-| R18, R19 | CSA REF divider | 30 kΩ / 10 kΩ 0.1 % | — | R_0603 | `csa_ref()` = 0.825 V |
+| R18, R19 | CSA REF divider from VREF3 | 30.9 kΩ / 11.8 kΩ 0.1 % (E96) | — | R_0603 | `csa_ref()` = 0.829 V (D.4 uses this value) |
 | C24 | REF divider filter | 100 nF C0G/X7R | — | C_0603 | **ASSUMPTION** (τ = 0.75 ms) |
 | C25 | U5 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R20, C26 | ISNS RC to ADC / COMP1 | 100 Ω, 220 pF C0G | — | R_0402 / C_0402 | `isns_tau()` = 22 ns ≤ 0.2 × τ_CSA (145 ns) |
 | R21, C27 | Leading-edge blanking | 150 Ω, 1 nF C0G | — | R_0402 / C_0402 | `blanking_tau()` = 0.15 µs = D.2 chain value |
 | U6 | OCP comparator | TLV3201 | TI TLV3201AIDBV (DBV) | SOT-23-5 | shortlist §6 |
-| R22, R23 | VTRIP divider | 10 kΩ / 23.7 kΩ 0.1 % (E96) | — | R_0603 | `ocp_threshold()`: VTRIP 2.321 V → I_trip 5.98 A (target 6 A) |
+| R22, R23 | VTRIP divider from VREF3 | 18.7 kΩ / 64.9 kΩ 0.1 % (E96) | — | R_0603 | `ocp_threshold()`: VTRIP 2.329 V → I_trip 6.00 A |
 | C28 | VTRIP filter | 100 nF | — | C_0603 | **ASSUMPTION** |
 | C29 | U6 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | U7 | Fault OR | SN74LVC2G08 | TI SN74LVC2G08DCUR | VSSOP-8 | resolves the shortlist §6 "Fault OR" item; tpd 4.7 ns (SCES198N) |
@@ -205,27 +206,37 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 | D4, R26 | FAULT LED (red) | LED + 1 kΩ (≈ 1.3 mA) | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 indicators |
 | R27, C32 | POR_N delay | 100 kΩ to +3V3 (PG pull-up), 100 nF | — | R_0402 / C_0402 | `por_delay()` = 10.5 ms to V_IH ≈ 0.65 × 3.3 V |
 
-**D.2 with the Rev A chain** (`primary_parts()`, D-18):
+**D.2 with the Rev A chain** (`primary_parts()`, D-19):
 
 * Total delay is 0.491 µs.
-* The worst-case peak is **6.88 A** with the 6 % trip tolerance that the circuit
-  actually needs. That is below the 8 A requirement and the 16.7 A Isat.
-* The earlier 6.70 A figure assumed the spec's 3 % tolerance, which this circuit does
-  not meet.
+* `trip_tol` is derived from the stack below: 2.1 %, rounded up from 2.10 %.
+* The worst-case peak is **6.65 A**. That is below the 8 A requirement and the 16.7 A
+  Isat.
+* For comparison: 6.88 A when the thresholds came from +3V3 (D-18), and 6.70 A with the
+  spec's assumed 3 %.
 
-**OCP trip tolerance stack** (`trip_tolerance_stack()`, worst case high, nominal 5.98 A):
+**OCP trip tolerance stack** (`trip_tolerance_stack()`, worst case high, nominal 6.00 A):
 
 | Contribution | Value | Source |
 |---|---|---|
-| +3V3 rail (both dividers ratiometric to it) | +4.0 % | TPS62162 power-save mode, SLVSAM2E p6 (PWM mode ±3 %) |
 | Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
 | Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
-| 0.1 % divider resistors | +0.17 % | — |
+| 0.1 % divider resistors | +0.15 % | — |
+| REF35300: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 6 ppm load regulation | +0.11 % | SNAS809C p5 |
 | INA296 gain error | +0.015 % | SBOSA04D |
-| **Worst-case trip** | **6.35 A (+6.1 %)** | peak 6.87 A from the stack; D.2 budgets 6 % on 6 A = 6.36 A |
+| **Worst-case trip** | **6.13 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
 
-If the VTRIP and REF dividers were fed from the REF35300 (±0.05 %) instead of +3V3,
-the worst trip would drop to 6.11 A and the peak to ≈ 6.63 A. That is open item S-7.
+**REF35300 loading** (`thr_src_load()`, SNAS809C p4–6):
+
+| Check | Value | Limit |
+|---|---|---|
+| Output current | 106 µA (70 µA + 36 µA through the two dividers) | 10 mA recommended (p4): 94× margin |
+| Load regulation | 6 ppm | 60 ppm/mA max (p5) |
+| Output capacitor C53 | 1 µF X7R | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
+| Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %) − 3.0 V − 0.12 V dropout = 65 mV | > 0; the 0.12 V dropout is specified at 5 mA (p5), and the actual load is 0.1 mA |
+
+The divider filter capacitors C24 and C28 sit behind 22–31 kΩ, so the reference does not
+see them as output capacitance.
 
 **U4 INA296A3, DDF SOT-23-8.** Source: SBOSA04D Table 5-1, pp. 2–3.
 
@@ -409,9 +420,9 @@ pin-out is the same as the LMR36015 (SNVSB49D p4), whose page is quoted below.
 |---|---|---|---|---|---|
 | J3 | Mates with CN7 | 2 × 19 female, 2.54 mm | **UNVERIFIED** part | PinSocket_2x19_P2.54mm_Vertical | UM2505 Table 16 pp. 32–33 (via `nucleo-interface.md`) |
 | J4 | Mates with CN10 | 2 × 19 female, 2.54 mm | **UNVERIFIED** | PinSocket_2x19_P2.54mm_Vertical | same |
-| U12 | External ADC reference, **DNP** | REF35300 (3.0 V) | TI REF35300QDBVR | SOT-23-6 | shortlist §11, C-7; drive capability **UNVERIFIED** |
-| C52 | U12 VIN decoupling, DNP | **UNVERIFIED** | — | C_0402 | S-8 |
-| C53 | U12 output capacitor, DNP | **UNVERIFIED** | — | C_0603 | S-8 |
+| U12 | Threshold reference (fitted, D-19); optional ADC reference | REF35300 (3.0 V) | TI REF35300QDBVR | SOT-23-6 | shortlist §11; loading checked in §3 |
+| C52 | U12 VIN decoupling | 100 nF X7R | — | C_0402 | SNAS809C p6: C_IN ≥ 0.1 µF |
+| C53 | U12 output capacitor | 1 µF X7R (ESR ≤ 0.4 Ω) | — | C_0603 | SNAS809C p6: 0.1–10 µF stable |
 | R46 | U12 → CN10-7 (VREF+) link, **DNP** | 0 Ω | — | R_0603 | D-11: needs JP8 removed on the Nucleo |
 
 **J3 / J4 pin-to-net.** MCU pins and Morpho positions are from `nucleo-interface.md` §1
@@ -436,7 +447,10 @@ unconnected.
 | CN10-32 | GND (AGND) | — | ground plane at the analog group |
 | CN7-16 (3V3) | **not connected** | — | the two 3.3 V regulators must not fight |
 
-**U12 REF35300, DBV SOT-23-6 (DNP).** Source: SNAS809C Table 5-1, p3.
+U12 is placed on the analog side next to U5 and R22. It is listed here only because of
+the optional VREF+ link.
+
+**U12 REF35300, DBV SOT-23-6.** Source: SNAS809C Table 5-1, p3.
 
 | Pin | Name | Net |
 |---|---|---|
@@ -445,7 +459,7 @@ unconnected.
 | 3 | EN | +3V3A |
 | 4 | VIN | +3V3A, C52 |
 | 5 | NR | not connected (p3: "can be left floating") |
-| 6 | VREF | VREF_EXT, C53 → R46 |
+| 6 | VREF | VREF3: R18, R22, C53, and R46 (DNP) → VREF_EXT |
 
 ---
 
@@ -462,8 +476,8 @@ or a DNP part. The table says which items are closed.
 | S-4 | LATCH_CLR_N held low **during** a fault: P̅R̅E̅ = C̅L̅R̅ = 0 drives Q and Q̅ both high on a 74-type flip-flop, so EN_PWM would be high. HRTIM FLT1 still sees FAULT high. | none (firmware rule) | Firmware pulses CLR only. Optionally gate C̅L̅R̅ with PRE_N later. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
 | S-6 | Frequency, V_FB and min on-time **closed** (D-17). Still open: recommended input/output capacitors for U10 and U11, and U11's inductor | aux placeholders | Read SNVSAY8D / SLVSAM2E application pages (U10 example: 2 × 15 µF, 3.3 µH at 5 V / 2.1 MHz, p32). |
-| S-7 | VTRIP and CSA_REF are ratiometric to +3V3: ±4 % rail dominates the trip tolerance (6.35 A worst), and the Nucleo ADC uses VREF+ (D-11) | accuracy, not values | Option: feed both dividers from the REF35300 (trip 6.11 A worst); measure VREF+ (CN10-7). |
-| S-8 | REF35300 drive capability into VREF+ and its capacitors | U12 (DNP) | Read SNAS809C application pages. |
+| S-7 | Thresholds **closed** (D-19): VTRIP and CSA_REF now come from the REF35300 (trip 6.13 A worst). Still open: the Nucleo ADC uses its own VREF+ (D-11), so ISNS is not ratiometric to CSA_REF | offset calibration only | Measure VREF+ (CN10-7); firmware calibrates the zero-current offset. |
+| S-8 | REF35300 capacitors and divider loading **closed** (D-19). Still open: driving the Nucleo VREF+ through R46 adds the ADC's dynamic reference load, not checked | R46 (DNP) | Check against the DS12288 VREF+ current before fitting R46. |
 | S-9 | INA296 maximum capacitive load (D-04) | none (R20, R21 isolate) | Read SBOSA04D. |
 | S-10 | IC land patterns (VSON-10, VQFN-HR-12, WSON-8, SOT-23-8) not checked against the mechanical pages | layout | Check when creating the footprints. |
 | S-11 | Output polymer capacitor still has no part (shortlist §8) | C15/C16 | Part search. |
