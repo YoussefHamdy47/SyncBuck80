@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import losses as ls
 from . import powerstage as ps
 from . import review as rv
 from .params import Design
@@ -397,6 +398,79 @@ def vref_drive(d: Design) -> dict:
                 headroom=t["vin_headroom"])
 
 
+# ----------------------------------------------------- input current (D-30)
+def input_current(d: Design, vin: float, vout: float = None, iout: float = None) -> dict:
+    """DC input current from the refined loss model (default: full load, V_OUT max)."""
+    vout = d.vout_max if vout is None else vout
+    iout = d.iout_max if iout is None else iout
+    eta, p_loss, _ = ls.efficiency(d, vin, vout, iout)
+    p_in = vout * iout + float(p_loss)
+    i_in = p_in / vin
+    return dict(i_in=i_in, p_in=p_in, eta=float(eta), v_pin=csa_ref(d) + d.csa_gain * d.r_shunt_in * i_in,
+                p_shunt=i_in ** 2 * d.r_shunt_in)
+
+
+def iin_sense(d: Design) -> dict:
+    """ISNS_IN = CSA_REF + G R I_in: range, clip points and the full-load readings."""
+    k = d.csa_gain * d.r_shunt_in
+    shunt_hi = 1 + d.shunt_tol + d.shunt_tc * d.shunt_rise
+    lo, hi = input_current(d, d.vin_min), input_current(d, d.vin_max)
+    clip_hi = (d.v_adc_fs - csa_ref(d)) / k
+    clip_hi_shunt = (d.v_adc_fs - csa_ref(d)) / (k * shunt_hi)
+    return dict(v_zero=csa_ref(d), volts_per_amp=k, clip_hi=clip_hi, clip_lo=-csa_ref(d) / k,
+                clip_hi_shunt_hi=clip_hi_shunt, at_vin_min=lo, at_vin_max=hi,
+                margin=clip_hi_shunt / lo["i_in"])
+
+
+def input_shunt_middlebrook(d: Design, cable_m: float = 1.0) -> dict:
+    """Input-filter peak and margin with and without the input shunt in the source path."""
+    r_in = abs(rv.d7_rin(d.vin_min, d.p_in_worst))
+
+    def one(x):
+        pk, f = rv.d7_peak(x, cable_m=cable_m)
+        return dict(peak=float(pk), f=float(f), margin_db=float(20 * np.log10(r_in / pk)))
+    return {"with": one(d), "without": one(d.with_(r_shunt_in=0.0))}
+
+
+def eta_error(d: Design, vin: float = None, vout: float = None, iout: float = None,
+              calibrated: bool = False) -> dict:
+    """Relative error of the measured efficiency (V_OUT I_OUT) / (V_IN I_IN).
+
+    All four channels use VREF+ = CSA_REF's source (D-26), so a reference error cancels
+    in the ratio.  Uncalibrated: part tolerances, CSA_REF divider and offsets.
+    Calibrated: one-point gain calibration against bench meters and the CSA zero read on
+    ISNS with the converter off; temperature drift, offset mismatch and ADC error remain.
+    """
+    vin = d.vin_nom if vin is None else vin
+    vout = d.vout_max if vout is None else vout
+    iout = d.iout_max if iout is None else iout
+    i_in = input_current(d, vin, vout, iout)["i_in"]
+    v_adc = d.adc_et_lsb * d.v_adc_fs / 2 ** d.adc_bits
+    kr = d.r_ref_bot / (d.r_ref_top + d.r_ref_bot)
+
+    def volt(r_top, r_bot, v):
+        k = r_bot / (r_top + r_bot)
+        drift = (1 - k) * 2 * d.div_tc_ext * d.t_rise
+        tol = 0.0 if calibrated else (1 - k) * 2 * d.r_tol_precision
+        return tol + drift + v_adc / (v * k)
+
+    def amp(r_sh, i):
+        g_ohm = d.csa_gain * r_sh
+        drift = d.shunt_tc * d.shunt_rise
+        if calibrated:
+            tol, v_off = 0.0, (2 * d.csa_vos * d.csa_gain)
+        else:
+            tol = d.shunt_tol + d.csa_gain_err
+            v_off = (csa_ref(d) * (1 - kr) * 2 * d.r_tol_precision + d.buf_vos + d.csa_vos * d.csa_gain)
+        return tol + drift + (v_off + v_adc) / (g_ohm * i)
+
+    parts = dict(v_out=volt(d.r_div_top, d.r_div_bot, vout), i_out=amp(d.r_shunt, iout),
+                 v_in=volt(d.r_vin_top, d.r_vin_bot, vin), i_in=amp(d.r_shunt_in, i_in))
+    vals = np.array(list(parts.values()))
+    return dict(parts=parts, rss=float(np.sqrt(np.sum(vals ** 2))), worst=float(vals.sum()),
+                eta_model=input_current(d, vin, vout, iout)["eta"])
+
+
 def summary(d: Design) -> dict:
     """All schematic numbers in one dict (used by docs/schematic-design.md)."""
     return dict(csa_ref=csa_ref(d), ocp=ocp_threshold(d), t_blank=blanking_tau(d),
@@ -407,4 +481,6 @@ def summary(d: Design) -> dict:
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), ovp_tol=ovp_tolerance(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d), vin_ratings=input_ratings(d),
-                ntc_25=ntc_divider(d, 10e3), ntc_iso=ntc_isolation(d), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d))
+                ntc_25=ntc_divider(d, 10e3), ntc_iso=ntc_isolation(d), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d),
+                iin=iin_sense(d), middlebrook_in=input_shunt_middlebrook(d), eta_err=eta_error(d),
+                eta_err_cal=eta_error(d, calibrated=True))

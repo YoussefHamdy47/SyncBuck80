@@ -29,6 +29,7 @@ layout is frozen.
 | PWM_L | out | PA9 | HRTIM1_CHA2 | CN10-21 | Also Arduino D8. No on-board function. |
 | FAULT | in | PA12 | HRTIM1_FLT1 | CN10-12 | External latch Q; digital FLT → outputs off 9 / 20 ns typ/max (Table 60). |
 | ISNS | in (analog) | PA1 | ADC12_IN2 + COMP1_INP | CN7-30 | ADC sampling; COMP1 with DAC3 threshold is the 2nd, independent OCP → HRTIM fault. |
+| ISNS_IN | in (analog) | PC0 | ADC12_IN6 | CN7-38 | Input current (D-30). DS12288 p59; Morpho position **UNVERIFIED** against UM2505 Table 16 / solder bridges (P-1). |
 | VOUT_SNS | in (analog) | PA0 | ADC12_IN1 | CN7-28 | PA0 can also be the user button via SB21 (default is PC13 via SB16): leave SB21 open. |
 | VOUT_OVP | in (analog) | PA7 | COMP2_INP + ADC2_IN4 | CN10-15 | Tracking OVP (DAC threshold Vset + 1 V) → HRTIM fault. |
 | VIN_SNS | in (analog) | PB14 | COMP7_INP + ADC1_IN5 | CN10-28 | Input-OV 32 V trip (COMP7) and feed-forward / foldback ADC. |
@@ -104,6 +105,7 @@ filter (RC with R ≤ 1 kΩ) on the power board:
 | 3 | FAULT | digital 3.3 V | LVC1G74 Q (buffered) | single event |
 | 4 | LATCH_CLR | digital 3.3 V | → LVC1G74 CLR (with RC power-on preset) | slow |
 | 5 | ISNS | analog 0–3.3 V | INA296A3 OUT via RC | ~1 MHz |
+| 5a | ISNS_IN | analog 0–2.5 V | second INA296A3 OUT via RC (D-30) | DC (averaged) |
 | 6 | VOUT_SNS | analog | 56 k/10 k divider + 100 Ω/1 nF | 18.5 kHz |
 | 7 | VOUT_OVP | analog | separate divider | — |
 | 8 | VIN_SNS | analog | divider | — |

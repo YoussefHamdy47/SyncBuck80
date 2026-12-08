@@ -240,3 +240,29 @@ def test_d6_external_reference_d26(p):
     for v in (1.0, 5.0, 20.0):
         err, allowed = rv.d6_meets(b, v)
         assert err < allowed
+
+
+def test_input_current_sense_d30(p):
+    s = sc.iin_sense(p)
+    assert s["v_zero"] == approx(0.821, abs=0.001)
+    assert s["volts_per_amp"] == approx(0.25)
+    assert s["clip_lo"] == approx(-3.29, abs=0.01)
+    assert s["clip_hi"] == approx(6.72, abs=0.01)
+    assert s["at_vin_min"]["i_in"] > s["at_vin_max"]["i_in"] > 0
+    assert s["at_vin_min"]["v_pin"] < p.v_adc_fs
+    assert s["margin"] > 1.5
+    assert s["at_vin_min"]["p_in"] < p.p_in_worst                    # D.7 uses 85 W
+    assert sc.vref_drive(p)["i_load"] == approx(3.96e-3, rel=0.01)   # D-30 adds no REF35250 load
+
+
+def test_input_shunt_middlebrook_d30(p):
+    m = sc.input_shunt_middlebrook(p)
+    assert m["with"]["peak"] < m["without"]["peak"]                  # series R only damps
+    assert m["with"]["margin_db"] >= 15
+
+
+def test_efficiency_error_budget_d30(p):
+    raw, cal = sc.eta_error(p), sc.eta_error(p, calibrated=True)
+    assert cal["rss"] < raw["rss"] < raw["worst"]
+    assert raw["parts"]["i_in"] > p.shunt_tol
+    assert cal["rss"] < 0.02

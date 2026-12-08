@@ -370,7 +370,7 @@ def d7_zout(d: Design, f, cable_m=1.0, bulk=True, esr=None, r_damp_extra=0.0, vi
     s = 2j * np.pi * np.asarray(f, float)
     l_c = d.l_cable_per_m * cable_m
     r_c = d.r_cable_per_m * cable_m
-    z_src = r_c + s * l_c
+    z_src = r_c + d.r_shunt_in + s * l_c          # D-30: the input shunt is in series with the source
     c_cer = cin_eff(d, vin, bulk=False)
     z_cer = 2e-3 + 1.0 / (s * c_cer)
     y = 1 / z_src + 1 / z_cer

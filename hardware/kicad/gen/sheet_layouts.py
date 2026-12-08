@@ -31,7 +31,7 @@ def calc():
                            gate=sc.gate_peak_currents(d), aux12=sc.aux12(d), ntc=sc.ntc_isolation(d),
                            vref=sc.vref_drive(d), ratings=sc.input_ratings(d), por=sc.por_node(d),
                            t_por=sc.por_delay(d), snub=sc.snubber_r(d), fb=ps.feedback_divider(d),
-                           t_isns=sc.isns_tau(d), t_blank=sc.blanking_tau(d), d2_peak=sc.ocp_peak_revA(d),
+                           t_isns=sc.isns_tau(d), iin=sc.iin_sense(d), t_blank=sc.blanking_tau(d), d2_peak=sc.ocp_peak_revA(d),
                            d2_delay=rv.d2_total_delay(d), adc=sc.adc_ranges(d))
 
 
@@ -114,21 +114,31 @@ def input_protection(sh):
     L.wire(ug, (ug[0], ug[1] + 4), (ug[0] - 4, ug[1] + 4))
     L.power("GND", ug[0], ug[1] + 4)
     L.flag("GND", ug[0] - 4, ug[1] + 4)
-    L.wire(dr, (ca[0], 50), (90, 50), (95, 50), (110, 50))
+    L.wire(dr, (ca[0], 50), (90, 50), (94, 50))
     L.wire(ca, (ca[0], 50))
-    L.flag("VIN", 95, 50)
-    L.rail("VIN", 110, 50, rise=3)
-    L.wire((90, 50), (90, 52))
-    r1b = L.vpart("R1", 90, 52)
-    L.wire((90, r1b), (90, r1b + 3))
-    L.label("C2_RD", 90, r1b + 2)
-    L.cap_gnd("C2", 90, r1b + 3)
+    L.label("VIN_RP", 90, 50, 90)
+    r53 = L.hpart("R53", 94, 50)
+    L.wire((r53, 50), (104, 50), (118, 50), (124, 50), (136, 50))
+    # Kelvin taps: net ties at R53's pads (D-30)
+    for ref, x, end, y, net in (("NT4", 90, 94, 57, "ISNS_IN_P"), ("NT5", 104, 108, 57, "ISNS_IN_N")):
+        L.wire((x, 50), (x, 52))
+        L.part(ref, x, 54, rot=270, lab="L" if ref == "NT4" else "R")
+        L.wire((x, 56), (x, y), (end, y))
+        L.label(net, end, y, 0, "output")
+    L.flag("VIN", 124, 50)
+    L.rail("VIN", 136, 50, rise=3)
+    L.wire((118, 50), (118, 62))
+    r1b = L.vpart("R1", 118, 62)
+    L.wire((118, r1b), (118, r1b + 3))
+    L.label("C2_RD", 118, r1b + 2)
+    L.cap_gnd("C2", 118, r1b + 3)
     r = c.ratings
     L.note(f"INPUT PROTECTION\n"
            f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 + Q3 ideal diode blocks reverse input\n"
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
-           f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge", 20, 86)
+           f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge\n"
+           f"R53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)", 20, 94)
     return L
 
 
@@ -316,7 +326,7 @@ def gate_driver(sh):
 def current_sense(sh):
     c = calc()
     d = c.d
-    L = Layout(sh, paper="A4")
+    L = Layout(sh, paper="A3")
     # ---------------------------------------------------------------- U4 INA296 (CSA)
     L.part("U4", 90, 70, lab="IL", dx=-2, dy=-9)
     L.label("ISNS_P", 50, 68, 180, "input")
@@ -392,6 +402,32 @@ def current_sense(sh):
            f"OCP trip ({c.ocp['v_trip']:.3f} {MINUS} {c.csa_ref:.3f}) / {d.csa_gain * d.r_shunt:.2f} = "
            f"{c.ocp['i_trip']:.2f} A, {s['i_max']:.2f} A worst (D-19, D-21)\n"
            f"OCP_N low on overcurrent {ARROW} fault logic", 152, 82)
+    # ---------------------------------------------------------------- U15 input current (D-30)
+    L.part("U15", 90, 160, lab="IL", dx=-2, dy=-9)
+    for net, y in (("ISNS_IN_P", 158), ("ISNS_IN_N", 162)):
+        L.label(net, 50, y, 180, "input")
+        L.wire((50, y), (82, y))
+    decap(L, "C61", (90, 152), "+3V3A", dx=12, rise=12, tap=9)
+    L.wire((94, 170), (94, 176))
+    L.wire((92, 170), (92, 173), (94, 173))
+    L.power("GND", 94, 176)
+    L.wire((88, 170), (88, 174), (86, 174))
+    L.wire((86, 170), (86, 180), (74, 180))
+    L.label("CSA_REF", 74, 180, 180)
+    L.wire((98, 160), (110, 160))
+    L.label("ISNS_IN_RAW", 98, 160)
+    L.part("R54", 113, 160, rot=90)
+    L.wire((116, 160), (122, 160), (136, 160))
+    L.part("C60", 122, 163)
+    L.wire((122, 166), (122, 169))
+    L.power("GND", 122, 169)
+    L.label("ISNS_IN", 136, 160, 0, "output")
+    i = c.iin
+    L.note(f"INPUT CURRENT (D-30)\n"
+           f"INA296A3 across R53 {d.r_shunt_in * 1e3:.0f} m{OHM}; ISNS_IN = {i['v_zero']:.3f} V + "
+           f"{i['volts_per_amp']:.2f} V/A {TIMES} I_in, range {i['clip_lo']:.1f} to +{i['clip_hi']:.1f} A\n"
+           f"Full load: {i['at_vin_min']['i_in']:.2f} A at {d.vin_min:.0f} V in, "
+           f"{i['at_vin_max']['i_in']:.2f} A at {d.vin_max:.0f} V in; R54/C60 = R20/C26", 26, 190)
     return L
 
 

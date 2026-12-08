@@ -4,7 +4,7 @@
 .venv\Scripts\python hardware/kicad/gen/build.py
 ```
 
-## FROZEN after D-29
+## FROZEN after D-30
 
 **Do not run `build.py` once PCB layout has started.** It overwrites every `.kicad_sch`
 file. From then on the `.kicad_sch` files in `hardware/kicad/` are the source: edit them

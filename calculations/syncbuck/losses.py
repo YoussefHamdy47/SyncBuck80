@@ -19,7 +19,7 @@ from .powerstage import (cin_rms, duty_ideal, duty_real, inductor_rms, peak_curr
 LOSS_ORDER = [
     "HS conduction", "LS conduction", "HS switching overlap", "Coss", "Body diode",
     "Reverse recovery", "Gate drive", "Inductor DCR", "Inductor core + AC",
-    "Shunt", "Input cap ESR", "Reverse-polarity FET", "PCB copper", "Auxiliary",
+    "Shunt", "Input cap ESR", "Reverse-polarity FET", "Input shunt", "PCB copper", "Auxiliary",
     "Snubber",
 ]
 
@@ -42,6 +42,7 @@ def spec_loss_table(d: Design, vin=24.0, vout=20.0, iout=4.0, i_in=3.6,
     t["Shunt"] = I ** 2 * d.r_shunt
     t["Input cap ESR"] = i_cin_rms ** 2 * d.cin_esr_loss
     t["Reverse-polarity FET"] = i_in ** 2 * d.r_revpol
+    t["Input shunt"] = i_in ** 2 * d.r_shunt_in
     t["PCB copper"] = d.p_pcb
     t["Auxiliary"] = d.p_aux
     t["Snubber"] = d.c_snubber * vin ** 2 * d.fs if snubber else 0.0
@@ -80,6 +81,7 @@ def loss_breakdown(d: Design, vin, vout, iout, snubber=None):
     p_other = sum(L.values())
     i_in = (pout + p_other) / vin
     L["Reverse-polarity FET"] = i_in ** 2 * d.r_revpol
+    L["Input shunt"] = i_in ** 2 * d.r_shunt_in
     out = OrderedDict((k, L[k]) for k in LOSS_ORDER)
     return out
 

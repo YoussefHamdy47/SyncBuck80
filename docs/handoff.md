@@ -1,5 +1,22 @@
 # Hand-off note
 
+## 2026-12-08 — D-30: input current sensing (done)
+
+**What changed**
+- R53 (5 mΩ, as R10) between Q3 (new net VIN_RP) and VIN, ties NT4/NT5; U15 INA296A3 on
+  CSA_REF, R54/C60, C61; ISNS_IN on PC0 / CN7-38. U1 CATHODE stays on the Q3 drain.
+- `iin_sense()`, `input_shunt_middlebrook()`, `eta_error()`; the loss model has an
+  "Input shunt" row. Full load 3.73 A (22 V) / 2.95 A (28 V); margin 26.6 dB;
+  REF35250 load unchanged. Efficiency error 3.0 % RSS raw, 1.5 % calibrated.
+- Schematic regenerated before layout (current_sense sheet is now A3); ERC 0, 121 tests
+  pass, report rebuilt. The notebook was not.
+
+**Next:** PCB layout setup (as below). R53 joins R10 in S-10; place U15 filtered output
+away from SW, route ISNS_IN_P / ISNS_IN_N as a pair.
+
+**Open (UNVERIFIED):** CN7-38 = PC0 against UM2505 Table 16 (P-1); INA296 REF-pin current;
+R53 inrush pulse rating.
+
 ## 2026-12-08 — D-28, D-29, hot-loop drawing; schematic FROZEN
 
 **What changed**

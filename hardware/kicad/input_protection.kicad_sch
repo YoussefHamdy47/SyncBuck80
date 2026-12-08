@@ -1267,6 +1267,149 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:NetTie_2"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "NT"
+				(at 0 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "NetTie_2"
+				(at 0 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Net tie, 2 pins"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "net tie short"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Net*Tie*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NetTie_2_0_1"
+				(polyline
+					(pts
+						(xy -1.27 0)
+						(xy 1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NetTie_2_1_1"
+				(pin passive line
+					(at -2.54 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C_Polarized"
 			(pin_numbers
 				(hide yes)
@@ -2374,33 +2517,31 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 114.3 69.85 0)
+		(at 123.19 63.5 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "01afedb4-a974-576f-a21e-f3a0ed275ca0")
-		(property "Reference" "R1"
-			(at 116.84 69.088 0)
+		(uuid "48d0ebaf-b1ea-529a-a44b-3fb5300cca64")
+		(property "Reference" "R53"
+			(at 123.19 60.706 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "0R"
-			(at 116.84 71.12 0)
+		(property "Value" "5m 2.5W 1%"
+			(at 123.19 66.802 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
-			(at 114.3 69.85 0)
+			(at 123.19 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2409,7 +2550,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 114.3 69.85 0)
+			(at 123.19 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2418,7 +2559,94 @@
 			)
 		)
 		(property "Description" ""
-			(at 114.3 69.85 0)
+			(at 123.19 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "Bourns CSS2H-2512K-5L00F"
+			(at 123.19 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" "D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"
+			(at 123.19 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9f4e08d4-cdd2-59a8-a761-f23fc2bc5b15")
+		)
+		(pin "2"
+			(uuid "c64d04ca-7ae5-57d2-b64e-60535eea614f")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
+					(reference "R53")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:NetTie_2")
+		(at 114.3 68.58 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "087b3600-00b2-5e1a-8a59-f3d72069e423")
+		(property "Reference" "NT4"
+			(at 111.76 67.818 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "NetTie"
+			(at 111.76 69.85 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
+			(at 114.3 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 114.3 68.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2427,7 +2655,181 @@
 			)
 		)
 		(property "MPN" ""
-			(at 114.3 69.85 0)
+			(at 114.3 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" "D-30: join at the R53 Q3-side pad"
+			(at 114.3 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6f718d34-f987-591b-9eb6-a3e04641e4c7")
+		)
+		(pin "2"
+			(uuid "661faac0-a5f6-5e86-9a74-57ac04e42f1d")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
+					(reference "NT4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:NetTie_2")
+		(at 132.08 68.58 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "20b7f07d-aefa-59cf-a5fc-007c5c36706b")
+		(property "Reference" "NT5"
+			(at 134.62 67.818 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "NetTie"
+			(at 134.62 69.85 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "NetTie:NetTie-2_SMD_Pad0.5mm"
+			(at 132.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 132.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 132.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" "D-30: join at the R53 VIN-side pad"
+			(at 132.08 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6a12001a-4d03-56a2-8a5e-0671779099b8")
+		)
+		(pin "2"
+			(uuid "ba8f0de2-6551-50f5-853f-aee2b51fcb61")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
+					(reference "NT5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 149.86 82.55 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "01afedb4-a974-576f-a21e-f3a0ed275ca0")
+		(property "Reference" "R1"
+			(at 152.4 81.788 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0R"
+			(at 152.4 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+			(at 149.86 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 149.86 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 149.86 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2436,7 +2838,7 @@
 			)
 		)
 		(property "Status" "bulk damping option ~0.1 Ohm (D-06)"
-			(at 114.3 69.85 0)
+			(at 149.86 82.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2461,7 +2863,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
-		(at 114.3 81.28 0)
+		(at 149.86 93.98 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2469,7 +2871,7 @@
 		(dnp no)
 		(uuid "4a180f80-66ae-5041-b026-2e60f13ba39e")
 		(property "Reference" "C2"
-			(at 116.84 80.518 0)
+			(at 152.4 93.218 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2478,7 +2880,7 @@
 			)
 		)
 		(property "Value" "220u 63V"
-			(at 116.84 82.55 0)
+			(at 152.4 95.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2487,7 +2889,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
-			(at 114.3 81.28 0)
+			(at 149.86 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2496,7 +2898,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 114.3 81.28 0)
+			(at 149.86 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2505,7 +2907,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 114.3 81.28 0)
+			(at 149.86 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2514,7 +2916,7 @@
 			)
 		)
 		(property "MPN" "Panasonic EEU-FR1J221L"
-			(at 114.3 81.28 0)
+			(at 149.86 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2523,7 +2925,7 @@
 			)
 		)
 		(property "Status" "footprint 10 mm / P5.0 UNVERIFIED (S-19)"
-			(at 114.3 81.28 0)
+			(at 149.86 93.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2791,24 +3193,13 @@
 	(wire
 		(pts
 			(xy 114.3 63.5)
-			(xy 120.65 63.5)
+			(xy 119.38 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "ecd41a94-be25-529e-8fcb-c07a4d020a29")
-	)
-	(wire
-		(pts
-			(xy 120.65 63.5)
-			(xy 139.7 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "730061a3-5ee9-57a5-8b95-25f6941d30c8")
 	)
 	(wire
 		(pts
@@ -2823,14 +3214,47 @@
 	)
 	(wire
 		(pts
-			(xy 139.7 63.5)
-			(xy 139.7 59.69)
+			(xy 127 63.5)
+			(xy 132.08 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "723401c2-92c1-5104-9869-215e51fef708")
+	)
+	(wire
+		(pts
+			(xy 132.08 63.5)
+			(xy 149.86 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ca742b7-bb63-5ca7-bc3e-f27f11b2d1ec")
+	)
+	(wire
+		(pts
+			(xy 149.86 63.5)
+			(xy 157.48 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4ed7b29-ebea-57a2-801d-4e7d063b20ea")
+	)
+	(wire
+		(pts
+			(xy 157.48 63.5)
+			(xy 172.72 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2662b3bb-266d-5c8e-bc79-c99607797ff1")
 	)
 	(wire
 		(pts
@@ -2845,8 +3269,8 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 73.66)
-			(xy 114.3 77.47)
+			(xy 114.3 71.12)
+			(xy 114.3 72.39)
 		)
 		(stroke
 			(width 0)
@@ -2856,14 +3280,91 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 85.09)
-			(xy 114.3 87.63)
+			(xy 114.3 72.39)
+			(xy 119.38 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b3472446-d10e-5020-9159-7bc9e2a0fa3d")
+	)
+	(wire
+		(pts
+			(xy 132.08 63.5)
+			(xy 132.08 66.04)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "22a2585f-7bcf-5c2a-8587-737285b60d44")
+	)
+	(wire
+		(pts
+			(xy 132.08 71.12)
+			(xy 132.08 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc6cabdf-5add-5229-83b2-bf75d43d79ae")
+	)
+	(wire
+		(pts
+			(xy 132.08 72.39)
+			(xy 137.16 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77c6140a-67c4-54d1-870a-f991b23e51c6")
+	)
+	(wire
+		(pts
+			(xy 172.72 63.5)
+			(xy 172.72 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36504f68-1aab-5ead-8217-598eec111b5d")
+	)
+	(wire
+		(pts
+			(xy 149.86 63.5)
+			(xy 149.86 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b1bd6df-7739-50d6-8f4b-7ea6e8a1b911")
+	)
+	(wire
+		(pts
+			(xy 149.86 86.36)
+			(xy 149.86 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "420c7511-34fc-5c87-807a-9bbbe5e675d6")
+	)
+	(wire
+		(pts
+			(xy 149.86 97.79)
+			(xy 149.86 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e40d7b99-5577-544b-ab8c-e6ef05da0929")
 	)
 	(junction
 		(at 53.34 63.5)
@@ -2900,6 +3401,18 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b45dddd7-60c6-5d03-9b6a-cc294cf341ae")
+	)
+	(junction
+		(at 132.08 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "67d28b34-a151-5442-8169-d19650e2632f")
+	)
+	(junction
+		(at 149.86 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "00f7da28-542f-5687-9f63-e8b11f53bb40")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3098,7 +3611,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 139.7 59.69 0)
+		(at 172.72 59.69 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3106,7 +3619,7 @@
 		(dnp no)
 		(uuid "f34db5f5-293f-5696-84ca-e3e65aab36b4")
 		(property "Reference" "#PWR104"
-			(at 139.7 59.69 0)
+			(at 172.72 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3115,7 +3628,7 @@
 			)
 		)
 		(property "Value" "VIN"
-			(at 139.7 55.626 0)
+			(at 172.72 55.626 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3123,7 +3636,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 139.7 59.69 0)
+			(at 172.72 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3132,7 +3645,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 139.7 59.69 0)
+			(at 172.72 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3141,7 +3654,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 139.7 59.69 0)
+			(at 172.72 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3163,7 +3676,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 114.3 87.63 0)
+		(at 149.86 100.33 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3171,7 +3684,7 @@
 		(dnp no)
 		(uuid "c33408fe-7c59-5334-9ca1-910eef5469ca")
 		(property "Reference" "#PWR105"
-			(at 114.3 87.63 0)
+			(at 149.86 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3180,7 +3693,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 114.3 91.44 0)
+			(at 149.86 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3188,7 +3701,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 114.3 87.63 0)
+			(at 149.86 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3197,7 +3710,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 114.3 87.63 0)
+			(at 149.86 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3206,7 +3719,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 114.3 87.63 0)
+			(at 149.86 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3358,7 +3871,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 120.65 63.5 0)
+		(at 157.48 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3366,7 +3879,7 @@
 		(dnp no)
 		(uuid "79762eff-188b-54cf-b240-45b1ab9c2811")
 		(property "Reference" "#FLG05"
-			(at 120.65 63.5 0)
+			(at 157.48 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3375,7 +3888,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 120.65 59.436 0)
+			(at 157.48 59.436 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3383,7 +3896,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 120.65 63.5 0)
+			(at 157.48 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3392,7 +3905,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 120.65 63.5 0)
+			(at 157.48 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3401,7 +3914,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 120.65 63.5 0)
+			(at 157.48 63.5 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3461,8 +3974,8 @@
 		)
 		(uuid "bcf09451-7f4d-57b3-8722-1dcc1f35702b")
 	)
-	(label "C2_RD"
-		(at 114.3 76.2 0)
+	(label "VIN_RP"
+		(at 114.3 63.5 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3471,9 +3984,61 @@
 		)
 		(uuid "c8a8365c-b028-5792-8129-5d8bc4e32c4d")
 	)
-	(text "INPUT PROTECTION\nF1 fuse; D1 TVS clamps at 53.3 V (D-16); U1 + Q3 ideal diode blocks reverse input\nEvery capacitor on VIN is rated 63 V or more, 9.7 V above the clamp (D-25)\nC2 bulk through R1 (0 Ω, damping option, D-06); C3-C8 are drawn at the half bridge"
+	(global_label "ISNS_IN_P"
+		(shape output)
+		(at 119.38 72.39 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "dc6f70fb-04c4-589c-ac4d-9a7ec2db185d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 119.38 72.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "ISNS_IN_N"
+		(shape output)
+		(at 137.16 72.39 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3f88167f-539c-5809-b6e1-9e7ac1632267")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 137.16 72.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(label "C2_RD"
+		(at 149.86 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "131a40a9-a61a-5515-8973-08cf2dbe59be")
+	)
+	(text "INPUT PROTECTION\nF1 fuse; D1 TVS clamps at 53.3 V (D-16); U1 + Q3 ideal diode blocks reverse input\nEvery capacitor on VIN is rated 63 V or more, 9.7 V above the clamp (D-25)\nC2 bulk through R1 (0 Ω, damping option, D-06); C3-C8 are drawn at the half bridge\nR53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)"
 		(exclude_from_sim no)
-		(at 25.4 109.22 0)
+		(at 25.4 119.38 0)
 		(effects
 			(font
 				(size 1.27 1.27)

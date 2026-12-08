@@ -26,6 +26,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from syncbuck import circuits, losses, loops as lp, powerstage as ps, review as rv  # noqa: E402
+from syncbuck import schematic as sc  # noqa: E402
 from syncbuck import primary_parts, spec_rev11  # noqa: E402
 from syncbuck.caps import cin_cer_eff, cin_eff, cout_eff, ceramic_ceff  # noqa: E402
 from syncbuck.sweep import envelope_extremes, sweep  # noqa: E402
@@ -327,6 +328,29 @@ def compute():
         else:
             hi_e = mid
     v["d7_esr15"] = g(lo_e, 2)
+
+    # ---------------------------------------------------------- input current (D-30)
+    ii = sc.iin_sense(p)
+    mb = sc.input_shunt_middlebrook(p)
+    er, ec = sc.eta_error(p), sc.eta_error(p, calibrated=True)
+    v["iin_lo"] = g(ii["at_vin_min"]["i_in"])
+    v["iin_hi"] = g(ii["at_vin_max"]["i_in"])
+    v["iin_vlo"] = g(ii["at_vin_min"]["v_pin"])
+    v["iin_vhi"] = g(ii["at_vin_max"]["v_pin"])
+    v["iin_v0"] = g(ii["v_zero"])
+    v["iin_k"] = g(ii["volts_per_amp"])
+    v["iin_clo"] = g(ii["clip_lo"])
+    v["iin_chi"] = g(ii["clip_hi"])
+    v["iin_chis"] = g(ii["clip_hi_shunt_hi"])
+    v["iin_mb"] = f"{mb['with']['margin_db']:.2f}"
+    v["iin_mb0"] = f"{mb['without']['margin_db']:.2f}"
+    v["iin_iref"] = g(sc.vref_drive(p)["i_load"] * 1e3)
+    v["iin_eta_table"] = "\n".join(
+        f"| {n} | {er['parts'][key] * 100:.2f} % | {ec['parts'][key] * 100:.2f} % |"
+        for n, key in (("V_OUT", "v_out"), ("I_OUT", "i_out"), ("V_IN", "v_in"), ("I_IN", "i_in")))
+    for tag, e in (("raw", er), ("cal", ec)):
+        v[f"iin_{tag}_rss"] = f"{e['rss'] * 100:.1f}"
+        v[f"iin_{tag}_worst"] = f"{e['worst'] * 100:.1f}"
 
     # ---------------------------------------------------------- loops
     f = lp.freq_axis()
@@ -814,6 +838,29 @@ $$R_{d,opt} = R_0\sqrt{\frac{(2+n)(4+3n)}{2n^2(4+n)}}, \qquad
    higher ESR, so check the ESR at 0 °C.
 
 ![D.7](../results/phase1/09_D7_input_filter_impedance.svg)
+
+### Input current sensing (D-30, Rev A parts)
+
+R53 (5 mΩ) sits after Q3 and ahead of every VIN capacitor:
+ISNS_IN = «iin_v0» V + «iin_k» V/A × I_in. Range «iin_clo» to +«iin_chi» A at 2.5 V full
+scale (+«iin_chis» A with the shunt high).
+
+* Full load (20 V, 4 A): «iin_lo» A at 22 V in («iin_vlo» V at the pin), «iin_hi» A at
+  28 V in («iin_vhi» V). No clipping.
+* Middlebrook, 1 m cable: «iin_mb» dB with the shunt in the source path, «iin_mb0» dB without.
+* REF35250 load: unchanged at «iin_iref» mA (CSA_REF is driven by U5).
+
+Measured efficiency = (V_OUT I_OUT) / (V_IN I_IN) at 24 V → 20 V, 4 A. The reference
+cancels in the ratio. Pin is taken at VIN, so F1, Q3 and R53 losses are outside it.
+
+| Channel | Uncalibrated | Gain and zero calibrated |
+|---|---|---|
+«iin_eta_table»
+| **Efficiency, RSS** | **«iin_raw_rss» %** | **«iin_cal_rss» %** |
+| Efficiency, worst-case sum | «iin_raw_worst» % | «iin_cal_worst» % |
+
+Errors are relative to the reading. The ADC term uses the datasheet total unadjusted
+error (6.6 LSB) in both columns. This is a trend indicator; quote efficiency from bench meters.
 
 ---
 

@@ -113,7 +113,7 @@ def plot_cin_rms(d: Design, s, out):
 
 
 FOLD = {"Coss": "Other", "Body diode": "Other", "Input cap ESR": "Other",
-        "Reverse-polarity FET": "Other", "PCB copper": "Other", "Snubber": "Other",
+        "Reverse-polarity FET": "Other", "Input shunt": "Other", "PCB copper": "Other", "Snubber": "Other",
         "LS conduction": "FET conduction", "HS conduction": "FET conduction",
         "Inductor DCR": "Inductor", "Inductor core + AC": "Inductor", "Shunt": "Other",
         "HS switching overlap": "Switching (overlap + Qrr)", "Reverse recovery": "Switching (overlap + Qrr)",

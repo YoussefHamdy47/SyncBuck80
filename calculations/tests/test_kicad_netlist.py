@@ -133,7 +133,7 @@ def check(text, ref_pin, netlist):
 
 def test_ic_pin_tables(netlist):
     tables = doc_pin_tables()
-    assert len(tables) == 14                                         # U1-U14
+    assert len(tables) == 15                                         # U1-U15
     errors = [e for ref, rows in tables.items() for pins, text in rows for p in pins
               if (e := check(text, (ref, p), netlist))]
     assert not errors, "\n".join(errors)

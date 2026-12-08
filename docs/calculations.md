@@ -198,14 +198,15 @@ All at 24 → 20 V, 4 A, snubber included, in W:
 | Shunt | 0.080 | 0.080 | 0.080 |
 | Input cap ESR | 0.011 | 0.011 | 0.011 |
 | Reverse-polarity FET | 0.065 | 0.059 | 0.059 |
+| Input shunt | 0.000 | 0.000 | 0.059 |
 | PCB copper | 0.100 | 0.100 | 0.100 |
 | Auxiliary | 0.600 | 0.600 | 0.600 |
 | Snubber | 0.138 | 0.138 | 0.138 |
-| **Total** | **2.23** | **2.22** | **2.28** |
-| **Efficiency at 80 W** | **97.29 %** | **97.30 %** | **97.23 %** |
+| **Total** | **2.23** | **2.22** | **2.34** |
+| **Efficiency at 80 W** | **97.29 %** | **97.30 %** | **97.16 %** |
 
-Without the optional snubber: refined η = 97.46 % (spec parts), 97.39 % (primary,
-2.14 W). Other points (primary): 24 → 5 V, 1 A: 79.5 %; 28 → 1 V, 4 A: 66.2 %.
+Without the optional snubber: refined η = 97.46 % (spec parts), 97.32 % (primary,
+2.20 W). Other points (primary): 24 → 5 V, 1 A: 79.5 %; 28 → 1 V, 4 A: 66.2 %.
 The ≥ 94 % full-load target holds with margin; the 1 V corner is dominated by fixed
 losses (0.6 W auxiliary).
 
@@ -487,6 +488,32 @@ $$R_{d,opt} = R_0\sqrt{\frac{(2+n)(4+3n)}{2n^2(4+n)}}, \qquad
    higher ESR, so check the ESR at 0 °C.
 
 ![D.7](../results/phase1/09_D7_input_filter_impedance.svg)
+
+### Input current sensing (D-30, Rev A parts)
+
+R53 (5 mΩ) sits after Q3 and ahead of every VIN capacitor:
+ISNS_IN = 0.821 V + 0.25 V/A × I_in. Range -3.29 to +6.71 A at 2.5 V full
+scale (+6.62 A with the shunt high).
+
+* Full load (20 V, 4 A): 3.73 A at 22 V in (1.75 V at the pin), 2.95 A at
+  28 V in (1.56 V). No clipping.
+* Middlebrook, 1 m cable: 26.62 dB with the shunt in the source path, 26.49 dB without.
+* REF35250 load: unchanged at 3.96 mA (CSA_REF is driven by U5).
+
+Measured efficiency = (V_OUT I_OUT) / (V_IN I_IN) at 24 V → 20 V, 4 A. The reference
+cancels in the ratio. Pin is taken at VIN, so F1, Q3 and R53 losses are outside it.
+
+| Channel | Uncalibrated | Gain and zero calibrated |
+|---|---|---|
+| V_OUT | 0.46 % | 0.28 % |
+| I_OUT | 2.04 % | 0.95 % |
+| V_IN | 0.55 % | 0.36 % |
+| I_IN | 2.14 % | 1.04 % |
+| **Efficiency, RSS** | **3.0 %** | **1.5 %** |
+| Efficiency, worst-case sum | 5.2 % | 2.6 % |
+
+Errors are relative to the reading. The ADC term uses the datasheet total unadjusted
+error (6.6 LSB) in both columns. This is a trend indicator; quote efficiency from bench meters.
 
 ---
 

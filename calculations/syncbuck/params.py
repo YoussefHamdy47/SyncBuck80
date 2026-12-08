@@ -95,6 +95,10 @@ class Design:
     c_snubber: float = 1.2e-9
     snubber_fitted: bool = False
 
+    # --- input current sense (D-30): shunt after Q3, upstream of C2 / C3-C8 ---
+    r_shunt_in: float = 0.0           # 0 = not fitted (spec Rev 1.1)
+    adc_et_lsb: float = 6.6           # ADC total unadjusted error max, DS12288 Table 69 p145
+
     # --- layout parasitics (6.2) ---
     l_loop: float = 3e-9
 
@@ -332,6 +336,7 @@ def primary_parts() -> Design:
         r_ntc_iso=1.5e3, c_ntc_iso=1e-6,
         ocp_chain=chain,
         shunt_tc=75e-6,
+        r_shunt_in=5e-3,                  # D-30: same part as R10
         ref_tc_int=50e-6,
         notes=notes,
     )

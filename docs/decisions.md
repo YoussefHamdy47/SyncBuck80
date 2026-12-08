@@ -560,3 +560,23 @@ open (S-10), and net ties work with any 2512 footprint.
 
 **Layout rule:** each tie sits at the inner edge of its R10 pad (NT3 at the J2 pin);
 route ISNS_P / ISNS_N as a pair. R28 (OVP divider) stays on VOUT.
+
+### D-30 Input current sensing: second 5 mΩ shunt and INA296A3
+**Decision:**
+* R53 (CSS2H-2512K-5L00F, as R10) sits between the Q3 drain (new net VIN_RP) and VIN,
+  upstream of C2, C3–C8, C40/C41 and the VIN_SNS divider. NT4 / NT5 are its Kelvin ties.
+* U1 CATHODE stays on the Q3 drain, so the shunt drop is outside the ideal-diode loop.
+* U15 (INA296A3) uses the existing CSA_REF: ISNS_IN = 0.821 V + 0.25 V/A × I_in,
+  −3.29 to +6.71 A. R54/C60 = 100 Ω / 220 pF, C61 100 nF; ADC pin PC0 (CN7-38).
+
+**Why:** measures efficiency on the board. Ahead of all the capacitors the shunt carries
+DC input current, not the switched current.
+
+**Checks:** full load 3.73 A (22 V) / 2.95 A (28 V), 1.75 V max at the pin. Middlebrook
+margin 26.6 dB (26.5 dB without the shunt; 1 m cable). REF35250 load unchanged.
+Efficiency error (RSS, 24 V → 20 V 4 A): 3.0 % uncalibrated, 1.5 % after a gain and zero
+calibration, so quote efficiency from bench meters, not from this reading.
+
+**Limits:** the measured Pin is taken at VIN, so it excludes F1, Q3 and R53 losses.
+Reverse current is blocked by Q3, so the negative range is unused. Hot-plug inrush flows
+through R53; its pulse rating is **UNVERIFIED**.

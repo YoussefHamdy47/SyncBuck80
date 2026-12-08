@@ -3,7 +3,7 @@
 	(generator "syncbuck_gen")
 	(generator_version "1.0")
 	(uuid "7df23980-372b-5b94-9fed-d74922949a92")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "SyncBuck-80 Rev A: §3 Current sense and OCP comparator")
 		(date "2026-12-08")
@@ -2665,6 +2665,370 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "SyncBuck80:INA296A3_DDF")
+		(at 114.3 203.2 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f6c9e319-ea68-5266-846d-378b32e9bf46")
+		(property "Reference" "U15"
+			(at 111.76 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "INA296A3"
+			(at 111.76 193.548 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm"
+			(at 114.3 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 114.3 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "TI INA296A3IDDFR"
+			(at 114.3 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" "D-30; land pattern S-10"
+			(at 114.3 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "8"
+			(uuid "8c4813cc-1269-5d98-9ba4-0d8535cf6812")
+		)
+		(pin "1"
+			(uuid "f9129927-40ca-566a-b534-f17a0354d8aa")
+		)
+		(pin "5"
+			(uuid "5ba32ccc-202c-5910-9812-28dcf316a61b")
+		)
+		(pin "6"
+			(uuid "977481e0-aa1f-5b7e-b2c1-ca7063f1917d")
+		)
+		(pin "7"
+			(uuid "fff5c92a-3d9f-5ee0-ac65-b7c321b2db54")
+		)
+		(pin "3"
+			(uuid "c8850ab1-d139-5d9a-aa4a-387c6ada5a38")
+		)
+		(pin "4"
+			(uuid "a0cde4c6-9064-579d-814f-8a1a0fe0273e")
+		)
+		(pin "2"
+			(uuid "25c43f71-9e1c-5aeb-9277-e16374beeafc")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "U15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 129.54 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6b694a99-4230-5baa-acc4-f7580368127b")
+		(property "Reference" "C61"
+			(at 132.08 184.658 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n X7R"
+			(at 132.08 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 129.54 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 129.54 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 129.54 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" ""
+			(at 129.54 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "25e967ad-2682-5f9c-aadd-986803284ef0")
+		)
+		(pin "2"
+			(uuid "c9d55426-ee5e-5802-8c21-93b117cbe9a0")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "C61")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 143.51 203.2 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6a6800f3-24a1-580e-8e38-ce9396e7e3d6")
+		(property "Reference" "R54"
+			(at 143.51 200.406 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
+			(at 143.51 206.502 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 143.51 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 143.51 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 143.51 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 143.51 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" ""
+			(at 143.51 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e933e75f-b23b-5243-b8cd-51d7324cf4b5")
+		)
+		(pin "2"
+			(uuid "2f6bde0d-083f-503e-b460-7eb09c86ed2c")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "R54")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 154.94 207.01 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9a198f61-9de6-551e-8411-27251e06335f")
+		(property "Reference" "C60"
+			(at 157.48 206.248 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "220p C0G"
+			(at 157.48 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 154.94 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 154.94 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 154.94 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" ""
+			(at 154.94 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c9b26551-f72a-5347-bb79-5e2d9c03c3ea")
+		)
+		(pin "2"
+			(uuid "f6b15d25-d00e-58e1-9b97-a4fe2694deaa")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "C60")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(wire
 		(pts
 			(xy 63.5 86.36)
@@ -3314,6 +3678,193 @@
 		)
 		(uuid "70f0674f-c7fd-5113-a498-9bbd09d4d809")
 	)
+	(wire
+		(pts
+			(xy 63.5 200.66)
+			(xy 104.14 200.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad82f6cb-4932-5a07-b328-ce476afea6c8")
+	)
+	(wire
+		(pts
+			(xy 63.5 205.74)
+			(xy 104.14 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee89c464-3766-5507-a26e-e3a32e66b815")
+	)
+	(wire
+		(pts
+			(xy 114.3 193.04)
+			(xy 114.3 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46c82ab6-847e-5169-b980-91488ca6669f")
+	)
+	(wire
+		(pts
+			(xy 114.3 181.61)
+			(xy 114.3 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f1eddee-f0b3-506a-8349-421eab9726a1")
+	)
+	(wire
+		(pts
+			(xy 114.3 181.61)
+			(xy 129.54 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ba5f6476-a75f-5cfa-8417-b4e8e08044be")
+	)
+	(wire
+		(pts
+			(xy 129.54 189.23)
+			(xy 129.54 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80554dd2-8ab8-5202-8ed0-56a21313f2f3")
+	)
+	(wire
+		(pts
+			(xy 119.38 215.9)
+			(xy 119.38 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1559c15e-7c9f-5bcf-a1c4-22a915b5b0c5")
+	)
+	(wire
+		(pts
+			(xy 116.84 215.9)
+			(xy 116.84 219.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "05e029f7-8f58-5efe-a23f-bce77b6c2ff8")
+	)
+	(wire
+		(pts
+			(xy 116.84 219.71)
+			(xy 119.38 219.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac2a8499-c675-50d5-b3a7-2b4c4b19ac67")
+	)
+	(wire
+		(pts
+			(xy 111.76 215.9)
+			(xy 111.76 220.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b1da83c-ad76-5584-b474-d5413b5e325c")
+	)
+	(wire
+		(pts
+			(xy 111.76 220.98)
+			(xy 109.22 220.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43c0b10e-f275-5d81-8441-d46e49e777ef")
+	)
+	(wire
+		(pts
+			(xy 109.22 215.9)
+			(xy 109.22 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f8274dd-2157-5b4f-9344-b78b37817134")
+	)
+	(wire
+		(pts
+			(xy 109.22 228.6)
+			(xy 93.98 228.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea6bdefc-0bd4-5fa8-afe3-f757ca3408bd")
+	)
+	(wire
+		(pts
+			(xy 124.46 203.2)
+			(xy 139.7 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f830b5b-9bac-554b-83bc-21179c2dda21")
+	)
+	(wire
+		(pts
+			(xy 147.32 203.2)
+			(xy 154.94 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5074ae8-c8aa-53e7-b01b-1ed6c62c122c")
+	)
+	(wire
+		(pts
+			(xy 154.94 203.2)
+			(xy 172.72 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78c821c1-327a-5062-851a-67fd6ce5db5c")
+	)
+	(wire
+		(pts
+			(xy 154.94 210.82)
+			(xy 154.94 214.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2719d36-ccb8-54f3-8813-c2cb4db89303")
+	)
 	(junction
 		(at 50.8 129.54)
 		(diameter 0)
@@ -3339,16 +3890,34 @@
 		(uuid "4f680b81-6627-52b0-85ef-4e17335a7286")
 	)
 	(junction
+		(at 109.22 220.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c98b439c-0996-5a5b-a9bb-9c655761456b")
+	)
+	(junction
 		(at 114.3 67.31)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "2da1d807-cb8d-5a63-b40b-60d433581748")
 	)
 	(junction
+		(at 114.3 181.61)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2946a679-12c2-55b6-bf4c-3cacdfd3ac38")
+	)
+	(junction
 		(at 119.38 105.41)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "88e25ce8-076e-5a99-be54-39f64e50a961")
+	)
+	(junction
+		(at 119.38 219.71)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "34a849a5-3812-51e7-afbd-32b21fb0a5c3")
 	)
 	(junction
 		(at 121.92 130.81)
@@ -3367,6 +3936,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "180844ae-ac56-5642-9410-36b020a23c36")
+	)
+	(junction
+		(at 154.94 203.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9013d905-85b3-5e59-be25-bd5584dd100b")
 	)
 	(junction
 		(at 160.02 88.9)
@@ -4367,6 +4942,266 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 114.3 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "f8d712a8-5032-5b27-af83-348e9169a0fa")
+		(property "Reference" "#PWR416"
+			(at 114.3 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3A"
+			(at 114.3 173.736 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 114.3 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 114.3 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "612884f9-5daa-5708-a915-50836454f638")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "#PWR416")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 129.54 191.77 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "439a531d-08b9-56a8-9dd8-a620bee46c2d")
+		(property "Reference" "#PWR417"
+			(at 129.54 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 129.54 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 129.54 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5619b73c-712b-56b4-87fc-663b2ce3245d")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "#PWR417")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 119.38 223.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "e9e194c1-9d32-56ab-8850-f4c283ca9eb2")
+		(property "Reference" "#PWR418"
+			(at 119.38 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 119.38 227.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 119.38 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 119.38 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ddab8c6c-ee30-5aee-b0a6-d44abbae4b2d")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "#PWR418")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 154.94 214.63 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "a4f67841-1263-5a06-92af-3e5a64223396")
+		(property "Reference" "#PWR419"
+			(at 154.94 214.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 154.94 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 214.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 214.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 154.94 214.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f7020f44-af8f-509a-be2a-ba3216f01845")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/7df23980-372b-5b94-9fed-d74922949a92"
+					(reference "#PWR419")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(global_label "ISNS_P"
 		(shape input)
 		(at 63.5 86.36 180)
@@ -4543,6 +5378,89 @@
 			)
 		)
 	)
+	(global_label "ISNS_IN_P"
+		(shape input)
+		(at 63.5 200.66 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ddc50d5b-f540-5dcc-8f6e-4fa1a7e8891d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 200.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "ISNS_IN_N"
+		(shape input)
+		(at 63.5 205.74 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "29ac4ad4-411c-501c-a478-cbed45accae4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(label "CSA_REF"
+		(at 93.98 228.6 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fa0db2ac-f45e-547a-879b-2cf9685ffe3e")
+	)
+	(label "ISNS_IN_RAW"
+		(at 124.46 203.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "83c0d056-01a2-551f-826f-5461de33dc9c")
+	)
+	(global_label "ISNS_IN"
+		(shape output)
+		(at 172.72 203.2 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "50349f56-88f6-5868-a1cf-f58fbbd65365")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 172.72 203.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
 	(text "CURRENT-SENSE AMPLIFIER\nINA296A3, G = 50 V/V across the 5 mΩ shunt R10 (D-04, D-12)\nISNS_RAW = CSA_REF + 0.25 V/A × I_L"
 		(exclude_from_sim no)
 		(at 33.02 48.26 0)
@@ -4586,6 +5504,17 @@
 			(justify left top)
 		)
 		(uuid "a1c3dd3c-bb31-5a96-b2c6-709bf466cb7f")
+	)
+	(text "INPUT CURRENT (D-30)\nINA296A3 across R53 5 mΩ; ISNS_IN = 0.821 V + 0.25 V/A × I_in, range -3.3 to +6.7 A\nFull load: 3.73 A at 22 V in, 2.95 A at 28 V in; R54/C60 = R20/C26"
+		(exclude_from_sim no)
+		(at 33.02 241.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "bdcb3920-bcfa-5fa0-b0cb-d25c1181cb1d")
 	)
 	(embedded_fonts no)
 )

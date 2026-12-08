@@ -37,7 +37,10 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 |---|---|
 | VIN_CONN | Input connector + |
 | VIN_FUSED | After F1; TVS and ideal-diode FET source (LM74700 ANODE) |
-| VIN | After the ideal-diode FET; power-stage input, 22–28 V |
+| VIN_RP | Q3 drain (LM74700 CATHODE), before the input shunt R53 (D-30) |
+| VIN | After R53; power-stage input, 22–28 V |
+| ISNS_IN_P / ISNS_IN_N | U15 sense lines, tied to VIN_RP / VIN only at R53's pads by NT4 / NT5 (D-30) |
+| ISNS_IN_RAW / ISNS_IN | U15 OUT / ADC-side RC (D-30) |
 | SW | Half-bridge switch node |
 | HB | Bootstrap supply (UCC27282 HB) |
 | L_SH | Inductor → shunt node (power path) |
@@ -119,6 +122,8 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
 | Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
 | C1 | LM74700 VCAP, VCAP to ANODE | 100 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD17G p5 (Recommended Operating Conditions: VCAP to ANODE ≥ 0.1 µF; the p6 test condition is C(VCAP) = 0.1 µF); S-3 closed |
+| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
+| NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |
 | C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
 | C3–C8 | Input ceramics | 6 × 4.7 µF **100 V** X7S | TDK C3225X7S2A475K200AB | Capacitor_SMD:C_1210_3225Metric | D-25; `n_cin_cer`, `cin_cer` (derating **ASSUMPTION**: as the 50 V model, S-19) |
@@ -134,7 +139,7 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 | 1 | VCAP | C1, other end to ANODE (VIN_FUSED): SNOSD17G p5 |
 | 2 | GND | GND |
 | 3 | EN | VIN_FUSED. The table says EN "can be connected to ANODE for always ON operation". |
-| 4 | CATHODE | VIN (Q3 drain) |
+| 4 | CATHODE | VIN_RP (Q3 drain; ahead of R53, so the shunt drop is outside the ideal-diode regulation) |
 | 5 | GATE | Q3 gate |
 | 6 | ANODE | VIN_FUSED (Q3 source) |
 
@@ -263,6 +268,9 @@ pp. 139–141):
 | R22, R23 | VTRIP divider from VREF_TH | 4.99 kΩ / 64.9 kΩ 0.1 % (E96) | — | R_0603 | `ocp_threshold()`: VTRIP 2.322 V → I_trip 6.00 A (D-21) |
 | C28 | VTRIP filter | 100 nF | — | C_0603 | **ASSUMPTION** |
 | C29 | U6 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
+| U15 | Input-current-sense amplifier (D-30) | G = 50 V/V | TI INA296A3 (DDF) | Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm (DDF; land pattern S-10) | same part as U4 |
+| C61 | U15 VS decoupling | 100 nF X7R | — | C_0402 | as C23 (**ASSUMPTION**) |
+| R54, C60 | ISNS_IN RC to the ADC | 100 Ω, 220 pF C0G | — | R_0402 / C_0402 | `r_isns`, `c_isns` (as R20/C26) |
 | U7 | Fault OR | SN74LVC2G08 | TI SN74LVC2G08DCUR | VSSOP-8 | resolves the shortlist §6 "Fault OR" item; tpd 4.7 ns (SCES198N) |
 | C30 | U7 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | U8 | Fault latch | SN74LVC1G74 | TI SN74LVC1G74DCUR (DCU) | VSSOP-8 | D-03 |
@@ -321,6 +329,24 @@ behind 1.5 kΩ each, so the reference does not see them as output capacitance.
 | 6 | VS | +3V3A, C23 |
 | 7 | REF1 | CSA_REF (REF1 = REF2 = 0.821 V sets the zero-current output) |
 | 8 | IN+ | ISNS_P (NT1 at R10, inductor-side pad, D-29). The p2 rule is "bus-voltage side" for high-side use: current from L to VOUT reads positive. |
+
+**U15 INA296A3 (input current, D-30), DDF SOT-23-8.** Source: SBOSA04D Table 5-1, pp. 2–3.
+
+| Pin | Name | Net |
+|---|---|---|
+| 1 | IN− | ISNS_IN_N (NT5 at R53, VIN-side pad) |
+| 2 | GND | GND |
+| 3 | REF2 | CSA_REF |
+| 4 | NC | GND |
+| 5 | OUT | ISNS_IN_RAW → R54 (ISNS_IN) |
+| 6 | VS | +3V3A, C61 |
+| 7 | REF1 | CSA_REF |
+| 8 | IN+ | ISNS_IN_P (NT4 at R53, Q3-side pad): input current reads positive |
+
+**Input current** (`iin_sense()`): ISNS_IN = 0.821 V + 0.25 V/A × I_in. Full load (80 W out)
+draws 3.73 A at 22 V (1.75 V) and 2.95 A at 28 V (1.56 V). CSA_REF now drives U4 and U15
+from U5 (low-impedance source, SBOSA04D p19). The REF35250 load is unchanged. The REF-pin
+current is not in the electrical table (**UNVERIFIED**).
 
 **U5 OPA320, DBV SOT-23-5.** Source: SBOS513F Pin Functions, p4.
 
@@ -537,6 +563,7 @@ unconnected.
 | CN10-12 | FAULT (via R25) | PA12 HRTIM1_FLT1 | U8 Q |
 | CN10-2 | LATCH_CLR_N | PC8 GPIO | → U8 C̅L̅R̅ |
 | CN7-30 | ISNS | PA1 ADC12_IN2 + COMP1_INP | R20/C26 |
+| CN7-38 | ISNS_IN | PC0 ADC12_IN6 | R54/C60 (D-30) |
 | CN7-28 | VOUT_SNS | PA0 ADC12_IN1 | U13 via R47/C55 (D-20) |
 | CN10-15 | VOUT_OVP | PA7 COMP2_INP + ADC2_IN4 | R28/R29/C33 |
 | CN10-28 | VIN_SNS | PB14 COMP7_INP + ADC1_IN5 | R33/R34/C36 |
@@ -557,6 +584,7 @@ REF35250, which also sets CSA_REF and VTRIP, so S-7 is closed.
 | Channel | Largest signal | Pin | Clip point |
 |---|---|---|---|
 | ISNS (PA1) | 6.65 A D.2 peak; −1 A | 2.48 V; 0.57 V | +6.71 A (+6.62 A with the shunt 1.45 % high, so the fault peak can clip by ≤ 0.03 A; the OCP is analog and does not use the ADC); −3.29 A |
+| ISNS_IN (PC0) | 3.73 A full load at 22 V in | 1.75 V | +6.71 A (+6.62 A with the shunt 1.45 % high); −3.29 A |
 | VOUT_SNS (PA0) | 22 V fixed OVP; 21 V tracking limit | 2.18 V; 2.08 V | 25.2 V |
 | VOUT_OVP (PA7) | 22 V | 2.00 V | 27.5 V (COMP2 DAC max 2.5 V: tracking OVP up to 27.5 V) |
 | VIN_SNS (PB14) | 32 V COMP7 trip; 53.3 V clamp | 1.88 V; 3.14 V | 42.5 V (clamp reading clips; pin ≤ VDDA) |
@@ -577,6 +605,7 @@ EN threshold is 0.7 × VIN (p5).
 |---|---|---|
 | VOUT_SNS (PA0) | U13 + 100 Ω / 1 nF | 24.5 cycles (settles the 20 LSB kick) |
 | ISNS (PA1) | INA296 + 100 Ω / 220 pF | 12.5 cycles (R_AIN ≤ 680 Ω) |
+| ISNS_IN (PC0) | INA296 + 100 Ω / 220 pF | 12.5 cycles; average over many switching periods |
 | VIN_SNS (PB14) | 941 Ω + 22 nF | 24.5 cycles; ≤ 5 kHz rate |
 | VOUT_OVP (PA7) | 9.1 kΩ + 1 nF | 247.5 cycles, or do not convert it at all: it is COMP2's input, and each conversion kicks it by up to 12 mV (0.14 V at the output, inside the 1 V tracking margin) |
 | NTC_x | ≤ 9.6 kΩ (−40 °C) + 100 nF | 247.5 cycles (slow channels: R_AIN ≤ 10 kΩ) |
@@ -640,10 +669,10 @@ It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block be
 
 | Sheet | Doc section | Parts |
 |---|---|---|
-| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1, C2, R1 |
+| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1, C2, R1, R53, NT4, NT5 |
 | `power_stage` | §2.1 | Q1, Q2, L1, R10, NT1–NT3, C3–C8, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
 | `gate_driver` | §2.2–2.3 | U2, U3, C9, C10, C12, C22, R2–R7, R14–R17, D2, D3 |
-| `current_sense` | §3 | U4, U5, U6, C23–C29, R18–R23 |
+| `current_sense` | §3 | U4, U5, U6, U15, C23–C29, C60, C61, R18–R23, R54 |
 | `fault_logic` | §3 | U7, U8, U14, C30–C32, C56, R24–R27, R48, R49, D4 |
 | `ovp_sense` | §4 | U9, R28–R34, C33–C36 |
 | `aux_supplies` | §5 | U10, U11, L2, L3, FB1, C40–C51, C57–C59, R40–R45, R50–R52, RT1–RT3, D5 |
@@ -662,12 +691,12 @@ passive, so they make no implicit nets.
 **ERC: 0 errors, 0 warnings, no waivers** (`kicad-cli sch erc --severity-all`). Six nets
 carry a PWR_FLAG because their power-input pins are fed through a passive part or a
 connector, which ERC cannot see as a driver: GND (J1/J2, plane), VIN_FUSED (J1 via F1),
-VIN (Q3 drain), +12V (U10 via L2), +3V3 (U11 via L3; VOS is a sense input), +3V3A
+VIN (Q3 drain via R53), +12V (U10 via L2), +3V3 (U11 via L3; VOS is a sense input), +3V3A
 (+3V3 via FB1). VREF_TH is driven by the REF35250 power output and needs none.
 
 **Netlist test.** `calculations/tests/test_kicad_netlist.py` reads the exported netlist
-and checks it against this page: all 104 IC pin rows (§1–§6 pin tables, including the
-U13 table added in this phase), the 20 Morpho rows plus "pins not listed are
+and checks it against this page: every IC pin row (§1–§6 pin tables, including the
+U13 table added in this phase), the Morpho rows plus "pins not listed are
 unconnected", the reference list of every component table, and each footprint cell.
 
 **Connections this page did not spell out** (chosen in Phase 2c; **ASSUMPTION** unless cited):

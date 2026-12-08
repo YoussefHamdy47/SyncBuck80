@@ -101,11 +101,15 @@ input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 
     Part("D1", "Device:D_TVS", "SMBJ33CA", "Diode_SMD:D_SMB", {"1": "VIN_FUSED", "2": "GND"},
          mpn="Bourns SMBJ33CA", rot=90),
     Part("U1", "Power_Management:LM74700", "LM74700-Q1", SOT23_6,
-         {"1": "LM_VCAP", "2": "GND", "3": "VIN_FUSED", "4": "VIN", "5": "Q3_GATE", "6": "VIN_FUSED"},
+         {"1": "LM_VCAP", "2": "GND", "3": "VIN_FUSED", "4": "VIN_RP", "5": "Q3_GATE", "6": "VIN_FUSED"},
          mpn="TI LM74700QDBVRQ1"),
-    FET("Q3", d="VIN", g="Q3_GATE", s="VIN_FUSED"),
+    FET("Q3", d="VIN_RP", g="Q3_GATE", s="VIN_FUSED"),
     C("C1", "100n 25V X7R", C0603, "LM_VCAP", "VIN_FUSED",
       status="S-3: VCAP to ANODE, 0.1 uF (SNOSD17G p5 recommended operating conditions)"),
+    R("R53", "5m 2.5W 1%", R2512, "VIN_RP", "VIN", mpn="Bourns CSS2H-2512K-5L00F",
+      status="D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"),
+    NETTIE("NT4", "VIN_RP", "ISNS_IN_P", status="D-30: join at the R53 Q3-side pad"),
+    NETTIE("NT5", "VIN", "ISNS_IN_N", status="D-30: join at the R53 VIN-side pad"),
     R("R1", "0R", R2512, "VIN", "C2_RD", status="bulk damping option ~0.1 Ohm (D-06)"),
     CP("C2", "220u 63V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", "C2_RD", "GND",
        mpn="Panasonic EEU-FR1J221L", status="footprint 10 mm / P5.0 UNVERIFIED (S-19)"),
@@ -185,6 +189,12 @@ current_sense = Sheet("Current sense and OCP", "current_sense.kicad_sch", "§3 C
     R("R23", "64.9k 0.1%", R0603, "VTRIP", "GND"),
     C("C28", "100n", C0603, "VTRIP", "GND"),
     C("C29", "100n", C0402, "+3V3A", "GND"),
+    Part("U15", f"{PROJ}:INA296A3_DDF", "INA296A3", "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm",
+         {"1": "ISNS_IN_N", "2": "GND", "3": "CSA_REF", "4": "GND", "5": "ISNS_IN_RAW", "6": "+3V3A",
+          "7": "CSA_REF", "8": "ISNS_IN_P"}, mpn="TI INA296A3IDDFR", status="D-30; land pattern S-10"),
+    C("C61", "100n X7R", C0402, "+3V3A", "GND"),
+    R("R54", "100R", R0402, "ISNS_IN_RAW", "ISNS_IN"),
+    C("C60", "220p C0G", C0402, "ISNS_IN", "GND"),
 ])
 
 fault_logic = Sheet("Fault logic", "fault_logic.kicad_sch", "§3 Fault OR, latch, EN gate, POR", [
@@ -265,7 +275,7 @@ aux_supplies = Sheet("Aux supplies and NTCs", "aux_supplies.kicad_sch", "§5 Aux
     *_ntc(3, "L", "RT3", "R45", "C51", "R52", "C59"),
 ])
 
-CN7 = {28: "VOUT_SNS", 30: "ISNS", 32: "NTC_L", 35: "NTC_HS", 37: "NTC_LS", 16: "NUC_3V3",
+CN7 = {28: "VOUT_SNS", 30: "ISNS", 32: "NTC_L", 35: "NTC_HS", 37: "NTC_LS", 38: "ISNS_IN", 16: "NUC_3V3",
        8: "GND", 19: "GND", 20: "GND", 22: "GND"}
 CN10 = {2: "LATCH_CLR_N", 7: "VREF_EXT", 12: "FAULT_NUC", 15: "VOUT_OVP", 21: "PWM_L", 23: "PWM_H",
         28: "VIN_SNS", 9: "GND", 20: "GND", 32: "GND"}
@@ -289,7 +299,7 @@ SHEETS = [input_protection, power_stage, gate_driver, current_sense, fault_logic
 PWR_FLAG_NETS = {
     "GND": "return via J1/J2 and the plane",
     "VIN_FUSED": "J1 through F1",
-    "VIN": "Q3 drain (FET, passive pin)",
+    "VIN": "Q3 drain (FET, passive pin) through R53",
     "+12V": "U10 through L2",
     "+3V3": "U11 through L3 (VOS is a sense input)",
     "+3V3A": "+3V3 through FB1",
