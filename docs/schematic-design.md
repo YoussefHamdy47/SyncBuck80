@@ -52,6 +52,8 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | FAULT | Latch Q: high = fault → HRTIM FLT1, FAULT LED |
 | OCP_N, OVP_N | Active-low comparator outputs |
 | POR_N | Power-on preset, active low (TPS62162 PG + RC) |
+| NUC_3V3_SNS | Nucleo 3V3 (CN7-16) through R48, sense only (D-26) |
+| REF_EN | U14 2Y → U12 EN: reference on only while the Nucleo is powered (D-26) |
 | PRE_N | Fault OR → latch P̅R̅E̅ |
 | LATCH_CLR_N | From the Nucleo; latch C̅L̅R̅, pulled up |
 | VREF_TH | 2.500 V REF35250 output: feeds the CSA_REF and VTRIP dividers (D-19, D-21) |
@@ -114,7 +116,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
 | Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
 | C1 | LM74700 VCAP | **UNVERIFIED** (datasheet application page not read) | X7R 0603 | Capacitor_SMD:C_0603_1608Metric | open item S-3 |
-| C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (FR-A sheet 28-Feb-20 p5; size/ESR row not read cleanly, S-19) | radial, TBD | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
+| C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | radial 10 mm, TBD | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
 | C3–C8 | Input ceramics | 6 × 4.7 µF **100 V** X7S | TDK C3225X7S2A475K200AB | Capacitor_SMD:C_1210_3225Metric | D-25; `n_cin_cer`, `cin_cer` (derating **ASSUMPTION**: as the 50 V model, S-19) |
 
@@ -248,7 +250,8 @@ pp. 139–141):
 | C30 | U7 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | U8 | Fault latch | SN74LVC1G74 | TI SN74LVC1G74DCUR (DCU) | VSSOP-8 | D-03 |
 | C31 | U8 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
-| U14 | EN gate: EN_PWM = Q̅ · PRE_N | SN74LVC2G08 (one gate used) | TI SN74LVC2G08DCUR | VSSOP-8 | D-23; same part as U3 and U7 |
+| U14 | EN gate (gate 1: EN_PWM = Q̅ · PRE_N) and REF_EN gate (gate 2, D-26) | SN74LVC2G08 | TI SN74LVC2G08DCUR | VSSOP-8 | D-23, D-26; same part as U3 and U7 |
+| R48, R49 | NUC_3V3_SNS series / pull-down | 10 kΩ / 100 kΩ | — | R_0402 | D-26: U14 2A low with the Nucleo absent; LVC inputs tolerate 3.3 V at VCC = 0 (I_off, SCES198N p1) |
 | C56 | U14 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R24 | LATCH_CLR_N pull-up | 10 kΩ | — | R_0402 | `r_pullup` |
 | R25 | FAULT series to the connector | 33 Ω | — | R_0402 | `nucleo-interface.md` §3 |
@@ -272,17 +275,17 @@ pp. 139–141):
 | Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
 | Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
 | 0.1 % divider resistors | +0.10 % | — |
-| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 6 ppm load regulation + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.11 % | SNAS809C p5 |
+| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 237 ppm load regulation (3.95 mA, D-26) + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.14 % | SNAS809C p5 |
 | INA296 gain error | +0.015 % | SBOSA04D |
-| **Worst-case trip** | **6.12 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
+| **Worst-case trip** | **6.13 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
 
 **REF35250 loading** (`thr_src_load()`, SNAS809C p4–6):
 
 | Check | Value | Limit |
 |---|---|---|
-| Output current | 96 µA (60 µA + 36 µA through the two dividers) | 10 mA recommended (p4): 104× margin |
-| Load regulation | 6 ppm | 60 ppm/mA max (p5) |
-| Output capacitor C53 | 1 µF X7R | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
+| Output current, worst case (D-26) | 3.95 mA: dividers 0.10 mA, ADC1+ADC2 VREF+ 0.28 mA (2 × 140 µA at 4 Msps, DS12288 Table 66 p139), 3 DAC channels 2.87 mA (3 × 955 µA max, Table 76 p159), NTCs at 125 °C 0.71 mA | 10 mA (p4): 2.5× margin; below the 5 mA dropout test point |
+| Load regulation | 237 ppm at 3.95 mA (in the trip stack; ratiometric, so it shifts VTRIP, CSA_REF and the ADC together) | 60 ppm/mA max (p5) |
+| Output capacitance | C53 1 µF here + 1.1 µF at the MCU VREF+ (100 nF + 1 µF, DS12288 Figure 16 p81) = 2.1 µF, plus whatever MB1367 fits on VREF+ (S-20) | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
 | Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %, device only) − 2.5 V − 0.12 V dropout = 565 mV | > 0.5 V, so VIN ≥ VREF + 0.5 V, the p5 test condition of every accuracy spec (D-21) |
 
 The divider filter capacitors C24 and C28 sit behind 4.6–9.2 kΩ (Thevenin), so the
@@ -348,17 +351,17 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 | 7 | P̅R̅E̅ | PRE_N |
 | 8 | VCC | +3V3, C31 |
 
-**U14 SN74LVC2G08 (EN gate), DCU.** Source: SCES198N p3. Gate 2 is unused: its inputs
-go to GND and its output stays open.
+**U14 SN74LVC2G08 (EN gate + REF_EN), DCU.** Source: SCES198N p3.
+
 
 | Pin | Name | Net |
 |---|---|---|
 | 1 | 1A | LATCH_QN |
 | 2 | 1B | PRE_N |
-| 3 | 2Y | not connected |
+| 3 | 2Y | REF_EN → U12 pin 3 |
 | 4 | GND | GND |
-| 5 | 2A | GND |
-| 6 | 2B | GND |
+| 5 | 2A | NUC_3V3_SNS (R48 from CN7-16, R49 to GND) |
+| 6 | 2B | +3V3 |
 | 7 | 1Y | EN_PWM (U3 pins 2 and 6) |
 | 8 | VCC | +3V3, C56 |
 
@@ -383,7 +386,7 @@ go to GND and its output stays open.
 |---|---|
 | 31 V (firmware OVP) | 1.82 V |
 | 32 V (COMP7 trip) | 1.88 V |
-| 42.5 V | 2.5 V: ADC full scale with the 2.5 V VREF+ option (REF35250 via R46) |
+| 42.5 V | 2.5 V: ADC full scale, VREF+ = REF35250 (R46 fitted, D-26) |
 | 53.3 V (TVS clamp) | 3.14 V: above a 2.5 V or 3.0 V VREF+, so the reading **clips**; still ≤ 3.3 V, so the pin is safe with no injection |
 
 **ADC source impedance** (`adc_source()`, `vin_adc()`):
@@ -433,8 +436,8 @@ are inside the STM32G474. They need no external comparator, only these dividers
 | C47 | U11 output | **PLACEHOLDER** 22 µF 10 V X7R | — | C_0805 | S-6 |
 | FB1, C48 | +3V3A filter | ferrite bead + 10 µF | bead **UNVERIFIED** | 0603 / C_0805 | spec §11 (analog-supply filter) |
 | D5, R42 | PWR LED (green) on +3V3 | LED + 1 kΩ | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 |
-| RT1–RT3 | NTC_HS, NTC_LS, NTC_L | 10 kΩ NTC | **UNVERIFIED** (B value not chosen) | R_0603 | spec §11 |
-| R43–R45 | NTC fixed resistors | 10 kΩ 0.1 % | — | R_0603 | `r_ntc_fix`: 1.65 V at 25 °C (NTC to +3V3A, fixed R to GND) |
+| RT1–RT3 | NTC_HS, NTC_LS, NTC_L | 10 kΩ NTC, to VREF_TH (D-26) | **UNVERIFIED** (B value not chosen; checks use B = 3435, ASSUMPTION) | R_0603 | spec §11 |
+| R43–R45 | NTC fixed resistors | 10 kΩ 0.1 % | — | R_0603 | `r_ntc_fix`: 1.25 V at 25 °C, 2.37 V at 125 °C (NTC to VREF_TH, fixed R to GND: ratiometric, never above the 2.5 V full scale) |
 | C49–C51 | NTC filters at the connector | 100 nF | — | C_0402 | `nucleo-interface.md` §3 |
 
 **U10 LMR36015-Q1, RNX VQFN-HR-12.** Source: SNVSAY8D Pin Functions, p5. The
@@ -487,10 +490,10 @@ pin-out is the same as the LMR36015 (SNVSB49D p4), whose page is quoted below.
 |---|---|---|---|---|---|
 | J3 | Mates with CN7 | 2 × 19 female, 2.54 mm | **UNVERIFIED** part | PinSocket_2x19_P2.54mm_Vertical | UM2505 Table 16 pp. 32–33 (via `nucleo-interface.md`) |
 | J4 | Mates with CN10 | 2 × 19 female, 2.54 mm | **UNVERIFIED** | PinSocket_2x19_P2.54mm_Vertical | same |
-| U12 | Threshold reference (fitted, D-19); optional ADC reference | REF35250 (2.5 V) | TI REF35250QDBVR (SNAS809C p3 device table) | SOT-23-6 | D-21; loading checked in §3 |
+| U12 | Threshold reference **and ADC VREF+** (D-19, D-26) | REF35250 (2.5 V) | TI REF35250QDBVR (SNAS809C p3 device table) | SOT-23-6 | D-21, D-26; loading checked in §3 |
 | C52 | U12 VIN decoupling | 100 nF X7R | — | C_0402 | SNAS809C p6: C_IN ≥ 0.1 µF |
 | C53 | U12 output capacitor | 1 µF X7R (ESR ≤ 0.4 Ω) | — | C_0603 | SNAS809C p6: 0.1–10 µF stable |
-| R46 | U12 → CN10-7 (VREF+) link, **DNP** | 0 Ω | — | R_0603 | D-11: needs JP8 removed on the Nucleo |
+| R46 | U12 → CN10-7 (VREF+) link, **fitted** | 0 Ω | — | R_0603 | D-26: needs JP8 removed on the Nucleo (S-20) |
 
 **J3 / J4 pin-to-net.** MCU pins and Morpho positions are from `nucleo-interface.md` §1
 (UM2505 Table 16; AF numbers still to be checked, P-1). Pins not listed are left
@@ -509,13 +512,33 @@ unconnected.
 | CN7-35 | NTC_HS | PC2 ADC12_IN8 | RT1/R43/C49 |
 | CN7-37 | NTC_LS | PC3 ADC12_IN9 | RT2/R44/C50 |
 | CN7-32 | NTC_L | PA4 ADC2_IN17 | RT3/R45/C51 |
-| CN10-7 | VREF_EXT (DNP R46) | VREF+ | U12 |
+| CN10-7 | VREF_EXT (R46 fitted) | VREF+ | U12 |
 | CN10-9, CN10-20, CN7-8, CN7-19, CN7-20, CN7-22 | GND | — | ground plane |
 | CN10-32 | GND (AGND) | — | ground plane at the analog group |
-| CN7-16 (3V3) | **not connected** | — | the two 3.3 V regulators must not fight |
+| CN7-16 (3V3) | NUC_3V3_SNS, **sense only** through R48 (10 kΩ) into U14 2A | — | no current path between the two 3.3 V regulators |
 
-U12 is placed on the analog side next to U5 and R22. It is listed here only because of
-the optional VREF+ link.
+U12 is placed on the analog side next to U5 and R22; R46 and the CN10-7 trace run on the
+analog side to the connector.
+
+**ADC full scale 2.5 V (D-26, `adc_ranges()`).** Every channel is ratiometric to the
+REF35250, which also sets CSA_REF and VTRIP, so S-7 is closed.
+
+| Channel | Largest signal | Pin | Clip point |
+|---|---|---|---|
+| ISNS (PA1) | 6.65 A D.2 peak; −1 A | 2.48 V; 0.57 V | +6.71 A (+6.62 A with the shunt 1.45 % high, so the fault peak can clip by ≤ 0.03 A; the OCP is analog and does not use the ADC); −3.29 A |
+| VOUT_SNS (PA0) | 22 V fixed OVP; 21 V tracking limit | 2.18 V; 2.08 V | 25.2 V |
+| VOUT_OVP (PA7) | 22 V | 2.00 V | 27.5 V (COMP2 DAC max 2.5 V: tracking OVP up to 27.5 V) |
+| VIN_SNS (PB14) | 32 V COMP7 trip; 53.3 V clamp | 1.88 V; 3.14 V | 42.5 V (clamp reading clips; pin ≤ VDDA) |
+| NTC_x | 125 °C (B 3435 ASSUMPTION) | 2.37 V | never: ratiometric, below 2.5 V at any temperature |
+
+**REF35250 driving VREF+ (D-26).** Load 3.95 mA worst case and 2.1 µF on the node: see
+the loading table in §3. Firmware keeps the internal VREFBUF off: DS12288 §3.20 (p34)
+allows an external VREF+ only with the buffer off. **Power sequencing:** VREF+ may
+exceed VDDA by at most 0.4 V (DS12288 Table 14, p82). U14 gate 2 therefore enables the
+REF35250 only while the Nucleo's 3V3 is present (REF_EN). With the Nucleo off, VREF_TH,
+CSA_REF and VTRIP are 0 V; the HI/LI pull-downs and the latch preset keep the bridge off.
+REF_EN is ≤ +3V3 = U12 VIN, inside the EN abs-max of VIN + 0.3 V (SNAS809C p4), and the
+EN threshold is 0.7 × VIN (p5).
 
 **Firmware ADC rules** (DS12288 Rev 6 Table 67, p141, 12-bit, f_ADC = 60 MHz):
 
@@ -533,10 +556,10 @@ the optional VREF+ link.
 |---|---|---|
 | 1 | GND | GND |
 | 2 | GND | GND (p3: shorted to pin 1 internally) |
-| 3 | EN | +3V3A |
+| 3 | EN | REF_EN (U14 2Y, D-26) |
 | 4 | VIN | +3V3A, C52 |
 | 5 | NR | not connected (p3: "can be left floating") |
-| 6 | VREF | VREF_TH: R18, R22, C53, and R46 (DNP) → VREF_EXT |
+| 6 | VREF | VREF_TH: R18, R22, C53, NTCs RT1–RT3, and R46 (fitted) → VREF_EXT / VREF+ |
 
 ---
 
@@ -553,8 +576,8 @@ or a DNP part. The table says which items are closed.
 | S-4 | ~~LATCH_CLR_N held low during a fault enables EN_PWM~~ **closed** (D-23): EN_PWM = Q̅ · PRE_N, so a fault holds EN_PWM low whatever C̅L̅R̅ does. | — | Firmware still pulses CLR only: a stuck-low CLR re-arms the latch as soon as the fault clears. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
 | S-6 | Frequency, V_FB and min on-time **closed** (D-17). Still open: recommended input/output capacitors for U10 and U11, and U11's inductor | aux placeholders | Read SNVSAY8D / SLVSAM2E application pages (U10 example: 2 × 15 µF, 3.3 µH at 5 V / 2.1 MHz, p32). |
-| S-7 | Thresholds **closed** (D-19, D-21): VTRIP and CSA_REF now come from the REF35250 (trip 6.12 A worst). Still open: the Nucleo ADC uses its own VREF+ (D-11), so ISNS is not ratiometric to CSA_REF | offset calibration only | Measure VREF+ (CN10-7); firmware calibrates the zero-current offset. |
-| S-8 | REF35250 capacitors and divider loading **closed** (D-19, D-21). The average VREF+ load is 140 µA max at 4 Msps (DS12288 Table 66, p139), 1.4 % of the 10 mA rating. Still open: the REF35's response to the ADC's sampling-current pulses is not checked, and S-16 | R46 (DNP) | Bench-check VREF+ ripple during conversions before fitting R46. |
+| S-7 | ~~ISNS not ratiometric to CSA_REF~~ **closed** (D-26): VREF+ = REF35250 = CSA_REF source. | — | Firmware still calibrates the zero-current offset (INA296 and OPA320 offsets). |
+| S-8 | ~~REF35250 driving VREF+~~ **closed** (D-26): 3.95 mA worst case (< 10 mA), 2.1 µF (in 0.1–10 µF). Bench check remains: VREF+ ripple during conversions. | — | Measure VREF+ at CN10-7 during 200 kHz conversions. |
 | S-9 | INA296 maximum capacitive load (D-04) | none (R20, R21 isolate) | Read SBOSA04D. |
 | S-10 | IC land patterns (VSON-10, VQFN-HR-12, WSON-8, SOT-23-8) not checked against the mechanical pages | layout | Check when creating the footprints. |
 | S-11 | Output polymer capacitor still has no part (shortlist §8) | C15/C16 | Part search. |
@@ -565,4 +588,5 @@ or a DNP part. The table says which items are closed.
 | S-16 | ~~VOUT_SNS full scale vs VREF+~~ **closed** (D-24): 90.9 k / 10 k, 24 V → 2.38 V, fits any VREF+ ≥ 2.5 V. Loop PM/GM unchanged within 0.4° / 0.1 dB. | — | — |
 | S-17 | ~~50 V capacitors at the 53.3 V clamp~~ **closed** (D-25): C3–C8, C40/C41 → 100 V; C2 → 63 V (no surge rating in the FR-A sheet). Middlebrook margin 26.5 dB. | — | — |
 | S-18 | ~~OPA320 into 1 nF via 100 Ω~~ **closed**: stable (SBOS513F p19 §7.3.8: ≈ 1 nF unaided, 10–20 Ω R_S suggested beyond). R47 stays 100 Ω. | — | — |
-| S-19 | DC-bias curve of C3225X7S2A475K200AB not read (TDK publishes it only as a graph, and the PDF renderer is missing); EEU-FR1J221L size, ESR and ripple row on FR-A p5 not read cleanly | C3–C8, C40/C41 count; C2 footprint | Read both graphs/rows visually. D.7 keeps ≥ 15 dB even with the ceramics at half the assumed C (test), so the count only matters for ripple. |
+| S-19 | DC-bias curve of C3225X7S2A475K200AB not read (TDK publishes it only as a graph); EEU-FR1J221L: the Panasonic model page gives 10 × 25 mm, 1.5 A at 100 kHz, 33 mΩ (manufacturer page, values via search summary: **UNVERIFIED** until read from the catalog PDF) | C3–C8, C40/C41 count; C2 footprint | Read the TDK graph and the Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf) row. D.7 keeps ≥ 15 dB even with the ceramics at half the assumed C. |
+| S-20 | Nucleo change for D-26: remove JP8 (both positions) so the TL1431 and VDD are off VREF+ (UM2505 §7.6.3 p24). Not checked on the MB1367 schematic: any other part or capacitor on VREF+ (the total must stay ≤ 10 µF) | Nucleo rework | Read the MB1367 schematic; then measure VREF+ = 2.500 V at CN10-7 with the board powered, 0 V with the Nucleo off. |

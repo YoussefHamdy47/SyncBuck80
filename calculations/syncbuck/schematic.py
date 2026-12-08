@@ -41,9 +41,25 @@ def csa_ref(d: Design) -> float:
     return divider(d.v_thr_src, d.r_ref_top, d.r_ref_bot)
 
 
+def ntc_r(d: Design, t_c: float, r25: float = 10e3) -> float:
+    """NTC resistance from the B model (B is an ASSUMPTION until the part is chosen)."""
+    return r25 * np.exp(d.ntc_b * (1.0 / (t_c + 273.15) - 1.0 / 298.15))
+
+
+def thr_src_parts(d: Design) -> dict:
+    """REF35250 load, worst case: dividers, and with R46 fitted (D-26) the NTCs and VREF+."""
+    parts = dict(dividers=d.v_thr_src / (d.r_ref_top + d.r_ref_bot)
+                 + d.v_thr_src / (d.r_trip_top + d.r_trip_bot))
+    if d.adc_ref_external:
+        parts.update(adc=d.n_adc_vref * d.i_vref_adc, dac=d.n_dac_vref * d.i_vref_dac)
+    if d.v_ntc_top == d.v_thr_src:
+        parts["ntc"] = 3 * d.v_ntc_top / (ntc_r(d, d.ntc_t_max) + d.r_ntc_fix)
+    return parts
+
+
 def thr_src_load(d: Design) -> dict:
-    """REF35250 load: both dividers (the OPA320 and TLV3201 inputs draw ~nothing)."""
-    i = d.v_thr_src / (d.r_ref_top + d.r_ref_bot) + d.v_thr_src / (d.r_trip_top + d.r_trip_bot)
+    """REF35250 load (the OPA320 and TLV3201 inputs draw ~nothing)."""
+    i = sum(thr_src_parts(d).values())
     return dict(i_load=i, il_margin=d.thr_src_il_max / i,
                 load_reg=d.thr_src_load_reg * i * 1e3,
                 cl_ok=d.thr_src_cl_min <= d.c_thr_src_out <= d.thr_src_cl_max,
@@ -301,8 +317,39 @@ def harmonic_clearance(f_lo: float, f_hi: float, fs: float) -> float:
 
 # ------------------------------------------------------------------- NTC
 def ntc_divider(d: Design, r_ntc: float) -> float:
-    """NTC to 3.3 V, fixed resistor to ground: pin voltage."""
-    return divider(d.v_logic, r_ntc, d.r_ntc_fix)
+    """NTC to its supply (VREF_TH in Rev A, D-26), fixed resistor to ground: pin voltage."""
+    return divider(d.v_ntc_top, r_ntc, d.r_ntc_fix)
+
+
+# ------------------------------------------------------------- ADC ranges
+def adc_ranges(d: Design) -> dict:
+    """Clip point of every ADC channel at full scale v_adc_fs (D-26), and its largest signal."""
+    fs = d.v_adc_fs
+    k_i = d.csa_gain * d.r_shunt
+    i_pk = ocp_peak_tolerance(d)
+    r_vout = d.r_div_bot / (d.r_div_top + d.r_div_bot)
+    r_vin = d.r_vin_bot / (d.r_vin_top + d.r_vin_bot)
+    r_ovp = ovp_divider_ratio(d)
+    shunt_hi = 1 + d.shunt_tol + d.shunt_tc * d.shunt_rise
+    return dict(
+        isns=dict(clip_hi=(fs - csa_ref(d)) / k_i, clip_lo=-csa_ref(d) / k_i,
+                  clip_hi_shunt_hi=(fs - csa_ref(d)) / (k_i * shunt_hi),
+                  v_at_peak=csa_ref(d) + k_i * i_pk, i_peak=i_pk,
+                  v_at_neg=csa_ref(d) + k_i * d.i_neg_check),
+        vout_sns=dict(clip=fs / r_vout, v_at_max=(d.vout_max + 1.0) * r_vout, v_at_ovp=d.v_ovp_fixed * r_vout),
+        vout_ovp=dict(clip=fs / r_ovp, v_at_ovp=d.v_ovp_fixed * r_ovp),
+        vin_sns=dict(clip=fs / r_vin, v_at_hw_trip=d.v_ovp_hw * r_vin, v_at_clamp=d.v_tvs_clamp * r_vin),
+        ntc=dict(v_at_tmax=ntc_divider(d, ntc_r(d, d.ntc_t_max)),
+                 ratiometric=d.v_ntc_top == fs))
+
+
+def vref_drive(d: Design) -> dict:
+    """REF35250 driving the MCU VREF+ (D-26): load and capacitance vs SNAS809C p4-6."""
+    c = d.c_thr_src_out + d.c_vref_mcu
+    t = thr_src_load(d)
+    return dict(c_total=c, c_ok=d.thr_src_cl_min <= c <= d.thr_src_cl_max,
+                i_load=t["i_load"], il_margin=t["il_margin"], parts=thr_src_parts(d),
+                headroom=t["vin_headroom"])
 
 
 def summary(d: Design) -> dict:
@@ -315,4 +362,4 @@ def summary(d: Design) -> dict:
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d), vin_ratings=input_ratings(d),
-                ntc_25=ntc_divider(d, 10e3))
+                ntc_25=ntc_divider(d, 10e3), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d))

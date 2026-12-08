@@ -18,12 +18,13 @@ def test_csa_reference(p):
 
 def test_reference_source_limits(p):
     r = sc.thr_src_load(p)
-    assert r["i_load"] == approx(96e-6, rel=0.01)                    # both dividers
-    assert r["il_margin"] > 50                                       # vs 10 mA (SNAS809C p4)
+    assert sc.thr_src_parts(p)["dividers"] == approx(96e-6, rel=0.01)  # both dividers
+    assert r["i_load"] == approx(3.95e-3, rel=0.01)                  # + VREF+ ADC/DAC + NTCs (D-26)
+    assert r["il_margin"] > 2                                        # vs 10 mA (SNAS809C p4)
     assert r["cl_ok"]                                                # 1 uF in 0.1-10 uF (p6)
     assert r["vin_headroom"] > p.thr_src_vin_test                    # +3V3A min - 2.5 V - VDO > 0.5 V (D-21)
     assert sc.thr_src_line(p) < 60e-6                                # line reg vs the p5 test point
-    assert sc.thr_src_tol(p) == approx(0.0011, abs=0.0001)
+    assert sc.thr_src_tol(p) == approx(0.0014, abs=0.0001)          # + 237 ppm load reg at 3.95 mA (D-26)
 
 
 def test_ocp_threshold_e96_and_trip_current(p):
@@ -126,7 +127,7 @@ def test_aux12(p):
 
 
 def test_ntc_midscale_at_25c(p):
-    assert sc.ntc_divider(p, 10e3) == approx(p.v_logic / 2)
+    assert sc.ntc_divider(p, 10e3) == approx(p.v_ntc_top / 2)          # ratiometric to VREF_TH
 
 
 def test_e_nearest():
@@ -192,3 +193,32 @@ def test_d7_middlebrook_primary_d25(p):
     half = p.with_(cin_cer=CeramicCap(4.7e-6, 100, v_half=p.cin_cer.v_half / 2))
     pk, _ = rv.d7_peak(half)                                         # ceramics at about half the model
     assert 20 * np.log10(abs(rv.d7_rin()) / pk) >= 15
+
+
+def test_adc_ranges_at_2v5_d26(p):
+    a = sc.adc_ranges(p)
+    assert p.v_adc_fs == 2.5 and p.adc_ref_external
+    assert a["isns"]["v_at_peak"] < p.v_adc_fs                       # 6.65 A -> 2.48 V (nominal shunt)
+    assert a["isns"]["clip_hi"] == approx(6.71, abs=0.01)
+    assert a["isns"]["clip_hi_shunt_hi"] < a["isns"]["i_peak"]       # +1.45 % shunt clips the fault peak
+    assert 0 < a["isns"]["v_at_neg"] < p.v_adc_fs                    # -1 A -> 0.57 V
+    assert a["vout_sns"]["clip"] == approx(25.2, abs=0.05)
+    assert a["vout_ovp"]["clip"] == approx(27.5)
+    assert a["vin_sns"]["clip"] == approx(42.5)
+    assert a["vin_sns"]["v_at_hw_trip"] < p.v_adc_fs
+    assert a["ntc"]["ratiometric"] and a["ntc"]["v_at_tmax"] < p.v_adc_fs
+
+
+def test_vref_drive_d26(p):
+    v = sc.vref_drive(p)
+    assert v["c_ok"]                                                 # 1 uF + 1.1 uF in 0.1-10 uF
+    assert v["i_load"] < p.thr_src_il_max                            # 3.95 mA < 10 mA
+    assert v["i_load"] < 5e-3                                        # inside the 5 mA dropout spec
+    assert v["headroom"] > p.thr_src_vin_test
+
+
+def test_d6_external_reference_d26(p):
+    b = rv.d6_budget(p)
+    for v in (1.0, 5.0, 20.0):
+        err, allowed = rv.d6_meets(b, v)
+        assert err < allowed

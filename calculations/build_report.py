@@ -252,7 +252,11 @@ def compute():
     a6 = rv.d6_budget(d)
     b6 = rv.d6_budget(d, external=True)
     x6 = rv.d6_budget(d, exact_divider=True)
-    p6 = rv.d6_budget(p)
+    p6 = rv.d6_budget(p, external=False)          # primary parts on VREFINT (50 ppm max)
+    q6 = rv.d6_budget(p)                          # Rev A: REF35250 on VREF+ (D-26)
+    v["d6_e20q"] = u(rv.d6_meets(q6, 20)[0], 1e3)
+    v["d6_e5q"] = u(rv.d6_meets(q6, 5)[0], 1e3)
+    v["d6_adc_q"] = g(q6["adc_mV"])
     v["d6_div"] = g(a6["divider_pct"])
     v["d6_ref"] = g(a6["ref_pct"])
     v["d6_adc"] = g(a6["adc_mV"])
@@ -751,6 +755,9 @@ $\Delta T$ = 40 °C, INL 2 LSB, $k_{div}$ = «k_div».
 3. DS12288 Table 20 (p87) gives VREFINT TCoeff 30 typ / **50 max** ppm/°C. At 50 ppm
    the reference term is «d6_ref_p» % and the total at 20 V is «d6_e20p» mV. The external
    reference (C-7) is therefore justified.
+4. Rev A (D-24, D-26): VOUT_SNS ratio 0.0991 and VREF+ = REF35250 (12 ppm/°C max), 2.5 V
+   full scale. ADC term «d6_adc_q» mV; total «d6_e5q» mV at 5 V (vs 30) and «d6_e20q» mV
+   at 20 V (vs 60). The external reference is fitted, not optional.
 
 Shunt drift: «d6_shunt» % at 50 ppm/°C and 60 °C rise (spec). The primary CSS2H has
 ±75 ppm/°C including terminals → «d6_shunt_p» %, so calibrate hot or use a 4-terminal

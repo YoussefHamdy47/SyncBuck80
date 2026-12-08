@@ -60,6 +60,9 @@ layout is frozen.
   * the current-sense range and $V_{trip}$ must be rescaled;
   * the 0.825 V REF buffer must be derived from the actual VREF+;
   * the divider ratios must be rechecked.
+* **D-26 (Rev A): the external reference is mandatory.** R46 is fitted: VREF+ = REF35250
+  2.5 V via CN10-7, enabled only while the Nucleo 3V3 (CN7-16, sensed through 10 kΩ) is up.
+  Remove JP8; firmware keeps VREFBUF off. Open: MB1367 schematic check (S-20).
 * For the external reference (C-7), the plan is to remove JP8 and feed VREF+ from the
   power board through CN10-7. That this works on MB1367 is **UNVERIFIED**: check the
   board schematic.

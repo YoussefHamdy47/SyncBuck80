@@ -8694,8 +8694,11 @@ INA240 datasheet's 9.6 µs settling time does not fit a pure 400 kHz single pole
 <li>The exact divider sensitivity is <span class="arithmatex">\((1-k)(\delta R_2 - \delta R_1)\)</span>, which gives
    0.17 %, not 0.20 %.</li>
 <li>DS12288 Table 20 (p87) gives VREFINT TCoeff 30 typ / <strong>50 max</strong> ppm/°C. At 50 ppm
-   the reference term is 0.2 % and the total at 20 V is 72.8 mV. The external
+   the reference term is 0.2 % and the total at 20 V is 68.9 mV. The external
    reference (C-7) is therefore justified.</li>
+<li>Rev A (D-24, D-26): VOUT_SNS ratio 0.0991 and VREF+ = REF35250 (12 ppm/°C max), 2.5 V
+   full scale. ADC term 12.3 mV; total 17 mV at 5 V (vs 30) and 31 mV
+   at 20 V (vs 60). The external reference is fitted, not optional.</li>
 </ol>
 <p>Shunt drift: 0.3 % at 50 ppm/°C and 60 °C rise (spec). The primary CSS2H has
 ±75 ppm/°C including terminals → 0.45 %, so calibrate hot or use a 4-terminal
@@ -8955,7 +8958,7 @@ design.</p>
 <td>F4</td>
 <td>D.6 internal reference</td>
 <td>fails the target</td>
-<td>misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 72.8 mV</td>
+<td>misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 68.9 mV</td>
 <td>low, keeps C-7</td>
 </tr>
 <tr>

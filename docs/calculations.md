@@ -421,8 +421,11 @@ $\Delta T$ = 40 °C, INL 2 LSB, $k_{div}$ = 0.1515.
 2. The exact divider sensitivity is $(1-k)(\delta R_2 - \delta R_1)$, which gives
    0.17 %, not 0.20 %.
 3. DS12288 Table 20 (p87) gives VREFINT TCoeff 30 typ / **50 max** ppm/°C. At 50 ppm
-   the reference term is 0.2 % and the total at 20 V is 72.8 mV. The external
+   the reference term is 0.2 % and the total at 20 V is 68.9 mV. The external
    reference (C-7) is therefore justified.
+4. Rev A (D-24, D-26): VOUT_SNS ratio 0.0991 and VREF+ = REF35250 (12 ppm/°C max), 2.5 V
+   full scale. ADC term 12.3 mV; total 17 mV at 5 V (vs 30) and 31 mV
+   at 20 V (vs 60). The external reference is fitted, not optional.
 
 Shunt drift: 0.3 % at 50 ppm/°C and 60 °C rise (spec). The primary CSS2H has
 ±75 ppm/°C including terminals → 0.45 %, so calibrate hot or use a 4-terminal
@@ -555,7 +558,7 @@ design.
 | F1 | D.2 driver EN delay | 0.05 µs | 1.5 µs typ (UCC27282 p5) → 8.48 A > 8 A | **major**, fixed by gating HI/LI |
 | F2 | §13 voltage-PI decimation | every 4th ISR | PM 42.4° < 45° | medium |
 | F3 | §7.1 uncompensated sampling error | ≈0.23 A | ≈169 mA (Rev 1.1 rule) | wording |
-| F4 | D.6 internal reference | fails the target | misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 72.8 mV | low, keeps C-7 |
+| F4 | D.6 internal reference | fails the target | misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 68.9 mV | low, keeps C-7 |
 | F5 | D.6 divider term | 0.20 % | 0.17 % exact | low |
 | F6 | D.4 C-6 wording | ≈0.7 V | 0.6 V to the 6 A trip | wording |
 | F7 | D.4 swing | VS − 50 mV | VS − 200 mV max → 9.1 A | low |

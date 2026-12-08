@@ -324,8 +324,9 @@ def current_budget(i):
 # =========================================================================
 
 
-def d6_budget(d: Design, external=False, exact_divider=False):
+def d6_budget(d: Design, external=None, exact_divider=False):
     """Returns dict of % terms, mV term and RSS % (the spec's D.6 table)."""
+    external = d.adc_ref_external if external is None else external
     ratio = d.r_div_bot / (d.r_div_top + d.r_div_bot)
     tc_div = d.div_tc_ext if external else d.div_tc
     tc_ref = d.ref_tc_ext if external else d.ref_tc_int

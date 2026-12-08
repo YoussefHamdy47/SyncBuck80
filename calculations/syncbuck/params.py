@@ -217,6 +217,18 @@ class Design:
     v_en_drv_on: float = 2.0          # UCC27282 EN enable threshold max (p5)
     cin_bulk_v_rated: float = 50.0    # C2 rated voltage (no surge rating used, D-25)
     c_aux_in_v_rated: float = 50.0    # C40/C41 rated voltage
+    # --- external ADC reference (D-26): REF35250 -> R46 -> Nucleo VREF+ ---
+    adc_ref_external: bool = False    # D.6 uses ref_tc_ext / div_tc_ext when True
+    i_vref_adc: float = 140e-6        # per ADC, VREF+ current at 4 Msps single-ended, max (DS12288 Table 66 p139)
+    n_adc_vref: int = 2               # ADC1 + ADC2
+    i_vref_dac: float = 955e-6        # per 15 MSPS DAC channel, from VREF+, max (DS12288 Table 76 p159)
+    n_dac_vref: int = 3               # DAC3/DAC4 thresholds for COMP1, COMP2, COMP7
+    c_vref_mcu: float = 1.1e-6        # VREF+ decoupling 100 nF + 1 uF (DS12288 Figure 16 p81)
+    vref_over_vdda_max: float = 0.4   # VREF+ - VDDA abs max (DS12288 Table 14 p82)
+    v_ntc_top: float = 3.3            # NTC divider supply (D-26 primary: VREF_TH)
+    ntc_b: float = 3435.0             # ASSUMPTION: NTC B25/85 not chosen (S-12)
+    ntc_t_max: float = 125.0          # highest NTC temperature checked, C
+    i_neg_check: float = -1.0         # most negative current the ADC must read (D-26 check)
     v_sns_pin_max: float = 2.4        # D-24: VOUT_SNS ceiling, fits VDDA, 3.0 V or 2.5 V VREF+
     v_sns_readable: float = 24.0      # D-24: 22 V OVP + 2 V must still read below v_sns_pin_max
     v_ih_lvc: float = 2.0             # SN74LVC2G08 V_IH min at VCC 3-3.6 V (SCES198N p5)
@@ -309,6 +321,8 @@ def primary_parts() -> Design:
                            source="ASSUMPTION: derating kept equal to the 50 V model (conservative); "
                                   "TDK DC-bias graph not read (S-19)"),
         cin_bulk_v_rated=63.0, c_aux_in_v_rated=100.0,
+        # D-26: R46 fitted, VREF+ = REF35250 2.5 V; NTCs ratiometric to it
+        adc_ref_external=True, v_adc_fs=2.5, ref_tc_ext=12e-6, v_ntc_top=2.5,
         ocp_chain=chain,
         shunt_tc=75e-6,
         ref_tc_int=50e-6,

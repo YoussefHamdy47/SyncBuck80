@@ -1,5 +1,36 @@
 # Hand-off note
 
+## 2026-12-08 — D-26: external ADC reference fitted (done)
+
+**What changed**
+- **D-26:** R46 is fitted, so VREF+ = REF35250 = 2.5 V through CN10-7. The D.6 budget
+  now gives 17 / 30 mV at 5 V and 31 / 60 mV at 20 V, and `d6_budget()` follows
+  `adc_ref_external`. The ADC dividers must be 10 ppm/°C parts.
+- **Sequencing fix:** VREF+ may exceed VDDA by at most 0.4 V (DS12288 Table 14, p82).
+  U14's spare gate now drives REF_EN = Nucleo 3V3 (CN7-16, R48 10 k / R49 100 k) ·
+  +3V3, so the REF is off whenever the Nucleo is unpowered.
+- **NTCs:** now supplied from VREF_TH, so they are ratiometric and never clip.
+- **ADC clip points at 2.5 V (`adc_ranges()`):**
+  - ISNS: +6.71 A / −3.29 A. The 6.65 A peak reads 2.48 V, and −1 A reads 0.57 V. With
+    the shunt +1.45 % it clips at 6.62 A; accepted, because the OCP is analog.
+  - VOUT_SNS 25.2 V, VOUT_OVP 27.5 V, VIN_SNS 42.5 V.
+- **VREF+ load (`vref_drive()`):** 3.95 mA worst case. That breaks down as 0.10 mA
+  dividers, 0.28 mA from the 2 ADCs (Table 66 p139), 2.87 mA from the 3 DAC channels
+  (Table 76 p159), and 0.71 mA from the NTCs. It is under the 10 mA rating and the 5 mA
+  dropout point. The node has 2.1 µF (C53 + 100 nF + 1 µF per DS12288 Fig. 16 p81),
+  inside 0.1–10 µF. The 237 ppm of load regulation is in the trip stack: 6.13 A worst,
+  `trip_tol` still 2.1 %.
+- **Closed:** S-7 (ISNS is now ratiometric) and S-8.
+- **Sources:** the TDK product page and the Panasonic FR-A catalog (ABA0000C1259) now
+  replace the mirror / dtsheet citations. The Panasonic model-page values (10 × 25 mm,
+  1.5 A, 33 mΩ) are marked UNVERIFIED.
+- 113 tests pass, and the report was regenerated. D.6 finding 4 is new. The report was
+  built twice, because finding 3 would otherwise have mislabelled the external result.
+
+**Next:** KiCad entry (S-10). On the Nucleo, S-20: remove JP8, check the MB1367
+schematic for other VREF+ parts and capacitance, then measure 2.500 V at CN10-7. S-19
+is still open (TDK DC-bias graph, FR-A p5 row).
+
 ## 2026-12-08 — Phase 2b follow-up: S-16, S-17, S-18 (done)
 
 **What changed**

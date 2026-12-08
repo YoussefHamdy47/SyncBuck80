@@ -418,9 +418,9 @@ the spec text is not edited.
 ### D-25 Every capacitor on VIN is rated at or above the 53.3 V clamp (closes S-17)
 **Decision:** do not rely on surge ratings.
 
-* **C3–C8 and C40/C41:** TDK C3225X7S2A475K200AB (4.7 µF, 100 V, X7S, 1210; part
-  confirmed by distributor listings).
-* **C2:** Panasonic EEU-FR1J221L (220 µF, 63 V). The FR-A specification (28-Feb-20)
+* **C3–C8 and C40/C41:** TDK C3225X7S2A475K200AB (4.7 µF, 100 V, X7S, 1210; TDK product page
+  product.tdk.com part_no=C3225X7S2A475K200AB).
+* **C2:** Panasonic EEU-FR1J221L (220 µF, 63 V). The FR-A specification (28-Feb-20; read from a CERN mirror, manufacturer copy: Panasonic ABA0000C1259)
   gives no surge voltage on p1. It only says that DC plus ripple peak must not exceed the
   rated voltage. By the D-25 rule, the 50 V part is therefore up-rated. The EEU-FR1J221L
   is listed on p5.
@@ -442,3 +442,58 @@ the spec text is not edited.
 **S-18 (same session):** SBOS513F p19 §7.3.8 says the unity-gain OPA320 is stable with
 up to about 1 nF of pure capacitive load, and suggests a 10–20 Ω series R beyond that.
 U13 drives 1 nF through R47 = 100 Ω, so R47 stays.
+
+### D-26 External ADC reference is mandatory: R46 fitted, VREF+ = REF35250
+**Decision:** fit R46 (0 Ω). This makes U12 the Nucleo VREF+ through CN10-7, giving a
+2.5 V full scale (`v_adc_fs`). The rest follows from that:
+
+* **NTCs:** RT1–RT3 now go to VREF_TH instead of +3V3A, so they are ratiometric.
+* **REF enable:** U14 gate 2 (spare) drives U12 EN = NUC_3V3_SNS · +3V3. R48 (10 kΩ)
+  brings the sense in from CN7-16, and R49 (100 kΩ) pulls it down.
+* **Nucleo:** remove JP8 (S-20).
+* **Firmware:** keep VREFBUF off.
+
+**Why:** D.6 meets the target only with the external reference.
+
+* With 12 ppm/°C (REF35250 max, SNAS809C p5) and 10 ppm dividers it gives 13.2 / 22 mV
+  at 1 V, 17.0 / 30 mV at 5 V and 31.0 / 60 mV at 20 V.
+* With the internal VREFINT it fails at 5 V and 20 V (D-24).
+* `d6_budget()` now follows `adc_ref_external`.
+* R11/R12 (and the other ADC dividers) must therefore be 10 ppm/°C parts.
+
+**Checks:**
+
+* **ADC ranges at 2.5 V (`adc_ranges()`):**
+  * ISNS clips at +6.71 A and −3.29 A. The 6.65 A fault peak reads 2.48 V, and −1 A
+    reads 0.57 V.
+  * With the shunt 1.45 % high, the clip moves to 6.62 A. The fault peak can then clip
+    by up to 0.03 A, which is accepted: the OCP path is analog.
+  * VOUT_SNS clips at 25.2 V, VOUT_OVP at 27.5 V, and VIN_SNS at 42.5 V (the 53.3 V
+    clamp reading clips; the pin stays ≤ VDDA).
+  * The NTCs never clip: 2.37 V at 125 °C with B = 3435 (ASSUMPTION).
+* **VREF+ drive (`vref_drive()`):** the load is 3.95 mA worst case.
+  * Dividers: 0.10 mA.
+  * ADC1 + ADC2: 0.28 mA (140 µA max each at 4 Msps, DS12288 Table 66 p139).
+  * Three 15 MSPS DAC channels for COMP1, COMP2 and COMP7: 2.87 mA (955 µA max each,
+    Table 76 p159).
+  * NTCs at 125 °C: 0.71 mA.
+  * That is below the 10 mA rating (p4) and the 5 mA dropout test point (p5).
+  * Load regulation of 237 ppm is now in the trip stack: worst trip 6.13 A, and
+    `trip_tol` stays 2.1 %.
+  * Capacitance is 1 µF (C53) + 1.1 µF (MCU VREF+ 100 nF + 1 µF, DS12288 Figure 16
+    p81) = 2.1 µF, inside 0.1–10 µF (p6). Any MB1367 VREF+ capacitor adds to this (S-20).
+* **Sequencing:** VREF+ − VDDA must stay ≤ 0.4 V (DS12288 Table 14, p82). With a
+  free-running REF35250, an unpowered Nucleo (VDDA = 0) would see 2.5 V on VREF+.
+  * REF_EN therefore follows the Nucleo 3V3.
+  * The LVC inputs accept 3.3 V while U14 is unpowered (I_off).
+  * REF_EN never exceeds U12 VIN (EN abs-max VIN + 0.3 V, SNAS809C p4).
+  * Nucleo off: the thresholds are 0 V, but the bridge is already off (HI/LI
+    pull-downs, POR preset, no PWM).
+  * Nucleo powered later: the threshold ramp may glitch OCP_N and set the latch, which
+    is safe; firmware clears it.
+* **Nucleo change:** remove JP8 at both positions, so neither the TL1431 (2.5 V/3.25 V)
+  nor VDD drives VREF+ (UM2505 §7.6.3 p24). Checking that MB1367 has no other source on
+  VREF+ is open (S-20).
+
+Closes S-7 (ISNS is now ratiometric to CSA_REF) and S-8. Supersedes the "VREF+ option"
+wording of D-11; the bench measurement of VREF+ stays as a check.
