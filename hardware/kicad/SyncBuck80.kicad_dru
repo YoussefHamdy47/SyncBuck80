@@ -1,0 +1,5 @@
+(version 1)
+# Power-class 0.3 mm clearance cannot be met at fine-pitch pads (layout-plan.md 7)
+(rule fine_pitch_escape
+  (condition "A.intersectsCourtyard('U1') || A.intersectsCourtyard('U2') || A.intersectsCourtyard('U10')")
+  (constraint clearance (min 0.15mm)))

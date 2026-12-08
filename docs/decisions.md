@@ -722,3 +722,12 @@ trip it: foldback ends at 30 V, 2.5 V below the worst-case threshold.
 - Energy in Q4 per start 0.14 J; F1 I²t 0.004 A²s against 0.516 A²s.
 - `q4_soa_limit()`, `q4_start_soa(vin)`, `q4_soa_sweep()`, `q4_turnoff()`, `lm_ladder()`.
   `build.py` ran once more for this, then the schematic is frozen again.
+
+## D-36: shield orientation over the Nucleo (2026-12-08)
+
+The Nucleo sits turned 90° under the 100 × 80 mm shield, USB end to the left. UM2505
+Figure 6: the headers are 63.5 mm apart and 45.7 mm long. In this orientation they take the
+left half, leaving a 45 × 80 mm power area on the right that overhangs the Nucleo, and the
+USB connector stays outside the shield. Aligned (unturned), only about 30 mm would remain
+beside CN10. Cost: the Nucleo's mounting holes fall on the shield's left edge (not used),
+and its two buttons are at that edge, partly under the shield.

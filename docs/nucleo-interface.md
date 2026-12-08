@@ -29,7 +29,7 @@ layout is frozen.
 | PWM_L | out | PA9 | HRTIM1_CHA2 | CN10-21 | Also Arduino D8. No on-board function. |
 | FAULT | in | PA12 | HRTIM1_FLT1 | CN10-12 | External latch Q; digital FLT → outputs off 9 / 20 ns typ/max (Table 60). |
 | ISNS | in (analog) | PA1 | ADC12_IN2 + COMP1_INP | CN7-30 | ADC sampling; COMP1 with DAC3 threshold is the 2nd, independent OCP → HRTIM fault. |
-| ISNS_IN | in (analog) | PC0 | ADC12_IN6 | CN7-38 | Input current (D-30). DS12288 p59; Morpho position **UNVERIFIED** against UM2505 Table 16 / solder bridges (P-1). |
+| ISNS_IN | in (analog) | PC0 | ADC12_IN6 | CN7-38 | Input current (D-30). **Checked:** UM2505 Table 16 p33; default SB36 ON (PC0 to CN7-38), SB37 OFF (PA15 not), p27. |
 | VOUT_SNS | in (analog) | PA0 | ADC12_IN1 | CN7-28 | PA0 can also be the user button via SB21 (default is PC13 via SB16): leave SB21 open. |
 | VOUT_OVP | in (analog) | PA7 | COMP2_INP + ADC2_IN4 | CN10-15 | Tracking OVP (DAC threshold Vset + 1 V) → HRTIM fault. |
 | VIN_SNS | in (analog) | PB14 | COMP7_INP + ADC1_IN5 | CN10-28 | Input-OV 32 V trip (COMP7) and feed-forward / foldback ADC. |
@@ -50,23 +50,48 @@ layout is frozen.
 
 ## 2. Analog front end and VREF+
 
-* VREF+ on the Nucleo is **not** the 3.3 V regulator by default. With JP8 at [1-2]
-  (default) it comes from an on-board **TL1431** shunt reference: 2.5 V with SB14 fitted
-  and R34 not fitted, or 3.25 V with SB14 open (2.5 V × (1 + 10 k/33 k)). With JP8 at
-  [2-3] it is VDD (UM2505 §7.6.3 p24 and Table 4 p7).
-* The default SB14 state and the TL1431 tolerance are **UNVERIFIED**, because the
-  formatting that marks the default was lost in the extraction. Measure VREF+ on the
-  actual board (CN10-7).
-* Spec D.4 and §7 assume a 3.3 V ADC full scale. If VREF+ is 2.5 V or 3.25 V:
-  * the current-sense range and $V_{trip}$ must be rescaled;
-  * the 0.825 V REF buffer must be derived from the actual VREF+;
-  * the divider ratios must be rechecked.
-* **D-26 (Rev A): the external reference is mandatory.** R46 is fitted: VREF+ = REF35250
-  2.5 V via CN10-7, enabled only while the Nucleo 3V3 (CN7-16, sensed through 10 kΩ) is up.
-  Remove JP8; firmware keeps VREFBUF off. Open: MB1367 schematic check (S-20).
-* For the external reference (C-7), the plan is to remove JP8 and feed VREF+ from the
-  power board through CN10-7. That this works on MB1367 is **UNVERIFIED**: check the
-  board schematic.
+**As shipped** (UM2505 Rev 7): JP8 on [1-2], so VREF+ comes from the on-board TL1431
+(Table 4 p7, §7.6.3 p24). SB14 is OFF by default (p26), so that reference is **3.25 V**.
+
+**D-26 change (do before plugging the shield on):**
+
+1. **Remove the JP8 jumper completely** (neither [1-2] nor [2-3]). This disconnects both
+   the TL1431 and VDD from VREF+. Do not move it to the other position.
+2. Leave SB10 OFF (default, p25): ferrite L2 stays in series with VREF+.
+3. R46 on the shield feeds REF35250 2.5 V to CN10-7 (VREFP, Table 16 p32). Firmware keeps
+   VREFBUF off.
+
+**What else is on the VREF+ node** (S-20):
+
+| Item | Source | Status |
+|---|---|---|
+| MCU pin 28 (VREF+), through L2 | p25 SB10, p34 | known |
+| CN10-7 (VREFP) | p32 | known |
+| Arduino CN5 "VREFP" position (AREF) | p32 Figure 19 silk | known, leave unconnected |
+| JP8 common pin | p24 | known |
+| AVDD | p33 note 3: "AVDD connected to VREF+" | **UNVERIFIED, blocking for first power-up**: it conflicts with p25 SB8 (VDDA fed from VDD through L1) |
+| Decoupling capacitors fitted on VREF+ | not given in UM2505 | **UNVERIFIED**: needs the MB1367 schematic |
+
+The REF35250 limit is 10 µF total (SNAS809C p6). The shield's C53 is 1 µF, so the Nucleo
+may carry up to 9 µF. Before first power-up: read the MB1367 schematic, and with JP8
+removed and the Nucleo unpowered, ohm CN10-7 against VDDA and 3V3. It must be open.
+
+The 3.3 V full-scale assumption in spec D.4/§7 was replaced by 2.5 V in D-26.
+
+### 1a. Mechanics (UM2505 Figure 6, p11)
+
+Nucleo frame: u across (0–70 mm), v down from the USB end (0–82.5 mm).
+
+| Item | Position (mm) |
+|---|---|
+| Outline | 70.00 × 82.50; the bottom 2 mm is a 33 mm wide centre tab |
+| CN7 odd / even column | u = 3.25 / 5.79 |
+| CN10 odd / even column | u = 64.21 / 66.75 (63.50 mm from CN7 pin 1 to the CN10 even column) |
+| Pin 1 row / pin 37 row | v = 31.74 / 77.46 (5.04 mm from the far end, 18 × 2.54 mm) |
+| Mounting holes | (10.87, 27.93) and (59.13, 29.20); a third at u = 43.89 near the far end (v not dimensioned) |
+
+On the shield (D-36, `hardware/kicad/board.py`): x = v − 27.74, y = 75 − u. CN10 (J4) pin 1
+at (4.00, 10.79), CN7 (J3) pin 1 at (4.00, 71.75). `board.py` asserts all 76 pad positions.
 
 ## 3. Board-to-board signal list and ground interleaving
 

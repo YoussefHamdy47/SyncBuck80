@@ -1,5 +1,44 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 3a part 3: board set up, no routing
+
+**What changed**
+- `hardware/kicad/SyncBuck80.kicad_pcb` written by `hardware/kicad/board.py` (KiCad's
+  Python; the IPC API needs a running GUI and was not used): 100 × 80 mm, 4 × M3, J3/J4
+  locked on the bottom at the UM2505 positions, 4-layer stackup, 155 footprints with nets,
+  fields and DNP, grouped by block. Net classes and rules in `.kicad_pro`; `.kicad_dru`
+  relaxes clearance to 0.15 mm at U1, U2, U10. `board.py` refuses a board with tracks;
+  re-running it discards hand placement.
+- DRC: 0 errors, 0 schematic-parity issues, 339 unconnected (expected), 180 silkscreen
+  warnings (75 silk_overlap, 105 silk_over_copper; tidy silk after placement).
+- Render: `docs/figures/board-top.png`. Footprints checked (S-10), CN7-38 = PC0 confirmed,
+  JP8/VREF+ written up (`nucleo-interface.md` §1a, §2), D-36 orientation.
+- Schematic untouched; `build.py` not run.
+
+**Open (UNVERIFIED)**
+- **VREF+, before first power-up:** UM2505 p33 note says "AVDD connected to VREF+", and the
+  capacitance on the Nucleo's VREF+ is not given. Needs the MB1367 schematic.
+- Stackup thicknesses and fab rules (no fab page on file); J1/J2 wire-entry direction;
+  socket mating height over the Nucleo's tallest parts under the shield.
+- Placement is a first grouping only (`layout-plan.md` §8).
+
+**Datasheets to download** (save in `docs/datasheets/`; none of these parts is chosen)
+
+| Part | Manufacturer / series | Search term | Must meet |
+|---|---|---|---|
+| J1, J2 | Phoenix Contact MKDS 3, 2-pole 5.08 mm (the placeholder footprint) | "Phoenix MKDS 3/ 2-5,08 data sheet" | ≥ 10 A, ≥ 63 V; drawing with pin pitch, drill, body size, wire-entry side |
+| C15, C16 | Panasonic OS-CON, or Nichicon / KEMET aluminium polymer | "220uF 35V aluminum polymer capacitor SMD 10mm low ESR" | 220 µF, 35 V, ESR about 15 mΩ (at least 10 mΩ keeps the D.7 margin), ripple ≥ 0.31 A rms (whole bank), size and land drawing |
+| L2 | Coilcraft XAL4040 | "Coilcraft XAL4040 datasheet" | 6.8 µH, I_sat ≥ 2 A, I_rms ≥ 1.5 A, shielded, land pattern |
+| L3 | Coilcraft XAL4020 | "Coilcraft XAL4020 datasheet" | 2.2 µH, I_sat ≥ 2.45 A (TPS62162 I_LIMF max), I_rms ≥ 1 A, land pattern |
+| R10, R53 | Bourns CSS2H-2512 (CSS2H-2512K-5L00F) | "Bourns CSS2H-2512 datasheet" | 5 mΩ, 2.5 W; terminal dimensions and recommended (Kelvin) land |
+| Nucleo (S-20) | ST MB1367 schematic | "MB1367 schematic pack NUCLEO-G474RE" | every part on VREF+ / AVDD (total ≤ 9 µF beside C53) |
+
+C2 needs no download: `panasonic-fr-a.pdf` p5 gives EEUFR1J221L as φ10 × 25 mm, 5.0 mm
+pitch, 0.6 mm lead, which the footprint matches.
+
+**Next:** hand placement per `layout-plan.md` §3 (hot loop first), after J1/J2 and the
+CSS2H land are settled.
+
 ## 2026-12-08 — Phase 3a parts 1–2: land patterns and layout plan (part 3 not started)
 
 **What changed**

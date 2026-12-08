@@ -20,20 +20,19 @@ load, and a bench supply limits the energy. No mains, no hazardous voltage.
 - **Shield on the Nucleo-G474RE**, mating on the ST Morpho headers CN7 and CN10 (2 × 19,
   2.54 mm). The shield carries female 2 × 19 sockets on its **bottom** side (J3 = CN7,
   J4 = CN10) and sits on top of the Nucleo, components on top.
-  - **UNVERIFIED:** the CN7/CN10 hole positions and the Nucleo board outline
-    (70 × 82.5 mm is the usual Nucleo-64 size) must be read from the UM2505 mechanical
-    drawing before the outline is locked. UM2505 is not in `docs/datasheets/`.
-- **Outline: 100 × 80 mm**, 4 × M3 holes (3.2 mm, 6 mm keep-out) at the corners, plus the
-  Morpho region. The board overhangs the Nucleo on the power side so that L1, the
-  FETs and J1/J2 are clear of the Nucleo's components and USB connector.
+  - Positions are from UM2505 Figure 6 (`nucleo-interface.md` §1a).
+- **Outline: 100 × 80 mm**, 4 × M3 holes at (3.2, 3), (96.8, 3), (3.2, 77), (96.8, 77).
+- **Orientation (D-36):** the Nucleo is turned 90°, USB to the left and clear of the shield.
+  CN10 runs along the top, CN7 along the bottom, both ending near x = 50. Everything right of
+  x ≈ 55 overhangs the Nucleo: that is the power area.
 - **J1 (input) and J2 (output)** on the same board edge as each other, at the power end, far
   from the Morpho headers: power enters, flows across the power stage and leaves without
   crossing the analog area (PLC-2). J1 and J2 are still placeholders (S-12): reserve
   20 × 15 mm each for a 5.08 mm 2-pin terminal block.
-- Floorplan (left to right): **J1 → input chain → hot loop/power stage → L1 → R10 →
-  output caps → J2** along the power edge; **gate driver** between the power stage and
-  the logic; **analog/sense island and fault logic** beside the Morpho headers;
-  **aux supplies (U10, U11)** in a corner away from the analog island.
+- Floorplan (D-36): J1 top right → input chain leftwards along the top → input ceramics and
+  Q1/Q2 down the left of the power area → L1 → R10 → output caps → J2 bottom right.
+  Analog and logic between the two headers; aux supplies in the bottom of the x 50–65 strip;
+  C2 at (55, 51), ≥ 10 mm from L1 and Q1.
 
 ## 2. Stackup and copper weight
 
@@ -177,9 +176,10 @@ Net classes for Part 3 (widths from §5):
 
 ## 8. Open items for placement
 
-- UM2505 mechanical drawing (Morpho positions, board outline): needed before step 1.
-- Remaining S-10 land patterns: U2, U4/U15, U10, U11; CSS2H land; J1, J2, C15/C16, L2,
-  L3, C2 pitch (parts not chosen).
-- Fab capability pages and the 1 oz/2 oz quote.
+- The placement in the board file is a **starting grouping**, not final: the hot loop, gate
+  loops, Kelvin ties and the §3 distances still have to be placed by hand.
+- Chosen-part land patterns still open: CSS2H, J1, J2, C15/C16, L2, L3 (`handoff.md`).
+- J1/J2 wire-entry direction: check in the 3D viewer.
+- Fab capability pages, the fab's 4-layer stack thicknesses, and the 1 oz/2 oz quote.
 - Bench (M): switch-node ringing, Kelvin offset at 0 A, Q1/L1 temperature at 20 V/4 A
   (spec acceptance: 25 °C ambient, 30 min).
