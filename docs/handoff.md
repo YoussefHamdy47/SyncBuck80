@@ -1,5 +1,41 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 3a parts 1–2: land patterns and layout plan (part 3 not started)
+
+**What changed**
+- **S-10 land patterns** in `hardware/kicad/SyncBuck80.pretty`, written by
+  `hardware/kicad/footprints.py` (project `fp-lib-table`); each cites its page:
+  - Q1–Q3 `Infineon_PG-TDSON-8_ISC060N06NM6` (Rev 2.1 p12 Fig. 2; the 0.8 mm notches in
+    the drain/source copper are omitted, mask = copper, stencil per D–H).
+  - Q4 `Nexperia_LFPAK56E_SOT1023` (p11 Fig. 20; tab = pad 5, 4 + 3×3 paste windows).
+  - U1 `TI_DRR0012E_WSON-12…EP1.3x2.5mm` (SNOSD95C p44/p45, EP floating, no vias, 82 % paste).
+  - F1 `Fuse_Vishay_MFU1206` (doc 28747 p3).
+  - R10/R53 `R_2512_6332Metric_Kelvin`: power + sense pad per terminal. **UNVERIFIED**:
+    the CSS2H datasheet is not on file; the outer land is KiCad's IPC 2512.
+- Footprint fields changed on those 8 parts only (script on the `.kicad_sch` Footprint
+  property; `build.py` not run). ERC 0, netlist re-exported, doc footprint column and S-10
+  updated, netlist test passes.
+- Input-protection sheet rendered: C64 sits cleanly on VIN_FUSED–GND.
+- `calculations/syncbuck/layout.py` + `tests/test_layout.py`: worst RMS currents, IPC-2221
+  widths, via current, FET/L1 thermal, 1 oz vs 2 oz loss. 143 tests pass.
+- `docs/layout-plan.md` (pcb-design-review, T2): outline, stackup (L2 solid GND),
+  placement order, Kelvin/ADC rules, copper table, thermal, fab rules, net classes.
+  Q1 T_j 78 °C at 6 cm², Q2 56 °C at 2 cm² (SW kept small), L1 +14.7 K.
+
+**Open (UNVERIFIED)**
+- Morpho CN7/CN10 positions and Nucleo outline: UM2505 mechanical drawing not on file.
+- Fab capability pages (JLCPCB/PCBWay) and the 1 oz vs 2 oz price: not looked up; the
+  plan uses coarse rules (0.15/0.15 mm, 0.3/0.6 mm vias) and 1 oz.
+- Still S-10: U2 DRC0010J, U4/U15 DDF0008A, U10 RNX0012C, U11 DSG0008A against their
+  mechanical pages; CSS2H land; J1, J2, C15/C16, L2, L3, C2 pitch (parts not chosen).
+- Q4 hot R_DS(on) factor 2 is an assumption (p7 curve not read).
+- Earlier opens unchanged (C63 MPN, F1 short-circuit/I²t, inrush bench check).
+
+**Next: Phase 3a part 3** (board setup, no routing): update the PCB from the schematic
+(try KiCad 10's IPC API, else script the `.kicad_pcb`), outline 100 × 80 mm and 4 × M3
+after the UM2505 positions are read, 4-layer stackup, net classes and design rules from
+`layout-plan.md` §7, footprints grouped by block near their area (§1, §3).
+
 ## 2026-12-08 — D-35 closed: Q4 = PSMN4R8-100YSE; schematic FROZEN again
 
 **What changed**

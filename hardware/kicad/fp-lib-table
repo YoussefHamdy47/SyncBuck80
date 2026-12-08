@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "SyncBuck80") (type "KiCad") (uri "${KIPRJMOD}/SyncBuck80.pretty") (options "") (descr "Project land patterns, S-10 (footprints.py)"))
+)

@@ -2444,7 +2444,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+		(property "Footprint" "SyncBuck80:Fuse_Vishay_MFU1206"
 			(at 45.72 63.5 0)
 			(effects
 				(font
@@ -2532,7 +2532,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm"
+		(property "Footprint" "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6"
 			(at 86.36 66.04 0)
 			(effects
 				(font
@@ -2628,7 +2628,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:LFPAK56"
+		(property "Footprint" "SyncBuck80:Nexperia_LFPAK56E_SOT1023"
 			(at 106.68 66.04 0)
 			(effects
 				(font
@@ -2724,7 +2724,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm"
+		(property "Footprint" "SyncBuck80:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm"
 			(at 96.52 121.92 0)
 			(effects
 				(font
@@ -3712,7 +3712,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+		(property "Footprint" "SyncBuck80:R_2512_6332Metric_Kelvin"
 			(at 125.73 63.5 0)
 			(effects
 				(font

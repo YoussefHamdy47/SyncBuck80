@@ -122,11 +122,11 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
 | J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
-| F1 | Fuse, very quick acting | 6.3 A, 63 V DC, 50 A breaking, I²t 0.516 A²s | Vishay MFU1206FF06300P500 | Fuse:Fuse_1206_3216Metric (land pattern to MFU p3: G 1.5, Y 1.15, X 1.75, Z 3.8 mm; S-10) | D-34; MFU doc 28747 p1, p5, p6; continuous 0.7 × I_R = 4.41 A ≥ 3.73 A |
+| F1 | Fuse, very quick acting | 6.3 A, 63 V DC, 50 A breaking, I²t 0.516 A²s | Vishay MFU1206FF06300P500 | SyncBuck80:Fuse_Vishay_MFU1206 (MFU p3: G 1.5, Y 1.15, X 1.75, Z 3.8 mm) | D-34; MFU doc 28747 p1, p5, p6; continuous 0.7 × I_R = 4.41 A ≥ 3.73 A |
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
-| U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm (**PLACEHOLDER**: DRR0012E EP is 1.3 × 2.5 mm nominal, SNOSD95C p43; EP = RTN, left floating, p3; S-10) | D-33; shortlist §9 |
-| Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (V_GS ±20 V p3; pins 1–3 S, 4 G, 5–8 D p1) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
-| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 100 V, 4.8 mΩ max, linear-mode SOA | Nexperia PSMN4R8-100YSE (25 Jun 2021): 1-3 S, 4 G, mb D (p2) | Package_TO_SOT_SMD:LFPAK56 (LFPAK56E is SOT1023: check the land pattern, S-10) | D-35; carries the inrush: SOA margin 6.4× at T_C = 75 °C, 32.5 V start, 3× required (`q4_start_soa()`, `q4_soa_sweep()`; p4 Fig. 3 DC line, p3 Fig. 1 derating) |
+| U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | SyncBuck80:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm (SNOSD95C p44 land, p45 stencil 82 %; EP = RTN, floating, no vias, p3) | D-33; shortlist §9 |
+| Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (V_GS ±20 V p3; pins 1–3 S, 4 G, 5–8 D p1) | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 (DS Rev 2.1 p12 Fig. 2) | `r_revpol` = 5 mΩ in the loss model |
+| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 100 V, 4.8 mΩ max, linear-mode SOA | Nexperia PSMN4R8-100YSE (25 Jun 2021): 1-3 S, 4 G, mb D (p2) | SyncBuck80:Nexperia_LFPAK56E_SOT1023 (data sheet p11 Fig. 20) | D-35; carries the inrush: SOA margin 6.4× at T_C = 75 °C, 32.5 V start, 3× required (`q4_start_soa()`, `q4_soa_sweep()`; p4 Fig. 3 DC line, p3 Fig. 1 derating) |
 | C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss max 1.0 nF (Q3, Rev 2.1 p5) + 8.29 nF (Q4, p6) → ≥ 93 nF |
 | C62 | LM74800 VS decoupling, VS to GND | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C p3 (100 nF VS to GND); 100 V for the 53.3 V clamp |
 | C63 | Inrush dV/dt, R59 to GND | 100 nF 100 V C0G ±5 % | TDK C3225C0G2A104J230AA (**UNVERIFIED**: maker page not readable here) | Capacitor_SMD:C_1210_3225Metric | D-35. SNOSD95C Eq. 2 p16: 550 V/s typ; worst-case inrush 0.49 A with C63 at −50 %; ramp ≤ 88 ms. C0G: no DC-bias loss (class 1), so the −50 % is margin; GND end **ASSUMPTION** (Fig. 9-3 is a drawing) |
@@ -134,7 +134,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | C64 | LM74800 A pin to GND, on VIN_FUSED | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | D-35: SNOSD95C p4 asks ≥ 0.1 µF from A to GND; 100 V for the 53.3 V clamp |
 | R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
-| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
+| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (sense pads at the inner corner; CSS2H land UNVERIFIED) | D-30; same part as R10 |
 | NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |
 | C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
@@ -168,10 +168,10 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| Q1 | High-side FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 | PG-TDSON-8 (5×6; 80 V fallback BSC072N08NS5 shares the class) | D-05 |
-| Q2 | Low-side FET | same | ISC060N06NM6 | PG-TDSON-8 | D-05 |
+| Q1 | High-side FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 (DS Rev 2.1 p12; 80 V fallback BSC072N08NS5 shares the class) | D-05 |
+| Q2 | Low-side FET | same | ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 | D-05 |
 | L1 | Inductor | 33 µH ±20 %, Isat 16.7 A | Coilcraft XAL1510-333 | XAL1510 (15×15 mm), from Coilcraft | `L`, `isat` |
-| R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | 2512 with Kelvin sense pads (custom) | D-12 |
+| R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
 | C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open: no part found** (shortlist §8) | Capacitor_SMD:CP_Elec_10x10.5 (**PLACEHOLDER**, Phase 2c) | `cout_bulk` |
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
@@ -664,7 +664,7 @@ or a DNP part. The table says which items are closed.
 | S-7 | ~~ISNS not ratiometric to CSA_REF~~ **closed** (D-26): VREF+ = REF35250 = CSA_REF source. | — | Firmware still calibrates the zero-current offset (INA296 and OPA320 offsets). |
 | S-8 | ~~REF35250 driving VREF+~~ **closed** (D-26): 3.95 mA worst case (< 10 mA), 2.1 µF (in 0.1–10 µF). Bench check remains: VREF+ ripple during conversions. | — | Measure VREF+ at CN10-7 during 200 kHz conversions. |
 | S-9 | INA296 maximum capacitive load (D-04) | none (R20, R21 isolate) | Read SBOSA04D. |
-| S-10 | IC land patterns (VSON-10, VQFN-HR-12, WSON-8, SOT-23-8) not checked against the mechanical pages | layout | Check when creating the footprints. |
+| S-10 | **Partly closed** (Phase 3a): project footprints in `hardware/kicad/SyncBuck80.pretty` (`footprints.py`) for Q1–Q3 (ISC060N06NM6 p12), Q4 (LFPAK56E p11), U1 (DRR0012E p44–45), F1 (MFU p3), R10/R53 (Kelvin). Still open: U2 DRC0010J, U4/U15 DDF0008A, U10 RNX0012C, U11 DSG0008A against their mechanical pages; the CSS2H land (datasheet not on file); J1, J2, C15/C16, L2, L3, C2 pitch (parts not chosen, S-11/S-12) | layout | Check each before the footprint is placed for routing. |
 | S-11 | Output polymer capacitor still has no part (shortlist §8) | C15/C16 | Part search. |
 | S-12 | Connectors, fuse, NTC, LEDs, ferrite bead, Schottky diodes, aux inductors: no part chosen | parts only | Choose during the KiCad entry. |
 | S-13 | ~~TPS62162 EN at 12 V~~ **closed**: EN abs-max is VIN + 0.3 V (SLVSAM2E p5), so EN tied to VIN is within rating. | — | — |
@@ -743,9 +743,9 @@ unconnected", the reference list of every component table, and each footprint ce
 
 **Footprints.** Every part has a KiCad library footprint whose pads cover the symbol's
 pins (checked by the generator). Placeholders are marked in the component tables and in
-each part's `Status` field: J1, J2, F1, C15/C16, L2, L3 and the C2 pitch. R10 uses a
-plain 2512 until the Kelvin-pad footprint is drawn (S-10). The IC land patterns are still
-S-10.
+each part's `Status` field: J1, J2, F1, C15/C16, L2, L3 and the C2 pitch. R10 and R53 use
+the Kelvin footprint `R_2512_6332Metric_Kelvin` (Phase 3a). The remaining IC land
+patterns are still S-10.
 
 **Hand tidying (not blocking).** The sheets connect every pin by a short stub and a net
 label; there are no drawn wires between parts. Rails are global labels rather than power

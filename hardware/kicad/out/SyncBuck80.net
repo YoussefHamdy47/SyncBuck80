@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-08T20:24:47")
+		(date "2026-12-08T20:41:27")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -842,14 +842,14 @@
 		(comp
 			(ref "F1")
 			(value "6.3A FF 63V")
-			(footprint "Fuse:Fuse_1206_3216Metric")
+			(footprint "SyncBuck80:Fuse_Vishay_MFU1206")
 			(fields
 				(field
 					(name "MPN") "Vishay MFU1206FF06300P500")
 				(field
 					(name "Status") "D-34; land pattern to MFU p3 (G 1.5, Y 1.15, X 1.75, Z 3.8), S-10")
 				(field
-					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
+					(name "Footprint") "SyncBuck80:Fuse_Vishay_MFU1206")
 				(field
 					(name "Datasheet")
 				)
@@ -1115,14 +1115,14 @@
 		(comp
 			(ref "Q3")
 			(value "ISC060N06NM6")
-			(footprint "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+			(footprint "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC060N06NM6")
 				(field
 					(name "Status") "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)")
 				(field
-					(name "Footprint") "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+					(name "Footprint") "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 				(field
 					(name "Datasheet")
 				)
@@ -1182,14 +1182,14 @@
 		(comp
 			(ref "Q4")
 			(value "PSMN4R8-100YSE")
-			(footprint "Package_TO_SOT_SMD:LFPAK56")
+			(footprint "SyncBuck80:Nexperia_LFPAK56E_SOT1023")
 			(fields
 				(field
 					(name "MPN") "Nexperia PSMN4R8-100YSE")
 				(field
 					(name "Status") "D-35: linear-mode ASFET, SOA >= 3x at T_C 75 C; footprint is LFPAK56 (SOT669), check against SOT1023 (S-10)")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:LFPAK56")
+					(name "Footprint") "SyncBuck80:Nexperia_LFPAK56E_SOT1023")
 				(field
 					(name "Datasheet")
 				)
@@ -1316,14 +1316,14 @@
 		(comp
 			(ref "R53")
 			(value "5m 2.5W 1%")
-			(footprint "Resistor_SMD:R_2512_6332Metric")
+			(footprint "SyncBuck80:R_2512_6332Metric_Kelvin")
 			(fields
 				(field
 					(name "MPN") "Bourns CSS2H-2512K-5L00F")
 				(field
 					(name "Status") "D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
 				(field
-					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
+					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
 					(name "Datasheet")
 				)
@@ -1717,14 +1717,14 @@
 		(comp
 			(ref "U1")
 			(value "LM74800-Q1")
-			(footprint "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm")
+			(footprint "SyncBuck80:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm")
 			(fields
 				(field
 					(name "MPN") "TI LM74800QDRRRQ1")
 				(field
 					(name "Status") "D-33; EP (13) = RTN, floating (SNOSD95C p3); PLACEHOLDER footprint EP 1.5x2.5 vs DRR0012E 1.3x2.5 nom (p43), S-10")
 				(field
-					(name "Footprint") "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm")
+					(name "Footprint") "SyncBuck80:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm")
 				(field
 					(name "Datasheet")
 				)
@@ -3231,14 +3231,14 @@
 		(comp
 			(ref "Q1")
 			(value "ISC060N06NM6")
-			(footprint "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+			(footprint "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC060N06NM6")
 				(field
 					(name "Status") "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)")
 				(field
-					(name "Footprint") "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+					(name "Footprint") "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 				(field
 					(name "Datasheet")
 				)
@@ -3298,14 +3298,14 @@
 		(comp
 			(ref "Q2")
 			(value "ISC060N06NM6")
-			(footprint "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+			(footprint "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 			(fields
 				(field
 					(name "MPN") "Infineon ISC060N06NM6")
 				(field
 					(name "Status") "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)")
 				(field
-					(name "Footprint") "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+					(name "Footprint") "SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6")
 				(field
 					(name "Datasheet")
 				)
@@ -3436,14 +3436,14 @@
 		(comp
 			(ref "R10")
 			(value "5m 2.5W 1%")
-			(footprint "Resistor_SMD:R_2512_6332Metric")
+			(footprint "SyncBuck80:R_2512_6332Metric_Kelvin")
 			(fields
 				(field
 					(name "MPN") "Bourns CSS2H-2512K-5L00F")
 				(field
 					(name "Status") "PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
 				(field
-					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
+					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
 					(name "Datasheet")
 				)
