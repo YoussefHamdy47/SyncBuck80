@@ -1,5 +1,33 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 2b follow-up: S-16, S-17, S-18 (done)
+
+**What changed**
+- **D-24 (S-16):** R11 is now 90.9 kΩ, with R12 = 10 kΩ (ratio 0.0991).
+  - 22 V reads 2.18 V and 24 V reads 2.38 V, so the reading fits under any VREF+ ≥ 2.5 V.
+  - `voltage_loop()` now carries the ratio explicitly. The sense pole is 17.5 kHz.
+  - PM / GM: 59.9° / 12.2 dB at 12 V 5 Ω, 58.2° / 12.2 dB at 20 V no load, and
+    97.7° / 13.4 dB at 1 V 0.25 Ω. Each is within 0.4° / 0.1 dB of before.
+  - The output LSB is now 8.13 mV at 3.3 V, 7.39 mV at 3.0 V and 6.16 mV at 2.5 V
+    (was 5.32 / 4.83 / 4.03).
+  - D.6 still passes with the external reference (C-7). With the internal reference it
+    now also misses at 5 V, by 0.4 mV.
+  - The U9 OVP has its own divider, so it is unchanged.
+- **D-25 (S-17):** C3–C8 and C40/C41 are now the TDK C3225X7S2A475K200AB (100 V).
+  - C2 is now the EEU-FR1J221L (63 V): the FR-A sheet gives no surge rating, and a copy
+    is in `docs/datasheets/panasonic-fr-a.pdf`.
+  - The D.7 Middlebrook margin is 26.5 dB, and 26.0 dB with the ceramics at half the
+    assumed capacitance, so no capacitors were added.
+- **S-18 closed:** OPA320 into 1 nF through 100 Ω is stable (SBOS513F p19 §7.3.8), so R47
+  stays 100 Ω.
+- 110 tests pass. The report was regenerated; the notebook was not.
+- Note: Appendix A of the report still reproduces the spec's 56 k / 10 k (`spec_rev11`).
+  The Rev A value lives in `primary_parts()`.
+
+**Next:** KiCad entry and footprints (S-10). Before layout, S-19: read the TDK 100 V
+DC-bias graph and the FR-A p5 row (size, ESR, ripple) visually; the PDF renderer was
+missing here.
+
 ## 2026-12-08 — Phase 2b: schematic-gate review (done)
 
 **What changed** (`schematic-design.md` and its review header; D-20 to D-23)

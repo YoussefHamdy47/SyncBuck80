@@ -373,3 +373,72 @@ has cleared. HRTIM FLT1 still sees FAULT. Firmware keeps the pulse-only rule.
   * Losing +3V3A alone (FB1 open) releases the LMV7235 open-drain output, so OVP_N reads
     "no fault". The firmware COMP2 OVP still covers it. Recorded; no change.
   * The 50 V capacitors at the 53.3 V clamp are open as S-17.
+
+### D-24 VOUT_SNS divider rescaled to 90.9 kΩ / 10 kΩ (closes S-16)
+**Decision:** R11 goes from 56 kΩ to 90.9 kΩ (0.1 %), and R12 stays at 10 kΩ. That
+gives a ratio of 0.0991:
+
+* 22 V (fixed OVP) reads 2.18 V at the pin;
+* 24 V (22 V + 2 V margin) reads 2.38 V, below the 2.4 V ceiling.
+
+So the ADC reads past the OVP level with VDDA, a 3.0 V or a 2.5 V VREF+, and the D-11
+measurement no longer matters for range. R13/C21 stay at 100 Ω / 1 nF, which puts the
+sense pole at 17.5 kHz (was 18.5 kHz).
+
+**Loop model:** `voltage_loop()` now carries the ratio explicitly. The sense gain is ×
+ratio, and the firmware gain K_v is per pin-volt (÷ ratio), so the loop gain is
+unchanged and only the pole moves. Margins for `primary_parts()`:
+
+| Operating point | Before (56 k) | After (90.9 k) |
+|---|---|---|
+| 12 V, 5 Ω | f_c 2.21 kHz, PM 60.3°, GM 12.3 dB | 2.20 kHz, 59.9°, 12.2 dB |
+| 20 V, no load | 2.21 kHz, 58.6°, 12.3 dB | 2.21 kHz, 58.2°, 12.2 dB |
+| 1 V, 0.25 Ω | 1.73 kHz, 98.0°, 13.5 dB | 1.73 kHz, 97.7°, 13.4 dB |
+
+**Cost: a larger output LSB.**
+
+| VREF+ | Before | After |
+|---|---|---|
+| 3.3 V | 5.32 mV | 8.13 mV |
+| 3.0 V | 4.83 mV | 7.39 mV |
+| 2.5 V | 4.03 mV | 6.16 mV |
+
+* The D.6 INL term (2 LSB) grows from 10.6 to 16.3 mV at 3.3 V.
+* With the external reference and 10 ppm dividers (C-7), the D.6 budget still meets
+  the target with room: 20.7 / 30 mV at 5 V and 34.1 / 60 mV at 20 V.
+* With the internal reference it now also misses at 5 V, by 0.4 mV. It already missed at
+  20 V (F4).
+
+**OVP:** the hardware OVP comparator (U9) has its own divider (R28/R29, 100 k / 10 k,
+2.0 V at 22 V), so its threshold does not change.
+
+The spec §7.2 divider (56 k / 10 k) is a design value, not a verified error (D-13), so
+the spec text is not edited.
+
+### D-25 Every capacitor on VIN is rated at or above the 53.3 V clamp (closes S-17)
+**Decision:** do not rely on surge ratings.
+
+* **C3–C8 and C40/C41:** TDK C3225X7S2A475K200AB (4.7 µF, 100 V, X7S, 1210; part
+  confirmed by distributor listings).
+* **C2:** Panasonic EEU-FR1J221L (220 µF, 63 V). The FR-A specification (28-Feb-20)
+  gives no surge voltage on p1. It only says that DC plus ripple peak must not exceed the
+  rated voltage. By the D-25 rule, the 50 V part is therefore up-rated. The EEU-FR1J221L
+  is listed on p5.
+
+**Middlebrook (D.7, `primary_parts()`, 1 m cable, |R_in| = 5.7 Ω):**
+
+* With the bulk capacitor the peak is 0.27 Ω, a 26.5 dB margin (≥ 15 dB).
+* With the ceramics at half the assumed capacitance the margin is 26.0 dB, so no extra
+  capacitors are needed.
+* Ceramics alone give 6.8 dB, unchanged; that is not the fitted configuration (D-06).
+
+**ASSUMPTION / open (S-19):**
+
+* The 100 V part's DC-bias derating is modelled the same as the 50 V model (2.0 µF each
+  at 24 V). TDK publishes that curve only as a graph, which was not read.
+* The EEU-FR1J221L size, ESR and ripple row on p5 did not extract cleanly. The D.7 model
+  keeps the 0.3 Ω design-window ESR.
+
+**S-18 (same session):** SBOS513F p19 §7.3.8 says the unity-gain OPA320 is stable with
+up to about 1 nF of pure capacitive load, and suggests a 10–20 Ω series R beyond that.
+U13 drives 1 nF through R47 = 100 Ω, so R47 stays.

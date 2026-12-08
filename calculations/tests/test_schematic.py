@@ -148,7 +148,7 @@ def test_vout_sns_buffer_s14(p):
     assert b["dc_error_lsb"] < 0.5                                   # buffer supplies the charge
     assert v["cycles_buffered"] <= 24.5                              # settles within 24.5 cycles
     assert v["f_pole_iso"] > 50 * v["f_pole_div"]                    # adds no loop pole
-    assert v["f_pole_div"] == approx(18.5e3, rel=0.01)               # the spec's filter pole stays
+    assert v["f_pole_div"] == approx(17.5e3, rel=0.01)               # 90.9 k / 10 k + 100 Ohm, 1 nF (D-24)
 
 
 def test_por_node_with_driver_en_pulldown(p):
@@ -160,3 +160,35 @@ def test_por_node_with_driver_en_pulldown(p):
     old = sc.por_node(p.with_(r_por=100e3, c_por=100e-9, r_en_drv=0.5 * p.r_en_drv),
                       p.v_logic * (1 - p.rail_tol_lo))
     assert old["margin_en"] < 0                                      # the 100 k pull-up failed (D-22)
+
+
+def test_vout_sns_rescale_d24(p):
+    from syncbuck import powerstage as ps
+    ratio, _, _ = ps.feedback_divider(p)
+    assert p.v_sns_readable * ratio < p.v_sns_pin_max                # 24 V -> 2.38 V < 2.4 V
+    assert p.v_sns_pin_max < 2.5                                     # fits a 2.5 V VREF+ too
+    assert sc.ovp_fixed(p)["v_pin_at_max_setpoint"] < sc.ovp_fixed(p)["v_thr"]  # OVP divider separate
+
+
+@pytest.mark.parametrize("r,vout", [(5.0, 12.0), (1e6, 20.0), (0.25, 1.0)])
+def test_voltage_loop_after_rescale(p, r, vout):
+    from syncbuck import loops as lp
+    f = lp.freq_axis()
+    m = lp.margins(f, lp.voltage_loop(p, f, r_load=r, vout=vout))
+    assert m.pm >= 45
+    assert m.gm_db >= 6
+
+
+def test_vin_ratings_d25(p):
+    r = sc.input_ratings(p)
+    assert r["min_margin"] > 0                                       # all >= 53.3 V clamp, no surge rating
+
+
+def test_d7_middlebrook_primary_d25(p):
+    import numpy as np
+    from syncbuck.params import CeramicCap
+    pk, _ = rv.d7_peak(p)
+    assert 20 * np.log10(abs(rv.d7_rin()) / pk) >= 15
+    half = p.with_(cin_cer=CeramicCap(4.7e-6, 100, v_half=p.cin_cer.v_half / 2))
+    pk, _ = rv.d7_peak(half)                                         # ceramics at about half the model
+    assert 20 * np.log10(abs(rv.d7_rin()) / pk) >= 15

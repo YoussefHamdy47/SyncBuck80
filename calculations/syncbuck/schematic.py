@@ -266,6 +266,13 @@ def por_rc_only_max_ramp(d: Design) -> float:
     return brentq(lambda t: por_rc_only_frac(d, t) - d.v_ih_frac, 1e-6, 10.0)
 
 
+# --------------------------------------------------------- input ratings
+def input_ratings(d: Design) -> dict:
+    """Rated voltage of every capacitor on VIN against the 53.3 V TVS clamp (D-25)."""
+    r = dict(cin_cer=d.cin_cer.v_rated, cin_bulk=d.cin_bulk_v_rated, c_aux_in=d.c_aux_in_v_rated)
+    return dict(ratings=r, clamp=d.v_tvs_clamp, min_margin=min(r.values()) - d.v_tvs_clamp)
+
+
 # ------------------------------------------------------------ aux supplies
 def aux12(d: Design) -> dict:
     vout = d.aux12_v_fb * (1 + d.aux12_r_fb_top / d.aux12_r_fb_bot)
@@ -307,5 +314,5 @@ def summary(d: Design) -> dict:
                 por_node=por_node(d), por_node_min=por_node(d, d.v_logic * (1 - d.rail_tol_lo)),
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
-                r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d),
+                r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d), vin_ratings=input_ratings(d),
                 ntc_25=ntc_divider(d, 10e3))

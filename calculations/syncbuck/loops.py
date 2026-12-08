@@ -70,12 +70,12 @@ def voltage_loop(d: Design, f, r_load=5.0, vout=12.0, vin=24.0, zfac=5.0,
     decimation = d.v_loop_decimation if decimation is None else decimation
     ti = current_loop(d, f, vin=vin, comp_trigger=comp_trigger)
     ticl = ti / (1 + ti)
-    _, _, f_fb = feedback_divider(d)
+    ratio, _, f_fb = feedback_divider(d)
     wc = TWO_PI * d.fc_v
-    kv = wc * cout_eff(d, vout)
+    kv = wc * cout_eff(d, vout) / ratio      # firmware gain per volt at the ADC pin (D-24)
     tdv = d.delay_periods * decimation / d.fs
-    return pi_ctrl(s, kv, wc / zfac) * ticl * zout(d, f, r_load, vout) / (1 + s / (TWO_PI * f_fb)) \
-        * np.exp(-s * tdv)
+    return pi_ctrl(s, kv, wc / zfac) * ticl * zout(d, f, r_load, vout) * ratio \
+        / (1 + s / (TWO_PI * f_fb)) * np.exp(-s * tdv)
 
 
 def margins(f, T):

@@ -215,6 +215,10 @@ class Design:
     c_por: float = 1e-6
     r_en_drv: float = 250e3           # UCC27282 EN internal pull-down, typ only (SNVSAQ5B p5)
     v_en_drv_on: float = 2.0          # UCC27282 EN enable threshold max (p5)
+    cin_bulk_v_rated: float = 50.0    # C2 rated voltage (no surge rating used, D-25)
+    c_aux_in_v_rated: float = 50.0    # C40/C41 rated voltage
+    v_sns_pin_max: float = 2.4        # D-24: VOUT_SNS ceiling, fits VDDA, 3.0 V or 2.5 V VREF+
+    v_sns_readable: float = 24.0      # D-24: 22 V OVP + 2 V must still read below v_sns_pin_max
     v_ih_lvc: float = 2.0             # SN74LVC2G08 V_IH min at VCC 3-3.6 V (SCES198N p5)
     r_ntc_fix: float = 10e3           # NTC divider fixed resistor, 0.1 %
     v_ih_frac: float = 0.65           # ASSUMPTION: LVC V_IH as a fraction of VCC
@@ -298,6 +302,13 @@ def primary_parts() -> Design:
         rds_on_25=6.0e-3, rds_on_hot=9.0e-3, qg=15.5e-9, qrr=45e-9, coss=430e-12,
         vgs_th_min=2.1,
         csa_bw=1.1e6, csa_vos=10e-6, csa_headroom=0.2,
+        r_div_top=90.9e3, r_div_bot=10e3,   # D-24: 24 V -> 2.38 V, below 2.4 V for any VREF+
+        # D-25: everything on VIN rated >= the 53.3 V TVS clamp without surge ratings
+        cin_cer=CeramicCap(4.7e-6, 100, v_half=19.7,
+                           part="TDK C3225X7S2A475K200AB 4.7 uF 100 V X7S 1210",
+                           source="ASSUMPTION: derating kept equal to the 50 V model (conservative); "
+                                  "TDK DC-bias graph not read (S-19)"),
+        cin_bulk_v_rated=63.0, c_aux_in_v_rated=100.0,
         ocp_chain=chain,
         shunt_tc=75e-6,
         ref_tc_int=50e-6,

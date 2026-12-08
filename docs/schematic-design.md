@@ -13,7 +13,7 @@ then update this file.
 **Phase 2b schematic-gate review (2026-12-08).** Power tree, ratings, fault states, pin
 mapping and HI/LI fail-safe polarity were reviewed against this page. Changes: D-20
 (VOUT_SNS buffer U13), D-21 (REF35250), D-22 (POR_N pull-up 10 k) and D-23 (EN gate
-U14). The findings and the checks that passed are in `decisions.md` under D-20 to D-23,
+U14), then D-24 (VOUT_SNS rescale) and D-25 (VIN capacitor ratings). The findings and the checks
 and the items still open are in §7.
 
 **Markings**
@@ -114,9 +114,9 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
 | Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
 | C1 | LM74700 VCAP | **UNVERIFIED** (datasheet application page not read) | X7R 0603 | Capacitor_SMD:C_0603_1608Metric | open item S-3 |
-| C2 | Input bulk | 220 µF 50 V electrolytic | Panasonic EEU-FR1H221 (**UNVERIFIED**, distributor data) | radial 10 mm, TBD | D-06, `cin_bulk` |
+| C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (FR-A sheet 28-Feb-20 p5; size/ESR row not read cleanly, S-19) | radial, TBD | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
-| C3–C8 | Input ceramics | 6 × 4.7 µF 50 V X7R | Murata GRM32ER71H475KA88L | Capacitor_SMD:C_1210_3225Metric | `n_cin_cer`, `cin_cer` |
+| C3–C8 | Input ceramics | 6 × 4.7 µF **100 V** X7S | TDK C3225X7S2A475K200AB | Capacitor_SMD:C_1210_3225Metric | D-25; `n_cin_cer`, `cin_cer` (derating **ASSUMPTION**: as the 50 V model, S-19) |
 
 C3–C8 sit at the half-bridge drain/PGND (spec §6.2 loop) and are listed here because
 they sit on VIN.
@@ -146,8 +146,8 @@ they sit on VIN.
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
 | J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TBD | — |
-| R11, R12 | VOUT_SNS divider | 56 kΩ / 10 kΩ 0.1 % | — | R_0603 | `r_div_top/bot`; ratio 0.1515 |
-| R13, C21 | VOUT_SNS_F filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 18.5 kHz (sets the loop's sense pole, unchanged) |
+| R11, R12 | VOUT_SNS divider | 90.9 kΩ / 10 kΩ 0.1 % | — | R_0603 | D-24: ratio 0.0991; 22 V → 2.18 V, 24 V → 2.38 V (< 2.4 V for VDDA, 3.0 V or 2.5 V VREF+) |
+| R13, C21 | VOUT_SNS_F filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 17.5 kHz with the D-24 divider (sense pole in the loop model) |
 | U13 | VOUT_SNS buffer, unity gain | OPA320 | TI OPA320AIDBV (DBV) | SOT-23-5 | D-20; same part as U5 |
 | C54 | U13 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R47, C55 | ADC-pin RC after U13 | 100 Ω, 1 nF C0G | — | R_0402 / C_0402 | `vout_adc()`: pole 1.6 MHz; kick settles in 22.4 cycles |
@@ -167,14 +167,15 @@ pp. 139–141):
   * The 20 LSB kick settles to ½ LSB in 22.4 cycles: sample VOUT_SNS for **24.5 cycles**
     (408 ns).
   * The average-current error drops to 0.41 LSB, because the op-amp supplies the charge.
-  * The R47/C55 pole is at 1.6 MHz, 85× the 18.5 kHz sense pole, so the loop model is
+  * The R47/C55 pole is at 1.6 MHz, 91× the 17.5 kHz sense pole, so the loop model is
     unchanged.
 * **Not chosen.**
   * A dedicated ADC: PA0 reaches only ADC1/ADC2, which also carry ISNS, VOUT_OVP and
     NTC_L, and 247.5 cycles still fill 87 % of the period.
   * A larger C: 22 nF moves the sense pole to 0.8 kHz.
 * The OPA320 offset (0.15 mV max, SBOS513F p7) is 0.25 LSB. The 1 nF load through
-  100 Ω is not checked against the OPA320 capacitive-load data (S-18).
+  100 Ω passes: SBOS513F p19 (§7.3.8) gives unity-gain stability up to ≈ 1 nF of pure
+  capacitive load and suggests 10–20 Ω of series R beyond that; R47 = 100 Ω isolates it (S-18).
 
 ### 2.2 Gate driver
 
@@ -420,7 +421,7 @@ are inside the STM32G474. They need no external comparator, only these dividers
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
 | U10 | 24 → 12 V buck | LMR36015-Q1, 2.1 MHz, adjustable, spread spectrum ±4 %, FPWM | TI LMR36015FSCQRNXRQ1 | VQFN-HR-12 (RNX), land pattern S-10 | SNVSAY8D p4; D-17 |
-| C40, C41 | U10 input | **PLACEHOLDER** 2 × 4.7 µF 50 V X7R (same part as C3) | GRM32ER71H475KA88L | C_1210 | datasheet table not read (S-6) |
+| C40, C41 | U10 input | **PLACEHOLDER** 2 × 4.7 µF **100 V** X7S (same part as C3) | TDK C3225X7S2A475K200AB | C_1210 | D-25 rating; count from the datasheet table still open (S-6) |
 | C42 | U10 BOOT | 100 nF | — | C_0402 | p4: "high-quality 100-nF capacitor" BOOT–SW |
 | C43 | U10 VCC | 1 µF | — | C_0603 | p4: "high-quality 1-µF capacitor" VCC–GND |
 | R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12.0 V; V_FB 0.985 / 1 / 1.015 V (SNVSAY8D p7) |
@@ -561,6 +562,7 @@ or a DNP part. The table says which items are closed.
 | S-13 | ~~TPS62162 EN at 12 V~~ **closed**: EN abs-max is VIN + 0.3 V (SLVSAM2E p5), so EN tied to VIN is within rating. | — | — |
 | S-14 | ~~VOUT_SNS ADC loading~~ **closed** (D-20): U13 OPA320 buffer, R47/C55 100 Ω / 1 nF, sample ≥ 24.5 cycles. VOUT_OVP: see the firmware ADC rules in §6. | — | — |
 | S-15 | ~~STM32G474 C_ADC~~ **closed**: 5 pF typ (DS12288 Rev 6 Table 66, p139); R_AIN limits from Table 67 (p141). | — | — |
-| S-16 | VOUT_SNS full scale vs VREF+: 21 V (V_set,max + 1 V) gives 3.18 V and 20 V gives 3.03 V at the pin. Both clip with a 2.5 V or 3.0 V VREF+ (R46 option, or the Nucleo's TL1431 if D-11 finds it). They fit only with VREF+ = VDDA = 3.3 V | R46 fit; VOUT_SNS ratio | After the D-11 measurement: if VREF+ < 3.3 V, rescale R11/R12 (e.g. ratio ≤ 0.119 for 2.5 V) and update the loop model's feedback gain. |
-| S-17 | Ratings at the TVS clamp: VIN reaches 53.3 V (D1 V_C at 11.3 A), above the 50 V rating of C2, C3–C8 and C40/C41. The surge rating of the EEU-FR1H221 and the Murata transient overvoltage limits were not read | C2, C3–C8, C40, C41 | Read the Panasonic surge voltage and Murata ratings; otherwise use 63 V electrolytic / 100 V ceramics. The FETs (60 V) keep 6.7 V margin before ringing (D-05 fallback: 80 V). |
-| S-18 | U13 (OPA320) drives 1 nF through 100 Ω; the OPA320 capacitive-load stability data were not read | U13, R47 | Read SBOS513F (cap-load / isolation-resistor guidance); raise R47 if needed, then rerun `vout_adc()`. |
+| S-16 | ~~VOUT_SNS full scale vs VREF+~~ **closed** (D-24): 90.9 k / 10 k, 24 V → 2.38 V, fits any VREF+ ≥ 2.5 V. Loop PM/GM unchanged within 0.4° / 0.1 dB. | — | — |
+| S-17 | ~~50 V capacitors at the 53.3 V clamp~~ **closed** (D-25): C3–C8, C40/C41 → 100 V; C2 → 63 V (no surge rating in the FR-A sheet). Middlebrook margin 26.5 dB. | — | — |
+| S-18 | ~~OPA320 into 1 nF via 100 Ω~~ **closed**: stable (SBOS513F p19 §7.3.8: ≈ 1 nF unaided, 10–20 Ω R_S suggested beyond). R47 stays 100 Ω. | — | — |
+| S-19 | DC-bias curve of C3225X7S2A475K200AB not read (TDK publishes it only as a graph, and the PDF renderer is missing); EEU-FR1J221L size, ESR and ripple row on FR-A p5 not read cleanly | C3–C8, C40/C41 count; C2 footprint | Read both graphs/rows visually. D.7 keeps ≥ 15 dB even with the ceramics at half the assumed C (test), so the count only matters for ripple. |

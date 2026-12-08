@@ -105,8 +105,8 @@ independent OCP path.
 
 | Position | Candidate | Values | Source | Verdict |
 |---|---|---|---|---|
-| Input bulk 220 µF ≥ 35 V, ESR 0.1–0.5 Ω | Panasonic EEU-FR1H221 (50 V) | ESR/Z ≈ 30 mΩ @100 kHz, 1.65 A ripple | distributor data only — **UNVERIFIED** against Panasonic sheet | Below the spec's 0.1 Ω window, but D.7 shows that is acceptable (see below); fit an $R_d$ footprint (0 Ω default) |
-| Input ceramics 6 × 4.7 µF 50 V X7R 1210 | Murata GRM32ER71H475KA88L | derating curve **UNVERIFIED** (model: 2 µF @24 V) | — | Primary pending curve check |
+| Input bulk 220 µF ≥ 35 V, ESR 0.1–0.5 Ω | Panasonic **EEU-FR1J221L (63 V)**, was EEU-FR1H221 (50 V) | FR-A sheet (28-Feb-20): no surge rating (p1); part on p5, row not read cleanly | — | D-25: rated ≥ 53.3 V clamp; fit an $R_d$ footprint (0 Ω default) |
+| Input ceramics 6 × 4.7 µF **100 V** X7S 1210 (also C40/C41) | TDK C3225X7S2A475K200AB (was Murata GRM32ER71H475KA88L, 50 V) | DC-bias graph **not read**; model kept at 2 µF @24 V (ASSUMPTION, S-19) | — | D-25 |
 | Output ceramics 4 × 10 µF 50 V X7R 1210 | Murata GRM32ER71H106KA12L | derating curve **UNVERIFIED** (model: 5 µF @20 V) | — | Primary pending curve check |
 | Output polymer 2 × 220 µF 35 V, 15 mΩ | — | **UNVERIFIED**: no part number with these values was found | — | **Open** |
 
