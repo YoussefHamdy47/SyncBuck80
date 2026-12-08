@@ -81,6 +81,7 @@ TARGET = {
     "NT1": (80.0, 44.0), "NT2": (80.0, 50.0), "NT3": (89.0, 62.0),
     "NT4": (57.5, 12.5), "NT5": (53.5, 12.5),
     "C17": (75, 55), "C18": (75, 58), "C19": (80, 58), "C20": (80, 55),
+    "R1": (55, 51),                      # in series with C2
     "C40": (63, 54), "C41": (63, 58),
     "C49": (36, 65), "C50": (40, 65), "C51": (32, 65),
     "C57": (62, 25), "C58": (62, 45), "C59": (88, 25),
@@ -276,7 +277,7 @@ def build(netlist):
                                  -(box(fps[r])[2] - box(fps[r])[0]) * (box(fps[r])[3] - box(fps[r])[1])))
     unfit = []
     for ref in rest:
-        region = REGION[comps[ref]["sheet"]]
+        region = (0, 0, W, H) if ref == "R1" else REGION[comps[ref]["sheet"]]
         target = TARGET.get(ref)
         if target is None:
             mine = {pin_net[k] for k in pin_net if k[0] == ref} - rails

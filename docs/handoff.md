@@ -9,8 +9,8 @@
   fields and DNP, grouped by block. Net classes and rules in `.kicad_pro`; `.kicad_dru`
   relaxes clearance to 0.15 mm at U1, U2, U10. `board.py` refuses a board with tracks;
   re-running it discards hand placement.
-- DRC: 0 errors, 0 schematic-parity issues, 339 unconnected (expected), 180 silkscreen
-  warnings (75 silk_overlap, 105 silk_over_copper; tidy silk after placement).
+- DRC: 0 errors, 0 schematic-parity issues, 339 unconnected (expected), 175 silkscreen
+  warnings (74 silk_overlap, 101 silk_over_copper; tidy silk after placement).
 - Render: `docs/figures/board-top.png`. Footprints checked (S-10), CN7-38 = PC0 confirmed,
   JP8/VREF+ written up (`nucleo-interface.md` §1a, §2), D-36 orientation.
 - Schematic untouched; `build.py` not run.
