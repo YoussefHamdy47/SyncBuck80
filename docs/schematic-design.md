@@ -128,7 +128,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss not on file, bounded by 2 Q_g,max / 10 V = 5.4 nF → ≥ 54 nF (**ASSUMPTION**) |
 | C62 | LM74800 VS decoupling, VS to GND | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C p3 (100 nF VS to GND); 100 V for the 53.3 V clamp |
 | C63 | Inrush dV/dt, Q4_GATE to GND | 47 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C Eq. 2 p16: dV/dt = I_HGATE / C = 0.83 / 1.17 / 1.60 V/ms; GND end **ASSUMPTION** (Fig. 9-3 is a drawing); no series R (optional, p16) |
-| R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 4.02 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 31.9 V (30.3–33.4 V), recovery 29.2 V |
+| R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
 | R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
 | NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |

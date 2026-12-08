@@ -672,3 +672,20 @@ ERC 0, the netlist test passes, and 136 tests pass.
 
 **Reverse if:** Q4 SOA fails at the fastest ramp (then raise C63), or a bench hot-plug
 shows OV chatter.
+
+### D-34 LM74800 OV cut-off moved above the 32 V firmware trip
+**Decision:** R56 = 3.74 k (was 4.02 k); R55 stays 100 k. Cut-off 34.1 V nominal,
+32.5–35.8 V worst case (threshold min/max, 1 % resistors); reconnect 31.3 V (typ).
+Supersedes the OV values in D-33.
+
+**Why:** the 32 V in the D-33 task was an error: 32 V is the MCU comparator trip (C-4),
+and U1 could act below it (30.3 V worst case). The window is now 32 V to the TVS minimum
+breakdown of 36.7 V, with 0.5 V and 0.9 V margin.
+
+**Where R55 senses:** R55 top is LM_SW, an internal switch to VSNS (SNOSD95C p3), and
+VSNS is on VIN_CD, the common drain: input side of Q4, board side of the ideal diode Q3.
+Board-side energy return therefore does reach it (through Q4 or its body diode). It cannot
+trip it: foldback ends at 30 V, 2.5 V below the worst-case threshold.
+
+**Open (datasheets not in `docs/datasheets/`):** S-2 (ISC060N06NM6 pin-out, V_GS(max),
+Q4 SOA) and the F1 part. The schematic is **not** frozen until both are closed.

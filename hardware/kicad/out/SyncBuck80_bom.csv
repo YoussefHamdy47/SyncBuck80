@@ -71,7 +71,7 @@
 "R50-R52","1.5k 0.1%","Resistor_SMD:R_0603_1608Metric","","D-27","3",""
 "R53","5m 2.5W 1%","Resistor_SMD:R_2512_6332Metric","Bourns CSS2H-2512K-5L00F","D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)","1",""
 "R55","100k 1%","Resistor_SMD:R_0603_1608Metric","","D-33: OV ladder top (SW to OV)","1",""
-"R56","4.02k 1%","Resistor_SMD:R_0603_1608Metric","","D-33: OV ladder bottom, cut-off 31.9 V","1",""
+"R56","3.74k 1%","Resistor_SMD:R_0603_1608Metric","","D-34: OV ladder bottom, cut-off 34.1 V (32.5-35.8 V)","1",""
 "R57","100k 1%","Resistor_SMD:R_0603_1608Metric","","D-33: UVLO ladder top (VS node)","1",""
 "R58","6.34k 1%","Resistor_SMD:R_0603_1608Metric","","D-33: UVLO ladder bottom, on 20.6 V / off 19.0 V","1",""
 "RT1-RT3","10k NTC","Resistor_SMD:R_0603_1608Metric","","part UNVERIFIED (B 3435 ASSUMPTION, S-12)","3",""

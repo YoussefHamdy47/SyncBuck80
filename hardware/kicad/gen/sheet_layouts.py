@@ -93,9 +93,9 @@ def input_protection(sh):
     L.label("VIN_CONN", 25, 50)
     f1r = L.hpart("F1", 33, 50)
     # D-33: Q3 (ideal diode, DGATE) and Q4 (load disconnect, HGATE), common drain VIN_CD
-    L.part("Q3", 68, 52, rot=90, mirror="y", lab="IR", dx=-4, dy=-5)
-    L.part("Q4", 84, 52, rot=90, lab="IR", dx=3, dy=-5)
-    L.part("U1", 76, 82, lab="IR", dx=13, dy=6)
+    L.part("Q3", 68, 52, rot=90, mirror="y", lab="IR", dx=-4, dy=-9)
+    L.part("Q4", 84, 52, rot=90, lab="IR", dx=-2, dy=-9)
+    L.part("U1", 76, 96, lab="IR", dx=16, dy=6)
     s3, d3, g3 = L.pin("Q3", "1"), L.pin("Q3", "5"), L.pin("Q3", "4")
     d4, s4, g4 = L.pin("Q4", "5"), L.pin("Q4", "1"), L.pin("Q4", "4")
     u = {n: L.pin("U1", n) for n in ("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12")}
@@ -112,42 +112,49 @@ def input_protection(sh):
     L.label("VIN_CD", 76, 50)
     L.wire(u["12"], (74, 50))                            # C
     L.wire(u["10"], (76, 50))                            # VS
-    L.wire(d3, (d3[0], 52))
-    L.cap_gnd("C62", d3[0], 52, lab="L")
-    c1b = L.vpart("C1", 78, 62, flip=True)
-    L.wire((78, 62), (78, 50))
-    L.wire((78, c1b), u["11"])
-    L.label("LM_VCAP", 78, c1b + 2)
-    L.wire(u["8"], (g4[0], 60), g4)                      # HGATE
-    L.label("Q4_GATE", g4[0], 66, 90)
-    L.wire((g4[0], 60), (81, 60))
-    L.cap_gnd("C63", 81, 60)
+    L.wire(u["11"], (u["11"][0], u["11"][1] - 2))        # CAP; C1 is drawn at the right
+    L.label("LM_VCAP", u["11"][0], u["11"][1] - 2, 90)
+    # U1 capacitors, drawn clear of the pin fan-out
+    L.label("VIN_CD", 112, 90, 90)
+    L.wire((112, 90), (112, 92))
+    c1b = L.vpart("C1", 112, 92, flip=True)
+    L.wire((112, c1b), (112, c1b + 2))
+    L.label("LM_VCAP", 112, c1b + 2, 270)
+    L.label("VIN_CD", 132, 90, 90)
+    L.wire((132, 90), (132, 92))
+    L.cap_gnd("C62", 132, 92)
+    L.label("Q4_GATE", 152, 90, 90)
+    L.wire((152, 90), (152, 92))
+    L.cap_gnd("C63", 152, 92)
+    L.wire(u["8"], g4)                                   # HGATE
+    L.label("Q4_GATE", g4[0], 70, 90)
     L.wire(u["9"], s4)                                   # OUT
+    L.label("VIN_RP", s4[0], 70, 90)
     # UVLO ladder from VIN_CD, OV ladder from SW (D-33)
-    L.wire((52, 68), (52, 70))
-    L.label("VIN_CD", 52, 68, 90)
-    r57b = L.vpart("R57", 52, 70, lab="L")
-    L.wire(u["6"], (52, r57b), (52, r57b + 2))
-    L.label("LM_EN", 56, r57b)
-    L.cap_gnd("R58", 52, r57b + 2, lab="L")
-    L.wire(u["3"], (56, u["3"][1]))
-    L.label("VIN_CD", 56, u["3"][1], 180)
-    L.wire(u["4"], (56, u["4"][1]))
-    L.label("LM_SW", 58, u["4"][1])
-    r55b = L.vpart("R55", 56, u["4"][1], lab="L")
-    L.wire(u["5"], (58, u["5"][1]), (58, r55b), (56, r55b), (56, r55b + 2))
-    L.label("LM_OV", 58, r55b - 1)
-    L.cap_gnd("R56", 56, r55b + 2, lab="L")
+    y6, y3, y4, y5 = (u[n][1] for n in ("6", "3", "4", "5"))
+    L.wire((36, y6 - 8), (36, y6 - 6))
+    L.label("VIN_CD", 36, y6 - 8, 90)
+    r57b = L.vpart("R57", 36, y6 - 6, lab="L")
+    L.wire(u["6"], (36, r57b), (36, r57b + 2))
+    L.label("LM_EN", 42, r57b)
+    L.cap_gnd("R58", 36, r57b + 2, lab="L")
+    L.wire(u["3"], (56, y3))
+    L.label("VIN_CD", 56, y3, 180)
+    L.wire(u["4"], (48, y4))
+    L.label("LM_SW", 50, y4)
+    r55b = L.vpart("R55", 48, y4, lab="L")
+    L.wire(u["5"], (58, y5), (58, r55b), (48, r55b), (48, r55b + 2))
+    L.label("LM_OV", 50, r55b)
+    L.cap_gnd("R56", 48, r55b + 2, lab="L")
     ug = u["7"]
     L.wire(ug, (ug[0], ug[1] + 4), (ug[0] - 4, ug[1] + 4))
     L.power("GND", ug[0], ug[1] + 4)
     L.flag("GND", ug[0] - 4, ug[1] + 4)
-    L.wire(s4, (90, 50), (94, 50))
-    L.label("VIN_RP", 90, 50, 90)
-    r53 = L.hpart("R53", 94, 50)
-    L.wire((r53, 50), (104, 50), (118, 50), (124, 50), (136, 50))
+    L.wire(s4, (92, 50), (96, 50))
+    r53 = L.hpart("R53", 96, 50)
+    L.wire((r53, 50), (108, 50), (118, 50), (124, 50), (136, 50))
     # Kelvin taps: net ties at R53's pads (D-30)
-    for ref, x, end, y, net in (("NT4", 90, 94, 57, "ISNS_IN_P"), ("NT5", 104, 108, 57, "ISNS_IN_N")):
+    for ref, x, end, y, net in (("NT4", 92, 96, 57, "ISNS_IN_P"), ("NT5", 108, 112, 57, "ISNS_IN_N")):
         L.wire((x, 50), (x, 52))
         L.part(ref, x, 54, rot=270, lab="L" if ref == "NT4" else "R")
         L.wire((x, 56), (x, y), (end, y))
@@ -168,7 +175,7 @@ def input_protection(sh):
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
            f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge\n"
-           f"R53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)", 20, 108)
+           f"R53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)", 20, 128)
     return L
 
 

@@ -240,14 +240,13 @@ class Design:
     lm_i_hgate: tuple = (39e-6, 55e-6, 75e-6) # HGATE source current min/typ/max, p6
     lm_i_leak_max: float = 200e-9             # OV and EN/UVLO input leakage max, p5-6
     r_ov_top: float = 100e3                   # R55
-    r_ov_bot: float = 4.02e3                  # R56
+    r_ov_bot: float = 3.74e3                  # R56 (D-34)
     r_uv_top: float = 100e3                   # R57
     r_uv_bot: float = 6.34e3                  # R58
     c_dvdt: float = 47e-9                     # C63
     c_lm_cap: float = 220e-9                  # C1, CAP to VS
     vin_uvlo_rise: float = 20.5               # spec 2.1 input UVLO rising / falling
     vin_uvlo_fall: float = 19.5
-    vin_ov_cut: float = 32.0                  # spec 9.4 input-OV trip
     r53_p_rated: float = 2.5                  # CSS2H continuous power, REV 01/26 p1 (no pulse curve on file)
     # --- external ADC reference (D-26): REF35250 -> R46 -> Nucleo VREF+ ---
     adc_ref_external: bool = False    # D.6 uses ref_tc_ext / div_tc_ext when True

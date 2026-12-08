@@ -200,9 +200,9 @@ def test_voltage_loop_after_rescale(p, r, vout):
 
 def test_lm74800_d33(p):
     r = sc.lm74800(p)
-    assert r["ov"] == pytest.approx(p.vin_ov_cut, abs=0.3)                  # 32 V cut-off
-    assert p.vin_max + 1.0 < r["ov_lo"] and r["ov_hi"] < p.v_tvs_br_min       # never in band, below the TVS
-    assert r["ov_fall"] > p.vin_max                                         # recovers above 28 V
+    assert p.v_ovp_hw < r["ov_lo"]                                          # D-34: above the 32 V firmware trip
+    assert p.v_fold_end < r["ov_lo"] and r["ov_hi"] < p.v_tvs_br_min          # energy return never trips it; below the TVS
+    assert p.vin_max < r["ov_fall"] < r["ov_lo"]                            # hysteresis, reconnects above 28 V
     assert r["uv"] == pytest.approx(p.vin_uvlo_rise, abs=0.3)
     assert r["uv_hi"] < p.vin_min                                          # always on at 22 V
     assert r["uv_fall"] < p.vin_uvlo_fall                                  # firmware UVLO acts first

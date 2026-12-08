@@ -115,7 +115,7 @@ input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 
     C("C63", "47n 100V X7R", C0805, "Q4_GATE", "GND",
       status="D-33: CdVdT, HGATE ramp 55 uA / 47 nF (SNOSD95C Eq. 2 p16); GND end ASSUMPTION (Fig. 9-3 not readable as text)"),
     R("R55", "100k 1%", R0603, "LM_SW", "LM_OV", status="D-33: OV ladder top (SW to OV)"),
-    R("R56", "4.02k 1%", R0603, "LM_OV", "GND", status="D-33: OV ladder bottom, cut-off 31.9 V"),
+    R("R56", "3.74k 1%", R0603, "LM_OV", "GND", status="D-34: OV ladder bottom, cut-off 34.1 V (32.5-35.8 V)"),
     R("R57", "100k 1%", R0603, "VIN_CD", "LM_EN", status="D-33: UVLO ladder top (VS node)"),
     R("R58", "6.34k 1%", R0603, "LM_EN", "GND", status="D-33: UVLO ladder bottom, on 20.6 V / off 19.0 V"),
     R("R53", "5m 2.5W 1%", R2512, "VIN_RP", "VIN", mpn="Bourns CSS2H-2512K-5L00F",

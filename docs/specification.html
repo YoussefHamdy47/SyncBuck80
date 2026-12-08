@@ -73,7 +73,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
       <tr><td><b>Owner</b></td><td>Youssef Hamdy</td></tr>
       <tr><td><b>Purpose</b></td><td>Portfolio project for power-electronics / PCB internship applications</td></tr>
       <tr><td><b>Background used</b></td><td>Power Electronics 1 (diodes, transistors, thyristors, rectifiers, DC-DC converters); Microprocessors</td></tr>
-      <tr><td><b>Document status</b></td><td>Rev 1.3 · 8 December 2026 · Phase 2e control changes applied (see Revision history) · design targets, not measured results</td></tr>
+      <tr><td><b>Document status</b></td><td>Rev 1.4 · 8 December 2026 · input-voltage ladder updated (see Revision history) · design targets, not measured results</td></tr>
     </table>
     <p class="small">All component values and part families are starting points derived from the calculations in this document. Before ordering, confirm every number against the exact datasheet, current stock, and the fabricator's capabilities. Values marked "target" are goals to be measured, not results.</p>
   </div>
@@ -82,7 +82,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <!-- ============================ TOC ============================ -->
 <h2 style="margin-top:0">Contents</h2>
 <div class="toc">
-  <div>Revision history (Rev 1.1 to 1.3 changes)</div>
+  <div>Revision history (Rev 1.1 to 1.4 changes)</div>
   <div>1. Project overview and goals</div>
   <div>2. Specification</div>
   <div>3. System architecture</div>
@@ -119,6 +119,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>1.1</td><td>7 Dec 2026</td><td>Design review. Changes C-1 to C-10 below; the calculations behind them are in Appendix D.</td></tr>
   <tr><td>1.2</td><td>8 Dec 2026</td><td>Phase 1 check. "Verify" values replaced by datasheet figures and verified errors corrected: E-1 to E-9 below. Derivations: docs/calculations.md.</td></tr>
   <tr><td>1.3</td><td>8 Dec 2026</td><td>Phase 2e. Current limiting restructured and a loop-model error corrected: E-10 and E-11 below (D-32). Derivations: docs/calculations.md §6 (time-domain simulation).</td></tr>
+  <tr><td>1.4</td><td>8 Dec 2026</td><td>Input-voltage ladder (D.1): added the hardware disconnect of the input-protection controller, ≈ 34.1 V (32.5 to 35.8 V worst case), above the 32 V comparator trip and below the TVS minimum breakdown (D-34).</td></tr>
 </table>
 <table>
   <tr><th>#</th><th>Change in Rev 1.1</th><th>Why</th><th>Sections</th></tr>
@@ -1031,6 +1032,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>Energy-return foldback (start → zero)</td><td class="num">29 → 30</td></tr>
   <tr><td>Firmware input OVP (restart below 30 V)</td><td class="num">31</td></tr>
   <tr><td>Hardware input-OV trip</td><td class="num">32</td></tr>
+  <tr><td>Input disconnect, LM74800 OV (worst case 32.5 → 35.8; reconnects ≈ 31.3)</td><td class="num">≈ 34.1</td></tr>
   <tr><td>TVS minimum breakdown (SMBJ33A class)</td><td class="num">≈ 36.7</td></tr>
   <tr><td>TVS clamp at rated pulse current</td><td class="num">≈ 53</td></tr>
   <tr><td>FET V<sub>DS</sub> rating</td><td class="num">60</td></tr>

@@ -1,5 +1,23 @@
 # Hand-off note
 
+## 2026-12-08 — D-34: OV cut-off re-picked (partial; schematic NOT frozen)
+
+**What changed**
+- R56 = 3.74 k: U1 cut-off 34.1 V (32.5–35.8 V), reconnect 31.3 V. R55 senses VIN_CD
+  (through SW / VSNS). Energy return reaches it but cannot trip it (30 V vs 32.5 V).
+- Spec Rev 1.4 (D.1 ladder), ladder table in `calculations.md`, D-34.
+- Input-protection sheet re-laid out (C1, C62, C63 drawn apart on labels). Left: the U1
+  symbol's pin names A and EN/UVLO touch.
+- Schematic regenerated, ERC 0. The notebook was not rebuilt.
+
+**Blocked: put these in `docs/datasheets/`**
+- `isc060n06nm6.pdf`: S-2 pin-out, V_GS(max) vs the LM74800 gate drive, Q4 SOA for the
+  inrush in `lm74800()` (stop and report if margin < 2x; Opus).
+- The fuse datasheet: F1 (≥ 5 A, ≥ 63 V DC, breaking capacity, I²t) and its footprint.
+
+**Next:** close both, regenerate, then freeze (`build.py` must not run after that).
+**Model: Opus 5.5 · Effort: high · New chat: yes**, because the SOA check reaches the board.
+
 ## 2026-12-08 — D-33: LM74800-Q1 input protection (Phase 2e part 3, done)
 
 **What changed**

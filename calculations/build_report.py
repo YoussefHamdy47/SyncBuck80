@@ -159,6 +159,9 @@ def compute():
     v["d1_b28"] = u(rv.d1_buffer_energy(d, 28), 1e3)
     v["d1_drain"] = u(rv.d1_drain_time_bound(d, e), 1e3)
     v["d1_slew"] = u(rv.d1_slew_at_ineg(d), 1e-3)
+    lm = sc.lm74800(primary_parts())
+    for key, name in (("ov_lo", "ov_lo"), ("ov", "ov_nom"), ("ov_hi", "ov_hi"), ("ov_fall", "ov_fall")):
+        v[name] = g(lm[key], 3)
     sims = {}
     for v0 in (24.0, 28.0):
         for fb in (True, False):
@@ -686,7 +689,23 @@ Buffer energy between $V_0$ and 29 V: $\tfrac12 C_{in}(29^2 - V_0^2)$ = «d1_b24
 | 28 V | no (−4 A) | «d1_pk28n» V | — |
 
 **Finding:** with foldback, $V_{in}$ is held just under 30 V. That is below the 31 V firmware
-OVP, so the ladder in §2.1 holds. The step completes within the 200 ms target
+OVP, so the ladder in §2.1 holds.
+
+**Input-voltage ladder** (D-34):
+
+| Level | V |
+|---|---|
+| Maximum operating input | 28 |
+| Energy-return foldback | 29 → 30 |
+| Firmware input OVP | 31 |
+| MCU comparator trip (COMP7) | 32 |
+| U1 disconnect, R55/R56 (worst low / nominal / worst high) | «ov_lo» / «ov_nom» / «ov_hi» |
+| U1 reconnect (typ) | «ov_fall» |
+| TVS minimum breakdown | 36.7 |
+
+U1 senses VIN_CD (SW taps VSNS), which board-side energy return reaches through Q4. Its
+worst-case low stays above the 30 V foldback end.
+ The step completes within the 200 ms target
 (T-19). Without foldback, the model reproduces the spec's ≈36 / 39 V (slightly lower
 because of losses).
 
