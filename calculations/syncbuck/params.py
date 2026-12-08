@@ -180,9 +180,12 @@ class Design:
     r_ovthr_top: float = 13e3         # 22 V OVP threshold divider from 3.3 V, 0.1 %
     r_ovthr_bot: float = 20e3
     v_ovp_fixed: float = 22.0
-    r_vin_top: float = 160e3          # VIN_SNS divider (MCU COMP7 input-OV, feed-forward)
-    r_vin_bot: float = 10e3
-    c_vin_filt: float = 1e-9
+    r_vin_top: float = 16e3           # VIN_SNS divider (MCU COMP7 input-OV, feed-forward)
+    r_vin_bot: float = 1e3            # 941 Ohm Thevenin into the SAR ADC
+    c_vin_filt: float = 22e-9         # pin reservoir >= C_sh * 2^N (1 LSB charge-share error)
+    adc_c_sh: float = 5e-12           # UNVERIFIED: STM32G474 ADC sample-and-hold C (DS12288 ADC table)
+    v_adc_ref_ext: float = 3.0        # REF35300 option (C-7)
+    f_vin_sample_max: float = 5e3     # VIN_SNS conversion rate limit (firmware), lets the 22 nF recover
     v_mcu_abs: float = 3.3            # keep MCU analog pins at or below the logic rail
     rg_on: float = 4.7                # gate resistors (spec 4.6)
     rg_off: float = 1.0               # in series with a Schottky across rg_on
@@ -192,12 +195,25 @@ class Design:
     r_por: float = 100e3              # power-on preset delay on POR_N (from TPS62162 PG)
     c_por: float = 100e-9
     r_ntc_fix: float = 10e3           # NTC divider fixed resistor, 0.1 %
+    v_ih_frac: float = 0.65           # ASSUMPTION: LVC V_IH as a fraction of VCC
+    # --- OCP trip tolerance stack (schematic.trip_tolerance_stack) ---
+    rail_tol: float = 0.04            # TPS62162 +4 % max, power-save mode (SLVSAM2E p6)
+    r_tol_precision: float = 0.001    # 0.1 % divider resistors
+    cmp_vos: float = 4e-3             # TLV3201 VIO max, -40..125 C (SBOS561C p5)
+    cmp_hyst: float = 1.2e-3          # TLV3201 input hysteresis typ (SBOS561C p5)
+    buf_vos: float = 150e-6           # OPA320 VOS max (SBOS513F p7)
+    csa_gain_err: float = 0.00015     # INA296 gain error max (SBOSA04D p5-6)
+    shunt_tol: float = 0.01           # UNVERIFIED: CSS2H-2512K-5L00F 'F' suffix = 1 %
     aux12_v: float = 12.0
-    aux12_fsw: float = 400e3          # LMR36015 400 kHz variant (ordering code UNVERIFIED)
-    aux12_v_fb: float = 1.0           # UNVERIFIED: LMR36015 FB reference, read SNVSB49D
+    aux12_fsw: float = 2.1e6          # LMR36015FSCQRNXRQ1 (SNVSAY8D p4), D-17
+    aux12_fsw_max: float = 2.35e6     # FOSC max, SNVSAY8D p8
+    aux12_fsw_min: float = 1.95e6     # FOSC min, SNVSAY8D p8
+    aux12_ss_span: float = 0.04       # spread spectrum +-4 %, SNVSAY8D p9
+    aux12_ton_min: float = 83e-9      # tON-MIN max, SNVSAY8D p8
+    aux12_v_fb: float = 1.0           # VFB 0.985 / 1 / 1.015 V, SNVSAY8D p7
     aux12_r_fb_bot: float = 10e3
     aux12_r_fb_top: float = 110e3
-    aux12_L: float = 33e-6
+    aux12_L: float = 6.8e-6
     aux12_i_rated: float = 1.5        # LMR36015 rated output current (shortlist)
     aux12_ripple_frac: float = 0.30   # inductor ripple target vs rated current
 
@@ -236,6 +252,8 @@ def primary_parts() -> Design:
                   "a second 2G08 ORs the active-low faults into PRE)",
         "driver": "TI UCC27282, SNVSAQ5B p6: HI/LI to output 16/30 ns; EN-to-off 1.5 us (p5) "
                   "-> EN is NOT used in the fast path",
+        "trip_tol": "6 % >= worst-case stack of rail, dividers, offsets, gain and shunt "
+                    "(schematic.trip_tolerance_stack); the spec assumed 3 %",
         "ref_tc_int": "STM32G474 DS12288 Rev 6 Table 20 p87: VREFINT TCoeff 30 typ / 50 max ppm/C",
     }
     chain = (
@@ -258,6 +276,7 @@ def primary_parts() -> Design:
         csa_bw=1.1e6, csa_vos=10e-6, csa_headroom=0.2,
         ocp_chain=chain,
         shunt_tc=75e-6,
+        trip_tol=0.06,                 # covers schematic.trip_tolerance_stack() (5.8 %)
         ref_tc_int=50e-6,
         notes=notes,
     )

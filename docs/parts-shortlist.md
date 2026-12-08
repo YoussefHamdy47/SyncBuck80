@@ -120,16 +120,18 @@ upper limit (≈ 1.6 Ω, e.g. a cold electrolytic) is the one to respect.
 
 | Function | Part | Values | Source | Verdict |
 |---|---|---|---|---|
-| TVS | **Bourns SMBJ33A** | VWM 33 V; VBR 36.7 / 40.6 V @1 mA; IR 1 µA; VC 53.3 V @11.3 A | REV 09/20 p2 | **Primary** |
+| TVS | **Bourns SMBJ33CA** (bidirectional; D-16) | VWM 33 V; VBR 36.7 / 40.6 V @1 mA; IR 1 µA; VC 53.3 V @11.3 A (same row as SMBJ33A) | REV 09/20 p2 | **Primary** |
+| TVS | Bourns SMBJ33A (unidirectional) | same values | REV 09/20 p2 | Replaced: a reversed input would blow F1 |
 | Ideal-diode controller | **TI LM74700-Q1** | 3.2–65 V operating, −65 V reverse | SNOSD17G | **Primary** |
 
 ## 10. Auxiliary supplies
 
 | Function | Part | Values | Source | Verdict |
 |---|---|---|---|---|
-| 24 V → 12 V (driver VDD) | **TI LMR36015** | 4.2–60 V in, 1.5 A, 400 kHz / 1 MHz | SNVSB49D | **Primary** |
+| 24 V → 12 V (driver VDD) | **TI LMR36015FSCQRNXRQ1** (LMR36015-Q1, D-17) | 2.1 MHz (1.95–2.35), ±4 % spread spectrum, FPWM, t_ON-MIN 55 / 83 ns, V_FB 0.985 / 1 / 1.015 V | SNVSAY8D p4, p7–9 | **Primary** |
+| 24 V → 12 V | TI LMR36015 (non-Q1) | 400 kHz / 1 MHz only, no SYNC pin | SNVSB49D p3–4 | Replaced: both frequencies are 200 kHz harmonics |
 | 24 V → 12 V | TI LM5164 | 100 V in, 1 A, COT up to 1 MHz | SNVSAU4D | Alternate (more headroom on input) |
-| 12 V → 3.3/5 V | TI TPS62160 | 3–17 V in, 1 A | SLVSAM2E | **Primary** |
+| 12 V → 3.3 V | **TI TPS62162** (fixed 3.3 V, DSG; D-15) | 3–17 V in, 1 A; VOUT ±3 % PWM, −3.5 / +4 % power save; PG 92 / 95 / 98 % rising | SLVSAM2E p4, p6, p10 | **Primary** |
 
 ## 11. Voltage reference (external ADC reference, C-7)
 
@@ -182,6 +184,12 @@ chosen for Rev A; pin numbers differ between packages.
 | LMR36015 | SNVSB49D | RNX VQFN-HR-12 (only package on p4) | p4 | package not set before |
 | TPS62162 (3.3 V fixed TPS6216x) | SLVSAM2E | DSG WSON-8 (fixed 3.3 V exists in DSG only, p4) | p4 | shortlist named TPS62160 (adjustable); Rev A uses the fixed 3.3 V TPS62162 |
 | REF35300 | SNAS809C | DBV SOT-23-6 (YBH WCSP differs) | p3 | yes (SOT-23) |
+| LMR36015-Q1 (FSCQ, 2.1 MHz) | SNVSAY8D | RNX VQFN-HR-12 | p5 (same pin-out as LMR36015) | D-17 |
+| SMBJ33CA | Bourns SMBJ REV 09/20 | SMB (DO-214AA) | p2 (electrical table) | D-16 |
+
+Other values read for the Rev A checks: TPS62162 accuracy and PG (SLVSAM2E p6, p10),
+TLV3201 V_IO 3 / 4 mV and hysteresis 1.2 mV (SBOS561C p5), OPA320 V_OS 150 µV (SBOS513F
+p7), LMR36015-Q1 oscillator, t_ON-MIN, spread spectrum and V_FB (SNVSAY8D p7–9).
 
 Values taken from these pages: UCC27282 HB 0.1 µF typ, VDD 1 µF typ, EN 1 nF filter (p3);
 LMR36015 BOOT 100 nF, VCC 1 µF (p4).

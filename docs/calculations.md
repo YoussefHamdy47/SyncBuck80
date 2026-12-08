@@ -317,7 +317,7 @@ then turns off through its normal input path, $t_{DHFF}$ 30 ns max (p6). Primary
 | FET turn-off | 30 | gate discharge (spec value) |
 | **Total** | **491** | |
 
-→ $t$ = 0.491 µs, $I_{pk}$ = 6.7 A. The HRTIM also gets the fault on FLT1
+→ $t$ = 0.491 µs, $I_{pk}$ = 6.88 A. The HRTIM also gets the fault on FLT1
 (9/20 ns typ/max, DS12288 Table 60 p135) as a second, independent turn-off path.
 
 ![D.2](../results/phase1/07_D2_ocp_delay.svg)

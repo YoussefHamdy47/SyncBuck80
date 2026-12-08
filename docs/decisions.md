@@ -189,3 +189,54 @@ on the logic rail. SLVSAM2E p4 lists the fixed 3.3 V version in DSG (WSON-8) onl
 
 **Reverse if:** the DSG package is unavailable; then use the TPS62160 in DGK with a
 divider.
+
+### D-16 Bidirectional TVS SMBJ33CA before the ideal-diode FET
+**Decision:** fit the Bourns SMBJ33CA instead of the SMBJ33A, in the same position
+(after F1, before Q3).
+
+**Why:** a reversed input must not blow the fuse. At −28 V, the unidirectional part
+conducts forward; the bidirectional part blocks up to V_WM = 33 V in both directions.
+The forward data is the same row of Bourns SMBJ REV 09/20 p2: V_BR 36.7 / 40.6 V and
+V_C 53.3 V at 11.3 A. The clamp and the D.3 ladder are unchanged.
+
+**Reverse if:** a reverse transient beyond −36.7 V is expected. The TVS then clamps it
+before Q3, which is the intended behaviour.
+
+### D-17 12 V aux: LMR36015-Q1 at 2.1 MHz (LMR36015FSCQRNXRQ1)
+**Decision:** use the adjustable 2.1 MHz LMR36015-Q1 variant, with spread spectrum and
+FPWM, and a 6.8 µH inductor.
+
+**Why:**
+
+* **The plain LMR36015 is ruled out.** It comes only in 400 kHz (2 × 200 kHz) and
+  1 MHz (5 × 200 kHz) versions (SNVSB49D p3). It has no SYNC pin, so syncing it to
+  400 kHz is impossible.
+* **The 2.1 MHz centre sits between harmonics.** It is 10.5 × 200 kHz, and the ±4 %
+  spread band clears the 10th and 11th harmonics by 16 kHz (SNVSAY8D p4, p9).
+* **Minimum on-time holds at the TVS clamp.** At 53.3 V in, the worst-case 2.444 MHz
+  (oscillator max 2.35 MHz, p8, plus 4 % spread) gives a 92 ns on-time, above
+  t_ON-MIN = 83 ns max (p8).
+* **Feedback reference is verified:** V_FB is 1.0 V ±1.5 % (p7), so 110 k / 10 k gives
+  12.0 V.
+
+**Limit:** the oscillator tolerance (1.95–2.35 MHz) can move the band onto the 2.0 or
+2.4 MHz harmonic. Spread spectrum then sweeps across it rather than producing a
+stationary beat.
+
+**Reverse if:** T-05 or a later bench test shows aux noise in the current or voltage
+sense. In that case, move to a part with a SYNC input.
+
+### D-18 OCP trip tolerance budget 6 %, not 3 %
+**Decision:** `primary_parts()` budgets `trip_tol` = 6 %, which covers the computed
+worst-case stack `schematic.trip_tolerance_stack()`: 6.35 A against 5.98 A nominal.
+The D.2 peak becomes 6.88 A instead of 6.70 A.
+
+**Why:**
+
+* VTRIP and CSA_REF are both divided from +3V3, so the TPS62162 tolerance
+  (+4 % in power-save mode, SLVSAM2E p6) scales the trip directly.
+* The shunt adds 1.45 %, and the offsets and dividers add 0.5 %.
+* The peak still meets the 8 A requirement and the 16.7 A Isat.
+
+**Reverse if:** the threshold dividers are fed from the REF35300 (open item S-7). The
+worst trip then becomes 6.11 A and the budget can return to ≈ 2 %.

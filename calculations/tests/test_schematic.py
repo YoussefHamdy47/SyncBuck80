@@ -34,7 +34,7 @@ def test_isns_rc_small_vs_csa_lag(p):
 
 def test_ocp_peak_with_fault_or_gate(p):
     assert rv.d2_total_delay(p) == approx(0.491e-6, abs=0.002e-6)
-    assert sc.ocp_peak_revA(p) == approx(6.70, abs=0.01)
+    assert sc.ocp_peak_revA(p) == approx(6.88, abs=0.01)            # with trip_tol 6 %
     assert sc.ocp_peak_revA(p) < p.isat
     assert sc.ocp_peak_revA(p) < 8.0                                 # spec saturation requirement
 
@@ -46,11 +46,48 @@ def test_fixed_ovp(p):
     assert p.v_ovp_fixed * o["ratio"] < p.v_logic
 
 
+def test_trip_tolerance_stack(p):
+    t = sc.trip_tolerance_stack(p)
+    assert t["i_max"] == approx(6.35, abs=0.01)
+    assert t["parts"]["rail"] > 0.5 * t["rel"]                      # the rail dominates
+    assert p.i_trip * (1 + p.trip_tol) >= t["i_max"]                 # D.2 budget covers it
+    assert sc.ocp_peak_tolerance(p) == approx(6.87, abs=0.01)
+    assert sc.ocp_peak_tolerance(p) < 8.0
+    ext = sc.trip_tolerance_stack(p.with_(rail_tol=0.0005))          # REF35300-derived option
+    assert ext["i_max"] == approx(6.11, abs=0.01)
+
+
+def test_vin_adc_source(p):
+    v = sc.vin_sense(p)
+    a = sc.vin_adc(p)
+    assert v["r_th"] == approx(941, abs=1)
+    assert a["charge_share_lsb"] < 1.0                               # 22 nF reservoir
+    assert a["dc_error_lsb"] < 0.5
+    assert a["recovers"]                                             # 5 tau < 1 / 5 kHz
+    assert v["vin_fs_ext_ref"] == approx(51.0)                       # 3.0 V VREF full scale
+    assert v["v_at_tvs_clamp"] > p.v_adc_ref_ext                     # clips at 53.3 V ...
+    assert v["v_at_tvs_clamp"] <= p.v_mcu_abs                        # ... but the pin is safe
+
+
+def test_por_needs_pg_for_slow_ramps(p):
+    assert sc.por_rc_only_max_ramp(p) == approx(26.6e-3, rel=0.01)
+    assert sc.por_rc_only_frac(p, 100e-3) > p.v_ih_frac              # RC alone would fail
+
+
+def test_aux12_2mhz_variant(p):
+    a = sc.aux12(p)
+    assert a["harmonic_nominal"] == approx(10.5)
+    assert sc.harmonic_clearance(*a["band_nominal"], p.fs) == approx(16e3)
+    assert sc.harmonic_clearance(*a["band_worst"], p.fs) < 0          # tolerance can hit one
+    assert a["t_on_at_clamp"] > p.aux12_ton_min                      # 92 ns > 83 ns at 53.3 V
+    assert a["l_target"] == approx(7.26e-6, rel=0.01)
+
+
 def test_vin_sense_range(p):
     v = sc.vin_sense(p)
     assert v["v_at_hw_trip"] < 0.9 * p.v_logic                       # 32 V trip inside ADC range
     assert v["v_at_tvs_clamp"] <= p.v_mcu_abs                        # no injection at TVS clamp
-    assert v["f_pole"] > 10e3                                        # fast enough for feed-forward
+    assert v["f_pole"] > p.f_vin_sample_max                          # 7.7 kHz, tau 21 us (input events are ms)
 
 
 def test_bootstrap_and_vdd(p):

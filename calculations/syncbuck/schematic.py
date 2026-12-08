@@ -67,6 +67,35 @@ def isns_tau(d: Design) -> float:
     return d.r_isns * d.c_isns
 
 
+def trip_tolerance_stack(d: Design) -> dict:
+    """Worst-case high OCP trip current from the Rev A threshold circuit.
+
+    I_trip = (V_trip - V_ref) / (G R_sh).  Both dividers hang on +3V3, so the rail
+    tolerance scales the difference directly.  Offsets add to the difference;
+    gain error and a low shunt divide it.
+    """
+    k = d.csa_gain * d.r_shunt
+    v_ref, v_trip = csa_ref(d), divider(d.v_logic, d.r_trip_top, d.r_trip_bot)
+    dv = v_trip - v_ref
+    kt = d.r_trip_bot / (d.r_trip_top + d.r_trip_bot)
+    kr = d.r_ref_bot / (d.r_ref_top + d.r_ref_bot)
+    e_div = d.v_logic * (kt * (1 - kt) + kr * (1 - kr)) * 2 * d.r_tol_precision
+    e_off = d.cmp_vos + d.cmp_hyst / 2 + d.buf_vos + d.csa_vos * d.csa_gain
+    shunt_low = d.shunt_tol + d.shunt_tc * d.shunt_rise
+    i_nom = dv / k
+    i_max = (dv * (1 + d.rail_tol) + e_div + e_off) / (k * (1 - d.csa_gain_err) * (1 - shunt_low))
+    return dict(i_nom=i_nom, i_max=i_max, rel=i_max / i_nom - 1,
+                rel_vs_target=i_max / d.i_trip - 1,
+                parts=dict(rail=d.rail_tol, dividers=e_div / dv, offsets=e_off / dv,
+                           gain=d.csa_gain_err, shunt=shunt_low))
+
+
+def ocp_peak_tolerance(d: Design) -> float:
+    """D.2 peak from the computed worst trip (not the trip_tol budget)."""
+    _, didt, _ = rv.d2_worst_peak(d)
+    return trip_tolerance_stack(d)["i_max"] + didt * rv.d2_total_delay(d)
+
+
 def ocp_peak_revA(d: Design) -> float:
     """D.2 worst-case peak with the Rev A chain (fault-OR gate included)."""
     return rv.d2_worst_peak(d)[0]
@@ -89,7 +118,8 @@ def ovp_fixed(d: Design) -> dict:
 def vin_sense(d: Design) -> dict:
     k = d.r_vin_bot / (d.r_vin_top + d.r_vin_bot)
     r_th = r_parallel(d.r_vin_top, d.r_vin_bot)
-    return dict(ratio=k,
+    return dict(ratio=k, r_th=r_th,
+                vin_fs_ext_ref=d.v_adc_ref_ext / k,       # 3.0 V VREF: ADC clips above this
                 v_at_hw_trip=d.v_ovp_hw * k,          # COMP7 threshold (DAC)
                 v_at_fw_trip=d.v_ovp_fw * k,
                 v_at_tvs_br_min=d.v_tvs_br_min * k,
@@ -97,6 +127,32 @@ def vin_sense(d: Design) -> dict:
                 vin_at_rail=d.v_mcu_abs / k,
                 i_inj_at_clamp=(d.v_tvs_clamp - d.v_mcu_abs) / d.r_vin_top,
                 f_pole=1.0 / (TWO_PI * r_th * d.c_vin_filt))
+
+
+def adc_source(d: Design, r_th: float, c_pin: float, f_sample: float, v_step: float = None,
+               bits: int = None) -> dict:
+    """SAR-ADC loading of an RC-filtered divider tap.
+
+    charge_share: kick when the sample cap (left at another channel's voltage,
+    worst a full-scale step) connects to the pin reservoir; it is the error if
+    the sampling time is short compared with r_th * c_pin.
+    dc_error: average current C_sh * V_step * f_sample through r_th.
+    """
+    v_step = d.v_adc_ref_ext if v_step is None else v_step
+    bits = d.adc_bits if bits is None else bits
+    lsb = d.v_adc_ref_ext / 2 ** bits
+    share = v_step * d.adc_c_sh / (c_pin + d.adc_c_sh)
+    dc = d.adc_c_sh * v_step * f_sample * r_th
+    tau = r_th * (c_pin + d.adc_c_sh)
+    t_s_no_cap = r_th * d.adc_c_sh * np.log(2 ** (bits + 1))
+    return dict(lsb=lsb, charge_share=share, charge_share_lsb=share / lsb,
+                dc_error=dc, dc_error_lsb=dc / lsb, tau=tau,
+                recovers=5 * tau < 1.0 / f_sample, t_s_without_pin_cap=t_s_no_cap)
+
+
+def vin_adc(d: Design) -> dict:
+    v = vin_sense(d)
+    return adc_source(d, v["r_th"], d.c_vin_filt, d.f_vin_sample_max)
 
 
 # -------------------------------------------------------------- gate drive
@@ -120,8 +176,21 @@ def snubber_r(d: Design) -> float:
 
 # ----------------------------------------------------------- fault logic
 def por_delay(d: Design) -> float:
-    """POR_N reaches the LVC V_IH ~ 0.65 * V_logic after ~ R C ln(1/(1-0.65))."""
-    return d.r_por * d.c_por * np.log(1.0 / (1.0 - 0.65))
+    """After PG releases, POR_N reaches V_IH = v_ih_frac * V_logic after R C ln(1/(1-f))."""
+    return d.r_por * d.c_por * np.log(1.0 / (1.0 - d.v_ih_frac))
+
+
+def por_rc_only_frac(d: Design, t_ramp: float) -> float:
+    """POR_N / V_logic at the end of a linear rail ramp of length t_ramp if the RC
+    alone (no PG pull-down) had to hold it: 1 - tau/T (1 - exp(-T/tau))."""
+    tau = d.r_por * d.c_por
+    return 1.0 - tau / t_ramp * (1.0 - np.exp(-t_ramp / tau))
+
+
+def por_rc_only_max_ramp(d: Design) -> float:
+    """Slowest ramp for which the RC alone keeps POR_N below V_IH at full rail."""
+    from scipy.optimize import brentq
+    return brentq(lambda t: por_rc_only_frac(d, t) - d.v_ih_frac, 1e-6, 10.0)
 
 
 # ------------------------------------------------------------ aux supplies
@@ -131,8 +200,23 @@ def aux12(d: Design) -> dict:
     di = (vin - vout) * vout / (vin * d.aux12_fsw * d.aux12_L)
     di_target = d.aux12_ripple_frac * d.aux12_i_rated
     l_target = (vin - d.aux12_v) * d.aux12_v / (vin * d.aux12_fsw * di_target)
+    f_hi = d.aux12_fsw_max * (1 + d.aux12_ss_span)
+    t_on_clamp = d.aux12_v / d.v_tvs_clamp / f_hi        # ideal D, highest frequency
     return dict(vout=vout, ripple=di, l_target=l_target,
-                r_fb_top_exact=d.aux12_r_fb_bot * (d.aux12_v / d.aux12_v_fb - 1))
+                ripple_clamp=(d.v_tvs_clamp - vout) * vout / (d.v_tvs_clamp * d.aux12_fsw * d.aux12_L),
+                r_fb_top_exact=d.aux12_r_fb_bot * (d.aux12_v / d.aux12_v_fb - 1),
+                t_on_at_clamp=t_on_clamp, t_on_margin=t_on_clamp / d.aux12_ton_min,
+                harmonic_nominal=d.aux12_fsw / d.fs,
+                band_nominal=(d.aux12_fsw * (1 - d.aux12_ss_span), d.aux12_fsw * (1 + d.aux12_ss_span)),
+                band_worst=(d.aux12_fsw_min * (1 - d.aux12_ss_span), f_hi))
+
+
+def harmonic_clearance(f_lo: float, f_hi: float, fs: float) -> float:
+    """Distance (Hz) from a band to the nearest harmonic of fs; negative if one lies inside."""
+    n_lo, n_hi = np.ceil(f_lo / fs), np.floor(f_hi / fs)
+    if n_lo <= n_hi:
+        return -1.0
+    return float(min(f_lo - np.floor(f_lo / fs) * fs, np.ceil(f_hi / fs) * fs - f_hi))
 
 
 # ------------------------------------------------------------------- NTC
@@ -145,7 +229,9 @@ def summary(d: Design) -> dict:
     """All schematic numbers in one dict (used by docs/schematic-design.md)."""
     return dict(csa_ref=csa_ref(d), ocp=ocp_threshold(d), t_blank=blanking_tau(d),
                 t_isns=isns_tau(d), t_csa=rv.csa_tau(d), ocp_delay=rv.d2_total_delay(d),
-                ocp_peak=ocp_peak_revA(d), ovp=ovp_fixed(d), vin=vin_sense(d),
+                ocp_peak=ocp_peak_revA(d), trip_stack=trip_tolerance_stack(d),
+                ocp_peak_tol=ocp_peak_tolerance(d), vin_adc=vin_adc(d),
+                t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d),
                 ntc_25=ntc_divider(d, 10e3))

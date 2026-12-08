@@ -69,6 +69,16 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 * **SN74LVC2G08 gating (U3).** HI = PWM_H_IN · EN_PWM and LI = PWM_L_IN · EN_PWM.
 * **Power-up.** POR_N stays low for the TPS62162 power-good time plus 10.5 ms, so the
   latch powers up **set**. Firmware must pulse LATCH_CLR_N to arm it.
+* **Slow 3.3 V ramp.** POR_N holds whatever the ramp rate, because the TPS62162 PG
+  holds it, not the RC:
+  * PG pulls low while V_FB is below V_TH_PG. That threshold is 92 / 95 / 98 % of VOUT
+    rising, and V_OL is 0.3 V max at 2 mA (SLVSAM2E p6, p10).
+  * When the TPS62162 is off (EN, UVLO, thermal), PG is high-Z (p10). R27 then pulls
+    up to +3V3, which is the same regulator's dead output, so POR_N stays low.
+  * The RC adds its 10.5 ms only after PG releases.
+  * The RC alone would hold P̅R̅E̅ only for ramps faster than 26.6 ms
+    (`por_rc_only_max_ramp()`), so the PG connection is essential: do not replace it
+    with a plain pull-up.
 
 ---
 
@@ -78,7 +88,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 |---|---|---|---|---|---|
 | J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TBD | — |
 | F1 | Fuse | T6.3 A slow-blow | **UNVERIFIED** part / holder | 5×20 mm holder or SMD, TBD | spec §6 (fuse) |
-| D1 | TVS | SMBJ33A | Bourns SMBJ33A | Diode_SMD:D_SMB | shortlist §9 |
+| D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
 | U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
 | Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
 | C1 | LM74700 VCAP | **UNVERIFIED** (datasheet application page not read) | X7R 0603 | Capacitor_SMD:C_0603_1608Metric | open item S-3 |
@@ -195,8 +205,27 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 | D4, R26 | FAULT LED (red) | LED + 1 kΩ (≈ 1.3 mA) | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 indicators |
 | R27, C32 | POR_N delay | 100 kΩ to +3V3 (PG pull-up), 100 nF | — | R_0402 / C_0402 | `por_delay()` = 10.5 ms to V_IH ≈ 0.65 × 3.3 V |
 
-**D.2 with the Rev A chain** (`primary_parts()`; fault-OR gate added this session):
-total delay 0.491 µs, worst-case peak 6.70 A < 8 A < Isat 16.7 A (`test_schematic.py`).
+**D.2 with the Rev A chain** (`primary_parts()`, D-18):
+
+* Total delay is 0.491 µs.
+* The worst-case peak is **6.88 A** with the 6 % trip tolerance that the circuit
+  actually needs. That is below the 8 A requirement and the 16.7 A Isat.
+* The earlier 6.70 A figure assumed the spec's 3 % tolerance, which this circuit does
+  not meet.
+
+**OCP trip tolerance stack** (`trip_tolerance_stack()`, worst case high, nominal 5.98 A):
+
+| Contribution | Value | Source |
+|---|---|---|
+| +3V3 rail (both dividers ratiometric to it) | +4.0 % | TPS62162 power-save mode, SLVSAM2E p6 (PWM mode ±3 %) |
+| Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
+| Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
+| 0.1 % divider resistors | +0.17 % | — |
+| INA296 gain error | +0.015 % | SBOSA04D |
+| **Worst-case trip** | **6.35 A (+6.1 %)** | peak 6.87 A from the stack; D.2 budgets 6 % on 6 A = 6.36 A |
+
+If the VTRIP and REF dividers were fed from the REF35300 (±0.05 %) instead of +3V3,
+the worst trip would drop to 6.11 A and the peak to ≈ 6.63 A. That is open item S-7.
 
 **U4 INA296A3, DDF SOT-23-8.** Source: SBOSA04D Table 5-1, pp. 2–3.
 
@@ -269,8 +298,9 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 | C34 | OVP_THR filter | 100 nF | — | C_0603 | **ASSUMPTION** |
 | R32 | OVP_N pull-up | 10 kΩ | — | R_0402 | `r_pullup` |
 | C35 | U9 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
-| R33, R34 | VIN_SNS divider | 160 kΩ / 10 kΩ 0.1 % | — | R_0603 | `vin_sense()` (see below) |
-| C36 | VIN_SNS filter | 1 nF C0G | — | C_0402 | pole 16.9 kHz |
+| R33 | VIN_SNS divider top | 16 kΩ 0.1 % | — | R_1206 (0.17 W at the 53.3 V clamp) | `vin_sense()` (see below) |
+| R34 | VIN_SNS divider bottom | 1 kΩ 0.1 % | — | R_0603 | 941 Ω Thevenin |
+| C36 | VIN_SNS pin reservoir | 22 nF C0G/X7R | — | C_0603 | `vin_adc()`: ≥ C_sh × 2¹² for ≤ 1 LSB charge-share error; pole 7.7 kHz |
 
 **VIN_SNS divider** (`vin_sense()`):
 
@@ -278,7 +308,21 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 |---|---|
 | 31 V (firmware OVP) | 1.82 V |
 | 32 V (COMP7 trip) | 1.88 V |
-| 53.3 V (TVS clamp) | 3.14 V, still ≤ 3.3 V, so no pin injection |
+| 51 V | 3.0 V: ADC full scale with a 3.0 V VREF+ (REF35300) |
+| 53.3 V (TVS clamp) | 3.14 V: above a 3.0 V VREF+, so the reading **clips**; still ≤ 3.3 V, so the pin is safe with no injection |
+
+**ADC source impedance** (`adc_source()`, `vin_adc()`):
+
+* The ADC does not see the 170 kΩ series total of the first divider; it sees the
+  Thevenin resistance. That was 9.4 kΩ before and is 941 Ω after scaling the divider
+  10× down.
+* The 22 nF pin capacitor is a charge reservoir. The worst full-scale kick from the
+  sample capacitor is 0.68 mV (0.93 LSB at 3.0 V VREF), so the sampling time only has
+  to settle the ADC's internal resistance.
+* The average-current error is 0.14 mV (0.19 LSB) at the 5 kHz VIN_SNS rate limit.
+  The RC recovers between conversions: 5τ = 104 µs < 200 µs.
+* Firmware must sample VIN_SNS at ≤ 5 kHz (`f_vin_sample_max`).
+* C_sh = 5 pF is **UNVERIFIED** (DS12288 ADC table, S-15).
 
 The tracking OVP (COMP2 + DAC at V_set + 1 V) and the 32 V input-OV trip (COMP7 + DAC)
 are inside the STM32G474. They need no external comparator, only these dividers
@@ -298,12 +342,12 @@ are inside the STM32G474. They need no external comparator, only these dividers
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| U10 | 24 → 12 V buck | LMR36015, 400 kHz variant | TI LMR36015 (RNX); exact ordering code **UNVERIFIED** | VQFN-HR-12 (RNX), land pattern S-10 | shortlist §10 |
+| U10 | 24 → 12 V buck | LMR36015-Q1, 2.1 MHz, adjustable, spread spectrum ±4 %, FPWM | TI LMR36015FSCQRNXRQ1 | VQFN-HR-12 (RNX), land pattern S-10 | SNVSAY8D p4; D-17 |
 | C40, C41 | U10 input | **PLACEHOLDER** 2 × 4.7 µF 50 V X7R (same part as C3) | GRM32ER71H475KA88L | C_1210 | datasheet table not read (S-6) |
 | C42 | U10 BOOT | 100 nF | — | C_0402 | p4: "high-quality 100-nF capacitor" BOOT–SW |
 | C43 | U10 VCC | 1 µF | — | C_0603 | p4: "high-quality 1-µF capacitor" VCC–GND |
-| R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12 V **only if V_FB = 1.0 V (UNVERIFIED)** |
-| L2 | U10 inductor | 33 µH | **UNVERIFIED** part | TBD | `aux12()`: ripple 0.52 A at 28 V (35 % of 1.5 A; 38 µH for 30 %) |
+| R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12.0 V; V_FB 0.985 / 1 / 1.015 V (SNVSAY8D p7) |
+| L2 | U10 inductor | 6.8 µH, I_sat ≥ 2 A | **UNVERIFIED** part | TBD | `aux12()`: 7.26 µH for 30 % of 1.5 A; 6.8 µH gives 0.48 A at 28 V, 0.65 A at 53.3 V |
 | C44, C45 | U10 output | **PLACEHOLDER** 2 × 22 µF 25 V X7R | **UNVERIFIED** | C_1210 | S-6 |
 | U11 | 12 → 3.3 V buck | TPS62162 (fixed 3.3 V) | TI TPS62162DSG (DSG) | WSON-8 2×2 with EP, land pattern S-10 | SLVSAM2E p4: the fixed 3.3 V option exists in DSG only |
 | C46 | U11 input | **PLACEHOLDER** 10 µF 25 V X7R | — | C_0805 | S-6 |
@@ -315,20 +359,35 @@ are inside the STM32G474. They need no external comparator, only these dividers
 | R43–R45 | NTC fixed resistors | 10 kΩ 0.1 % | — | R_0603 | `r_ntc_fix`: 1.65 V at 25 °C (NTC to +3V3A, fixed R to GND) |
 | C49–C51 | NTC filters at the connector | 100 nF | — | C_0402 | `nucleo-interface.md` §3 |
 
-**U10 LMR36015, RNX VQFN-HR-12.** Source: SNVSB49D Pin Functions, p4.
+**U10 LMR36015-Q1, RNX VQFN-HR-12.** Source: SNVSAY8D Pin Functions, p5. The
+pin-out is the same as the LMR36015 (SNVSB49D p4), whose page is quoted below.
 
 | Pin | Name | Net |
 |---|---|---|
 | 1, 11 | PGND | GND |
 | 2, 10 | VIN | VIN, C40/C41 |
-| 3 | NC | SW_12 (p4: connect SW to NC on the PCB) |
+| 3 | NC | SW_12 (connect SW to NC on the PCB) |
 | 4 | BOOT | C42 to SW_12 |
 | 5 | VCC | C43 to GND (no external load) |
 | 6 | AGND | GND |
 | 7 | FB | R40/R41 tap |
-| 8 | PG | not connected (p4: "can be open or grounded") |
-| 9 | EN | VIN (p4: "can be connected directly to VIN") |
+| 8 | PG | not connected ("can be open or grounded") |
+| 9 | EN | VIN ("can be connected directly to VIN") |
 | 12 | SW | SW_12 → L2 |
+
+**U10 operating point** (`aux12()`, D-17):
+
+* **Frequency vs. 200 kHz harmonics.** The 2.1 MHz nominal is 10.5 × 200 kHz. The
+  ±4 % spread band (2.016–2.184 MHz) clears the 10th and 11th harmonics by 16 kHz.
+* **Oscillator tolerance.** The oscillator is 1.95–2.35 MHz (SNVSAY8D p8). At its
+  extremes the spread band (1.87–2.44 MHz) can cross 2.0 or 2.4 MHz. The triangular
+  spread at 16 kHz (p9) then sweeps through the harmonic instead of sitting on it.
+* **Minimum on-time at 53.3 V in.** At 2.35 MHz × 1.04, 12/53.3 ideal duty gives a
+  92 ns on-time, above t_ON-MIN = 83 ns max (p8): an 11 % margin. At the nominal
+  2.1 MHz it is 107 ns. If the margin is ever lost, the part folds back its frequency
+  (p19).
+* **Syncing instead.** Syncing the LMR36015 to 400 kHz is not possible: the RNX package
+  has no SYNC pin (pinout above).
 
 **U11 TPS62162, DSG WSON-8.** Source: SLVSAM2E Pin Functions, p4.
 
@@ -393,20 +452,22 @@ unconnected.
 ## 7. Open items
 
 None of these blocks a value on this page: each has a placeholder, an UNVERIFIED mark,
-or a DNP part.
+or a DNP part. The table says which items are closed.
 
 | # | Item | Blocks | Action |
 |---|---|---|---|
-| S-1 | **Reverse polarity blows F1.** D1 (unidirectional SMBJ33A) sits before Q3, so a reversed input forward-biases D1 and blows the fuse (the block-diagram order in spec §6). | fuse life only | Accept, move D1 after Q3, or use SMBJ33CA. Decide before layout. |
+| S-1 | ~~Reverse polarity blows F1~~ **closed**: SMBJ33CA (bidirectional, V_WM 33 V) does not conduct at −28 V; same clamp 53.3 V. VIN_SNS and U10 sit after Q3, so they never see the reversed input. | — | D-16 |
 | S-2 | Q3 as ISC060N06NM6: V_GS(max) and inrush SOA not checked | Q3 | Read the ISC060N06NM6 SOA page and LM74700 gate-drive voltage. |
 | S-3 | LM74700 VCAP value, and which node its second terminal joins | C1 | Read the SNOSD17G application section. |
 | S-4 | LATCH_CLR_N held low **during** a fault: P̅R̅E̅ = C̅L̅R̅ = 0 drives Q and Q̅ both high on a 74-type flip-flop, so EN_PWM would be high. HRTIM FLT1 still sees FAULT high. | none (firmware rule) | Firmware pulses CLR only. Optionally gate C̅L̅R̅ with PRE_N later. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
-| S-6 | LMR36015 / TPS62162 recommended input/output capacitors and inductors, V_FB of the LMR36015, and the 400 kHz switching frequency, which sits on the 2nd harmonic of 200 kHz (spec §6) | aux placeholders | Read the datasheet application pages; consider the 1 MHz variant or synchronising. |
-| S-7 | VTRIP and CSA_REF are ratiometric to the power-board +3V3, but the Nucleo ADC uses VREF+ (D-11) | accuracy, not values | Measure VREF+ (CN10-7); rescale if it is 2.5 / 3.25 V. |
+| S-6 | Frequency, V_FB and min on-time **closed** (D-17). Still open: recommended input/output capacitors for U10 and U11, and U11's inductor | aux placeholders | Read SNVSAY8D / SLVSAM2E application pages (U10 example: 2 × 15 µF, 3.3 µH at 5 V / 2.1 MHz, p32). |
+| S-7 | VTRIP and CSA_REF are ratiometric to +3V3: ±4 % rail dominates the trip tolerance (6.35 A worst), and the Nucleo ADC uses VREF+ (D-11) | accuracy, not values | Option: feed both dividers from the REF35300 (trip 6.11 A worst); measure VREF+ (CN10-7). |
 | S-8 | REF35300 drive capability into VREF+ and its capacitors | U12 (DNP) | Read SNAS809C application pages. |
 | S-9 | INA296 maximum capacitive load (D-04) | none (R20, R21 isolate) | Read SBOSA04D. |
 | S-10 | IC land patterns (VSON-10, VQFN-HR-12, WSON-8, SOT-23-8) not checked against the mechanical pages | layout | Check when creating the footprints. |
 | S-11 | Output polymer capacitor still has no part (shortlist §8) | C15/C16 | Part search. |
 | S-12 | Connectors, fuse, NTC, LEDs, ferrite bead, Schottky diodes, aux inductors: no part chosen | parts only | Choose during the KiCad entry. |
 | S-13 | TPS62162 EN at 12 V: abs-max not read | U11 EN | Read SLVSAM2E abs-max; use a divider if needed. |
+| S-14 | **VOUT_SNS ADC loading** (spec values 56 k / 10 k + 100 Ω / 1 nF, 8.6 kΩ source): sampled at 200 kHz, the worst full-scale kick is 20 LSB and the average-current error is 35 LSB (≈ 26 mV at the pin, 0.17 V at the output), if the ADC sample capacitor is shared with other channels. VOUT_OVP (1 nF, 9.1 kΩ) has the same 20 LSB kick. | control accuracy | Give VOUT_SNS a dedicated ADC (sample capacitor stays near its voltage), or increase C to ≥ 22 nF and recheck the 18.5 kHz loop pole (§8 model), or buffer. Decide in Phase 2b. |
+| S-15 | STM32G474 ADC sample capacitor 5 pF and internal R not read (DS12288 ADC table) | none | Read DS12288; rerun `adc_source()`. |

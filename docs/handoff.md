@@ -1,5 +1,43 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 2a follow-up: S-1, S-6 and the three checks (done)
+
+**What changed**
+- **S-1 → D-16:** D1 is now the bidirectional SMBJ33CA, in the same position. The clamp
+  is 53.3 V at 11.3 A, the same row as the SMBJ33A (Bourns REV 09/20 p2). A reversed
+  input no longer blows F1.
+- **S-6 → D-17:** U10 is now the LMR36015FSCQRNXRQ1 (Q1, 2.1 MHz = 10.5 × 200 kHz,
+  ±4 % spread, FPWM), with L2 = 6.8 µH.
+  - The non-Q1 part has only 400 kHz / 1 MHz and no SYNC pin, so syncing it is
+    impossible.
+  - On-time at 53.3 V in is 92 ns, above the 83 ns max (an 11 % margin).
+  - V_FB 1.0 V is now verified.
+- **(a) VIN_SNS:**
+  - The source impedance was the 9.4 kΩ Thevenin, not 170 kΩ.
+  - The divider is now 16 k / 1 k (941 Ω) with a 22 nF reservoir: ≤ 0.93 LSB kick,
+    0.19 LSB loading at ≤ 5 kHz.
+  - 53.3 V maps to 3.14 V: clipped by a 3.0 V VREF+, but the pin is safe.
+- **(b) POR on a slow ramp:** the latch holds at any ramp rate, because the TPS62162 PG
+  holds POR_N low (and it is high-Z only when the rail itself is off). The RC alone
+  would hold only for ramps faster than 26.6 ms.
+- **(c) Trip tolerance:** the 6.70 A peak did **not** hold.
+  - The worst trip is 6.35 A (+6.1 %), dominated by the +4 % rail, since both
+    threshold dividers hang on +3V3.
+  - `trip_tol` is now 6 % (D-18), giving a D.2 peak of 6.88 A (< 8 A).
+  - Feeding the dividers from the REF35300 would give 6.11 A (S-7).
+- New calculations: `trip_tolerance_stack`, `adc_source` / `vin_adc`,
+  `por_rc_only_max_ramp`, `harmonic_clearance`, plus the `aux12` on-time, all with tests
+  (100 pass). The report was regenerated: D.2 now reads 6.88 A.
+
+**Next (Phase 2b):** KiCad entry. Decide **S-14 first**: VOUT_SNS (8.6 kΩ, 1 nF,
+sampled at 200 kHz) can be off by up to 35 LSB, ≈ 0.17 V at the output, if its ADC is
+shared. The options are a dedicated ADC, a bigger C, or a buffer.
+
+**Open questions for you**
+- S-7: derive VTRIP / CSA_REF from the REF35300 (fit it, not DNP) to tighten the trip
+  to 6.11 A?
+- S-14: dedicated ADC for VOUT_SNS, or change the divider network?
+
 ## 2026-12-08 — Phase 2a: Rev A schematic design (done)
 
 **What changed**
