@@ -590,6 +590,273 @@
 				)
 			)
 		)
+		(symbol "SyncBuck80:PSMN4R8-100YSE"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "Q"
+				(at 0 4.064 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PSMN4R8-100YSE"
+				(at 0 -4.064 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "100 V ASFET N-MOSFET for hot-swap, LFPAK56E (SOT1023): 1-3 S, 4 G, mb D (Nexperia, 25 Jun 2021, p2)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PSMN4R8-100YSE_1_1"
+				(polyline
+					(pts
+						(xy -1.27 1.905)
+						(xy -1.27 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 2.286)
+						(xy -0.508 1.27)
+					)
+					(stroke
+						(width 0.3)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 0.508)
+						(xy -0.508 -0.508)
+					)
+					(stroke
+						(width 0.3)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 -1.27)
+						(xy -0.508 -2.286)
+					)
+					(stroke
+						(width 0.3)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 1.778)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 -1.778)
+						(xy 2.54 -1.778)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.508 0)
+						(xy 2.54 0)
+						(xy 2.54 -1.778)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.254 0)
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+						(xy -0.254 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 0.635 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 3.302)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 3.302)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 3.302)
+					(hide yes)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 3.302)
+					(hide yes)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 		(symbol "SyncBuck80:LM74800_DRR"
 			(pin_names
 				(offset 0.762)
@@ -2335,7 +2602,7 @@
 		)
 	)
 	(symbol
-		(lib_id "SyncBuck80:ISC060N06NM6")
+		(lib_id "SyncBuck80:PSMN4R8-100YSE")
 		(at 106.68 66.04 90)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2352,7 +2619,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "ISC060N06NM6"
+		(property "Value" "PSMN4R8-100YSE"
 			(at 104.14 56.388 90)
 			(effects
 				(font
@@ -2361,7 +2628,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm"
+		(property "Footprint" "Package_TO_SOT_SMD:LFPAK56"
 			(at 106.68 66.04 0)
 			(effects
 				(font
@@ -2388,7 +2655,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "Infineon ISC060N06NM6"
+		(property "MPN" "Nexperia PSMN4R8-100YSE"
 			(at 106.68 66.04 0)
 			(effects
 				(font
@@ -2397,7 +2664,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)"
+		(property "Status" "D-35: linear-mode ASFET, SOA >= 3x at T_C 75 C; footprint is LFPAK56 (SOT669), check against SOT1023 (S-10)"
 			(at 106.68 66.04 0)
 			(effects
 				(font
@@ -2874,7 +3141,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "D-34: isolates C63 so HGATE turns Q4 off fast (SNOSD95C p16); value ASSUMPTION"
+		(property "Status" "D-35: isolates C63, takes <= 50 mA of the 168 mA HGATE sink (SNOSD95C p6, p16)"
 			(at 193.04 120.65 0)
 			(effects
 				(font
@@ -2916,7 +3183,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2.2u 100V X7R"
+		(property "Value" "100n 100V C0G"
 			(at 195.58 134.62 0)
 			(effects
 				(font
@@ -2961,7 +3228,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "D-34: CdVdT, inrush <= 30 mA; MPN UNVERIFIED, DC-bias loss at 40 V must be <= 50 %"
+		(property "Status" "D-35: CdVdT, C0G (no DC-bias loss); candidate TDK C3225C0G2A104J230AA, MPN UNVERIFIED"
 			(at 193.04 133.35 0)
 			(effects
 				(font
@@ -2980,6 +3247,93 @@
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
 					(reference "C63")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 218.44 120.65 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ecc45e65-c0ba-5e33-aa6d-863336abc8ce")
+		(property "Reference" "C64"
+			(at 220.98 119.888 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n 100V X7R"
+			(at 220.98 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 218.44 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 218.44 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 218.44 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Status" "D-35: A pin to GND >= 0.1 uF (SNOSD95C p4)"
+			(at 218.44 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1d8f47f7-d7a5-5ad9-ae12-342a0db40f38")
+		)
+		(pin "2"
+			(uuid "0ee63cbb-6802-5a16-85bd-362e48b5fcfc")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
+					(reference "C64")
 					(unit 1)
 				)
 			)
@@ -4058,6 +4412,28 @@
 	)
 	(wire
 		(pts
+			(xy 218.44 114.3)
+			(xy 218.44 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36504f68-1aab-5ead-8217-598eec111b5d")
+	)
+	(wire
+		(pts
+			(xy 218.44 124.46)
+			(xy 218.44 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b1bd6df-7739-50d6-8f4b-7ea6e8a1b911")
+	)
+	(wire
+		(pts
 			(xy 106.68 109.22)
 			(xy 106.68 71.12)
 		)
@@ -4065,7 +4441,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "36504f68-1aab-5ead-8217-598eec111b5d")
+		(uuid "420c7511-34fc-5c87-807a-9bbbe5e675d6")
 	)
 	(wire
 		(pts
@@ -4076,7 +4452,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4b1bd6df-7739-50d6-8f4b-7ea6e8a1b911")
+		(uuid "e40d7b99-5577-544b-ab8c-e6ef05da0929")
 	)
 	(wire
 		(pts
@@ -4087,7 +4463,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "420c7511-34fc-5c87-807a-9bbbe5e675d6")
+		(uuid "db0304eb-b809-5153-9cbe-7e244d10e354")
 	)
 	(wire
 		(pts
@@ -4098,7 +4474,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e40d7b99-5577-544b-ab8c-e6ef05da0929")
+		(uuid "50161a06-593f-502e-aa14-093122bdb178")
 	)
 	(wire
 		(pts
@@ -4109,7 +4485,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b3fb439c-aae3-5b9f-bc01-ec275c23e7ba")
+		(uuid "f3e54c8b-8499-51d8-8f99-2e6b0de874a8")
 	)
 	(wire
 		(pts
@@ -4120,7 +4496,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "db0304eb-b809-5153-9cbe-7e244d10e354")
+		(uuid "228e4d3c-4b22-54dc-a67d-c6c7a589dc5f")
 	)
 	(wire
 		(pts
@@ -4131,7 +4507,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "50161a06-593f-502e-aa14-093122bdb178")
+		(uuid "9cdd62fa-a28d-53a8-be9d-77aadc4eff9f")
 	)
 	(wire
 		(pts
@@ -4142,7 +4518,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "228e4d3c-4b22-54dc-a67d-c6c7a589dc5f")
+		(uuid "97c6a24d-65d4-56bf-9ea3-28de802de79b")
 	)
 	(wire
 		(pts
@@ -4153,7 +4529,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9cdd62fa-a28d-53a8-be9d-77aadc4eff9f")
+		(uuid "7276b360-21d5-5609-b83c-9075e34825dc")
 	)
 	(wire
 		(pts
@@ -4164,7 +4540,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "77763214-a656-56ed-8d8d-8ca8d33fbeb0")
+		(uuid "c3658ec5-0c6d-5563-816b-49e141743924")
 	)
 	(wire
 		(pts
@@ -4175,7 +4551,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "427c93fa-3716-5080-9f57-c3ccd7a56abe")
+		(uuid "d1754b6d-88b7-5de5-9592-b2d139040539")
 	)
 	(wire
 		(pts
@@ -4186,7 +4562,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cffc89fd-32f6-5f29-8af1-4104347e71d2")
+		(uuid "3043266b-db57-5649-a8fa-15fca44fa44e")
 	)
 	(wire
 		(pts
@@ -4197,7 +4573,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "97c6a24d-65d4-56bf-9ea3-28de802de79b")
+		(uuid "d45579a4-6f44-5d9b-8d0a-a340e6dc932a")
 	)
 	(wire
 		(pts
@@ -4208,7 +4584,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7276b360-21d5-5609-b83c-9075e34825dc")
+		(uuid "ffd98d57-6069-5b5c-aa92-5805a2d63550")
 	)
 	(wire
 		(pts
@@ -4219,7 +4595,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c3658ec5-0c6d-5563-816b-49e141743924")
+		(uuid "dd9b2ef4-8a3e-500d-a120-0716cb770165")
 	)
 	(wire
 		(pts
@@ -4230,7 +4606,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d45579a4-6f44-5d9b-8d0a-a340e6dc932a")
+		(uuid "80f696c3-47ed-5efb-9931-03a31157c723")
 	)
 	(wire
 		(pts
@@ -4241,7 +4617,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7ac69aff-540b-5a2f-9a0a-a8c920cd9399")
+		(uuid "baec03a4-0274-5ee7-a07e-8711bb3c6254")
 	)
 	(wire
 		(pts
@@ -4252,7 +4628,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ffd98d57-6069-5b5c-aa92-5805a2d63550")
+		(uuid "3ba1235e-c79e-584f-bc5c-201c58b1a52e")
 	)
 	(wire
 		(pts
@@ -4263,7 +4639,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dd9b2ef4-8a3e-500d-a120-0716cb770165")
+		(uuid "8af8ebee-5617-555e-88cc-7db2d7e43a51")
 	)
 	(wire
 		(pts
@@ -4274,7 +4650,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "22eb92d8-4563-5165-b002-c3ad03af25ac")
+		(uuid "f4e8872d-415c-5929-8353-944fb2f708d7")
 	)
 	(wire
 		(pts
@@ -4285,7 +4661,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3401c476-4c88-5d11-8102-122039ceb24e")
+		(uuid "ce77ae41-2b2d-5b09-a176-b4c13a2b5c53")
 	)
 	(wire
 		(pts
@@ -4296,7 +4672,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "80f696c3-47ed-5efb-9931-03a31157c723")
+		(uuid "911abb77-5741-5d78-b555-ed19f7dbbbfc")
 	)
 	(wire
 		(pts
@@ -4307,7 +4683,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ba1235e-c79e-584f-bc5c-201c58b1a52e")
+		(uuid "df79fd6c-df70-578b-b8e6-a706b4650a5d")
 	)
 	(wire
 		(pts
@@ -4318,7 +4694,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8af8ebee-5617-555e-88cc-7db2d7e43a51")
+		(uuid "8fce78ae-729c-5945-93bc-b13e0a5a9838")
 	)
 	(wire
 		(pts
@@ -4329,7 +4705,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "911abb77-5741-5d78-b555-ed19f7dbbbfc")
+		(uuid "e310849c-33b0-50df-86fd-7339f45590f8")
 	)
 	(wire
 		(pts
@@ -4340,7 +4716,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "df79fd6c-df70-578b-b8e6-a706b4650a5d")
+		(uuid "c7fb8530-18e3-5b7c-afae-426912c0fdd2")
 	)
 	(wire
 		(pts
@@ -4351,7 +4727,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8fce78ae-729c-5945-93bc-b13e0a5a9838")
+		(uuid "2c1b7723-e9a9-5485-b258-2fc8700a635b")
 	)
 	(wire
 		(pts
@@ -4362,7 +4738,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e310849c-33b0-50df-86fd-7339f45590f8")
+		(uuid "a14feabb-7ab5-5aa6-b3c8-a1b64c2e958e")
 	)
 	(wire
 		(pts
@@ -4373,7 +4749,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c7fb8530-18e3-5b7c-afae-426912c0fdd2")
+		(uuid "2ab0a440-0e6c-5b0f-aec0-c608db83efed")
 	)
 	(wire
 		(pts
@@ -4384,7 +4760,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a14feabb-7ab5-5aa6-b3c8-a1b64c2e958e")
+		(uuid "f359b8fd-ae55-5725-9f69-a94c46d49082")
 	)
 	(wire
 		(pts
@@ -4395,7 +4771,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2ab0a440-0e6c-5b0f-aec0-c608db83efed")
+		(uuid "59105035-630a-55a2-8a79-a6afed0a30ab")
 	)
 	(junction
 		(at 45.72 114.3)
@@ -4719,7 +5095,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 45.72 127 0)
+		(at 218.44 127 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4727,6 +5103,71 @@
 		(dnp no)
 		(uuid "c33408fe-7c59-5334-9ca1-910eef5469ca")
 		(property "Reference" "#PWR105"
+			(at 218.44 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 218.44 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 218.44 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 218.44 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 218.44 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3bb1c4ed-2572-5e93-b7aa-4fad6a93d433")
+		)
+		(instances
+			(project "SyncBuck80"
+				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
+					(reference "#PWR105")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 45.72 127 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "af703119-2b48-5c5e-ae55-038bfa15ac6e")
+		(property "Reference" "#PWR106"
 			(at 45.72 127 0)
 			(effects
 				(font
@@ -4771,12 +5212,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3bb1c4ed-2572-5e93-b7aa-4fad6a93d433")
+			(uuid "3da52a1a-3229-5b6b-84cc-81f75fc0d869")
 		)
 		(instances
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
-					(reference "#PWR105")
+					(reference "#PWR106")
 					(unit 1)
 				)
 			)
@@ -4790,8 +5231,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "af703119-2b48-5c5e-ae55-038bfa15ac6e")
-		(property "Reference" "#PWR106"
+		(uuid "9a2db05f-34d2-590d-92d4-07b85efca60a")
+		(property "Reference" "#PWR107"
 			(at 60.96 142.24 0)
 			(effects
 				(font
@@ -4836,12 +5277,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3da52a1a-3229-5b6b-84cc-81f75fc0d869")
+			(uuid "98d43f88-d7c9-581a-9a11-8d2266f295c9")
 		)
 		(instances
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
-					(reference "#PWR106")
+					(reference "#PWR107")
 					(unit 1)
 				)
 			)
@@ -4855,8 +5296,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "9a2db05f-34d2-590d-92d4-07b85efca60a")
-		(property "Reference" "#PWR107"
+		(uuid "0c14bc6b-aa0a-554d-91a6-b5d498cd289a")
+		(property "Reference" "#PWR108"
 			(at 96.52 139.7 0)
 			(effects
 				(font
@@ -4901,12 +5342,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "98d43f88-d7c9-581a-9a11-8d2266f295c9")
+			(uuid "0ba5cd50-2a94-5f86-98e9-0a2244a3d369")
 		)
 		(instances
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
-					(reference "#PWR107")
+					(reference "#PWR108")
 					(unit 1)
 				)
 			)
@@ -4920,8 +5361,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "0c14bc6b-aa0a-554d-91a6-b5d498cd289a")
-		(property "Reference" "#PWR108"
+		(uuid "c1f71762-47c2-5955-84dc-09863f71cef4")
+		(property "Reference" "#PWR109"
 			(at 172.72 59.69 0)
 			(effects
 				(font
@@ -4966,12 +5407,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0ba5cd50-2a94-5f86-98e9-0a2244a3d369")
+			(uuid "74e3597d-2848-56d5-8fc4-3e7d45d784bd")
 		)
 		(instances
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
-					(reference "#PWR108")
+					(reference "#PWR109")
 					(unit 1)
 				)
 			)
@@ -4985,8 +5426,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c1f71762-47c2-5955-84dc-09863f71cef4")
-		(property "Reference" "#PWR109"
+		(uuid "dbd5cd47-0fa8-50a3-a0e6-2fa25749543a")
+		(property "Reference" "#PWR110"
 			(at 149.86 100.33 0)
 			(effects
 				(font
@@ -5031,12 +5472,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "74e3597d-2848-56d5-8fc4-3e7d45d784bd")
+			(uuid "fc664e81-375e-57c7-9a53-6587dd52a8d9")
 		)
 		(instances
 			(project "SyncBuck80"
 				(path "/24b3a637-5ee6-5387-9671-bccc95223485/ca1163b1-6477-5225-b1b5-b11361d3c61c"
-					(reference "#PWR109")
+					(reference "#PWR110")
 					(unit 1)
 				)
 			)
@@ -5337,6 +5778,16 @@
 		)
 		(uuid "a5751493-ba39-5359-a2d7-02de2c8cefa4")
 	)
+	(label "VIN_FUSED"
+		(at 218.44 114.3 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8b9dde4f-4a75-5a9b-b8f1-907a4828de50")
+	)
 	(label "Q4_GATE"
 		(at 106.68 88.9 90)
 		(effects
@@ -5345,7 +5796,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8b9dde4f-4a75-5a9b-b8f1-907a4828de50")
+		(uuid "a4622da8-a5fa-5fb3-84c4-19c2f8aa18c3")
 	)
 	(label "VIN_RP"
 		(at 111.76 88.9 90)
@@ -5355,7 +5806,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a4622da8-a5fa-5fb3-84c4-19c2f8aa18c3")
+		(uuid "b3b8cf7f-d48e-59d7-bd18-490c93c24271")
 	)
 	(label "VIN_CD"
 		(at 45.72 104.14 90)
@@ -5365,7 +5816,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b3b8cf7f-d48e-59d7-bd18-490c93c24271")
+		(uuid "c6cce4f8-4148-5e06-bd35-866a3a01a254")
 	)
 	(label "LM_EN"
 		(at 53.34 114.3 0)
@@ -5375,7 +5826,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c6cce4f8-4148-5e06-bd35-866a3a01a254")
+		(uuid "c069c060-ff43-5eb4-9986-6a1923a4c2ce")
 	)
 	(label "VIN_CD"
 		(at 71.12 119.38 180)
@@ -5385,7 +5836,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c069c060-ff43-5eb4-9986-6a1923a4c2ce")
+		(uuid "ae933ca5-d4c7-531c-96bd-68251227be44")
 	)
 	(label "LM_SW"
 		(at 63.5 121.92 0)
@@ -5395,7 +5846,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ae933ca5-d4c7-531c-96bd-68251227be44")
+		(uuid "302fd123-7a8c-5aab-8409-23c9f4eed3e0")
 	)
 	(label "LM_OV"
 		(at 63.5 129.54 0)
@@ -5405,7 +5856,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "302fd123-7a8c-5aab-8409-23c9f4eed3e0")
+		(uuid "2f871d23-b6fb-50e7-984c-884d811e62e4")
 	)
 	(global_label "ISNS_IN_P"
 		(shape output)
@@ -5417,7 +5868,7 @@
 			)
 			(justify left)
 		)
-		(uuid "e684e5bf-7034-5206-bfa3-7d1cd64f3fbc")
+		(uuid "5f8d012b-db70-5151-801d-3f441ff0dfd4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 121.92 72.39 0)
 			(effects
@@ -5438,7 +5889,7 @@
 			)
 			(justify left)
 		)
-		(uuid "5f8d012b-db70-5151-801d-3f441ff0dfd4")
+		(uuid "6c95cabd-b028-5f31-8854-0721f7ba0101")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 142.24 72.39 0)
 			(effects
@@ -5457,9 +5908,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9efcc5c2-5663-51e6-b503-1b00a2a34d1e")
+		(uuid "034995d1-65f4-551b-870b-459fe2fa5945")
 	)
-	(text "INPUT PROTECTION\nF1 fuse; D1 TVS clamps at 53.3 V (D-16); U1 LM74800: Q3 ideal diode blocks reverse input,\nQ4 disconnects above 34.1 V (OV, R55/R56) and below 19.0 V (UVLO on at 20.6 V, R57/R58)\nC63 (with R59) ramps VIN at 25 V/s typ: inrush 27 mA max (D-34)\nEvery capacitor on VIN is rated 63 V or more, 9.7 V above the clamp (D-25)\nC2 bulk through R1 (0 Ω, damping option, D-06); C3-C8 are drawn at the half bridge\nR53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)"
+	(text "INPUT PROTECTION\nF1 fuse; D1 TVS clamps at 53.3 V (D-16); U1 LM74800: Q3 ideal diode blocks reverse input,\nQ4 disconnects above 34.1 V (OV, R55/R56) and below 19.0 V (UVLO on at 20.6 V, R57/R58)\nC63 (with R59) ramps VIN at 550 V/s typ: inrush 487 mA max; Q4 SOA margin 6.4x at T_C 75 C (D-35)\nC64 on the A pin (SNOSD95C p4)\nEvery capacitor on VIN is rated 63 V or more, 9.7 V above the clamp (D-25)\nC2 bulk through R1 (0 Ω, damping option, D-06); C3-C8 are drawn at the half bridge\nR53: input shunt upstream of all VIN capacitors, sensed by U15 through NT4 / NT5 (D-30)"
 		(exclude_from_sim no)
 		(at 25.4 162.56 0)
 		(effects

@@ -129,6 +129,9 @@ def input_protection(sh):
     L.wire((152, r59b), (152, r59b + 2), (152, r59b + 4))
     L.label("C63_R", 152, r59b + 2)
     L.cap_gnd("C63", 152, r59b + 4)
+    L.label("VIN_FUSED", 172, 90, 90)                    # D-35: A-pin capacitor
+    L.wire((172, 90), (172, 92))
+    L.cap_gnd("C64", 172, 92)
     L.wire(u["8"], g4)                                   # HGATE
     L.label("Q4_GATE", g4[0], 70, 90)
     L.wire(u["9"], s4)                                   # OUT
@@ -174,7 +177,9 @@ def input_protection(sh):
            f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 LM74800: Q3 ideal diode blocks reverse input,\n"
            f"Q4 disconnects above {lm['ov']:.1f} V (OV, R55/R56) and below {lm['uv_fall']:.1f} V "
            f"(UVLO on at {lm['uv']:.1f} V, R57/R58)\n"
-           f"C63 (with R59) ramps VIN at {lm['slew'][1]:.0f} V/s typ: inrush {lm['i_inrush_max'] * 1e3:.0f} mA max (D-34)\n"
+           f"C63 (with R59) ramps VIN at {lm['slew'][1]:.0f} V/s typ: inrush {lm['i_inrush_max'] * 1e3:.0f} mA max; "
+           f"Q4 SOA margin {lm['soa']['margin']:.1f}x at T_C 75 C (D-35)\n"
+           f"C64 on the A pin (SNOSD95C p4)\n"
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
            f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge\n"

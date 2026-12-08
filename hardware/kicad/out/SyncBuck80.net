@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-08T20:11:27")
+		(date "2026-12-08T20:24:47")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -640,14 +640,14 @@
 		)
 		(comp
 			(ref "C63")
-			(value "2.2u 100V X7R")
+			(value "100n 100V C0G")
 			(footprint "Capacitor_SMD:C_1210_3225Metric")
 			(fields
 				(field
 					(name "MPN")
 				)
 				(field
-					(name "Status") "D-34: CdVdT, inrush <= 30 mA; MPN UNVERIFIED, DC-bias loss at 40 V must be <= 50 %")
+					(name "Status") "D-35: CdVdT, C0G (no DC-bias loss); candidate TDK C3225C0G2A104J230AA, MPN UNVERIFIED")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
 				(field
@@ -668,7 +668,7 @@
 			)
 			(property
 				(name "Status")
-				(value "D-34: CdVdT, inrush <= 30 mA; MPN UNVERIFIED, DC-bias loss at 40 V must be <= 50 %")
+				(value "D-35: CdVdT, C0G (no DC-bias loss); candidate TDK C3225C0G2A104J230AA, MPN UNVERIFIED")
 			)
 			(property
 				(name "Sheetname")
@@ -691,6 +691,73 @@
 				(tstamps "/ca1163b1-6477-5225-b1b5-b11361d3c61c/")
 			)
 			(tstamps "ff288b83-e4f5-5767-89ee-ce5fcf7cd7a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C64")
+			(value "100n 100V X7R")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Status") "D-35: A pin to GND >= 0.1 uF (SNOSD95C p4)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Status")
+				(value "D-35: A pin to GND >= 0.1 uF (SNOSD95C p4)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Input protection")
+			)
+			(property
+				(name "Sheetfile")
+				(value "input_protection.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Input protection/")
+				(tstamps "/ca1163b1-6477-5225-b1b5-b11361d3c61c/")
+			)
+			(tstamps "ecc45e65-c0ba-5e33-aa6d-863336abc8ce")
 			(units
 				(unit
 					(name "A")
@@ -1114,15 +1181,15 @@
 		)
 		(comp
 			(ref "Q4")
-			(value "ISC060N06NM6")
-			(footprint "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+			(value "PSMN4R8-100YSE")
+			(footprint "Package_TO_SOT_SMD:LFPAK56")
 			(fields
 				(field
-					(name "MPN") "Infineon ISC060N06NM6")
+					(name "MPN") "Nexperia PSMN4R8-100YSE")
 				(field
-					(name "Status") "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)")
+					(name "Status") "D-35: linear-mode ASFET, SOA >= 3x at T_C 75 C; footprint is LFPAK56 (SOT669), check against SOT1023 (S-10)")
 				(field
-					(name "Footprint") "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm")
+					(name "Footprint") "Package_TO_SOT_SMD:LFPAK56")
 				(field
 					(name "Datasheet")
 				)
@@ -1132,16 +1199,16 @@
 			)
 			(libsource
 				(lib "SyncBuck80")
-				(part "ISC060N06NM6")
-				(description "60 V N-MOSFET, PG-TDSON-8: 1-3 S, 4 G, 5 D tab (pinout UNVERIFIED: datasheet not in repo)")
+				(part "PSMN4R8-100YSE")
+				(description "100 V ASFET N-MOSFET for hot-swap, LFPAK56E (SOT1023): 1-3 S, 4 G, mb D (Nexperia, 25 Jun 2021, p2)")
 			)
 			(property
 				(name "MPN")
-				(value "Infineon ISC060N06NM6")
+				(value "Nexperia PSMN4R8-100YSE")
 			)
 			(property
 				(name "Status")
-				(value "pinout UNVERIFIED (ISC060N06NM6 datasheet not in repo)")
+				(value "D-35: linear-mode ASFET, SOA >= 3x at T_C 75 C; footprint is LFPAK56 (SOT669), check against SOT1023 (S-10)")
 			)
 			(property
 				(name "Sheetname")
@@ -1589,7 +1656,7 @@
 					(name "MPN")
 				)
 				(field
-					(name "Status") "D-34: isolates C63 so HGATE turns Q4 off fast (SNOSD95C p16); value ASSUMPTION")
+					(name "Status") "D-35: isolates C63, takes <= 50 mA of the 168 mA HGATE sink (SNOSD95C p6, p16)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1610,7 +1677,7 @@
 			)
 			(property
 				(name "Status")
-				(value "D-34: isolates C63 so HGATE turns Q4 off fast (SNOSD95C p16); value ASSUMPTION")
+				(value "D-35: isolates C63, takes <= 50 mA of the 168 mA HGATE sink (SNOSD95C p6, p16)")
 			)
 			(property
 				(name "Sheetname")
@@ -12471,6 +12538,52 @@
 		)
 		(libpart
 			(lib "SyncBuck80")
+			(part "PSMN4R8-100YSE")
+			(description "100 V ASFET N-MOSFET for hot-swap, LFPAK56E (SOT1023): 1-3 S, 4 G, mb D (Nexperia, 25 Jun 2021, p2)")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "PSMN4R8-100YSE")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100 V ASFET N-MOSFET for hot-swap, LFPAK56E (SOT1023): 1-3 S, 4 G, mb D (Nexperia, 25 Jun 2021, p2)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "SyncBuck80")
 			(part "SN74LVC1G74_DCU")
 			(description "SN74LVC1G74 D flip-flop, DCU VSSOP-8 (SCES794G Pin Functions p4)")
 			(fields
@@ -13755,6 +13868,11 @@
 			(name "/Input protection/VIN_FUSED")
 			(class "Default")
 			(node
+				(ref "C64")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "D1")
 				(pin "1")
 				(pinfunction "A1_1")
@@ -14290,6 +14408,11 @@
 			)
 			(node
 				(ref "C63")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C64")
 				(pin "2")
 				(pintype "passive")
 			)

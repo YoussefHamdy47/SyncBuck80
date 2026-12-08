@@ -336,8 +336,12 @@ def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400,
 
 
 def q4_soa_limit(d: Design, vds: float) -> float:
-    """DC SOA current of Q4 at ``vds``, derated from 25 C to soa_t_case (Diagrams 1, 3)."""
-    return d.soa_dc_i28 * (28.0 / vds) ** 2 * (175.0 - d.soa_t_case) / 150.0
+    """DC SOA current of Q4 at ``vds``, derated from 25 C to soa_t_case (PSMN4R8-100YSE p3-4).
+
+    The DC line is used for every ramp length (conservative: the ramp is < 100 ms).  The
+    linear power derating to 175 C lies below the datasheet's own 125 C curve.
+    """
+    return d.soa_dc_i10 * (vds / 10.0) ** -d.soa_dc_k * (175.0 - d.soa_t_case) / 150.0
 
 
 def u10_en(d: Design, tol: float = 0.01) -> dict:
@@ -350,25 +354,51 @@ def u10_en(d: Design, tol: float = 0.01) -> dict:
                 v_en_max=d.v_tvs_clamp / (1 + k))
 
 
-def q4_start_soa(d: Design) -> dict:
-    """Q4 SOA during the ramp with worst-case tolerances (D-34).
+def lm_ladder(d: Design, top: float, bot: float, tol: float = 0.01) -> tuple:
+    """Nominal / lowest / highest LM74800 threshold of a divider (SNOSD95C p5, 1 % resistors)."""
+    v = d.lm_v_th
+    return (v[1] * (1 + top / bot), v[0] * (1 + top * (1 - tol) / (bot * (1 + tol))),
+            v[2] * (1 + top * (1 + tol) / (bot * (1 - tol))))
 
-    Two points: the start (V_DS = vin_max) and U10 start-up (V_DS = vin_max - earliest EN
+
+def q4_start_soa(d: Design, vin: float | None = None) -> dict:
+    """Q4 SOA during the ramp with worst-case tolerances (D-34, D-35).
+
+    ``vin`` defaults to the lowest OV cut-off (the highest input that still turns Q4 on).
+    Two points: the start (V_DS = vin) and U10 start-up (V_DS = vin - earliest EN
     threshold), where the aux converter's soft-start current also flows through Q4.  The
-    resistive loads (VIN_SNS, EN divider) are taken at their largest voltage.
+    resistive loads (VIN_SNS, EN divider) are taken at vin.
     """
+    vin = lm_ladder(d, d.r_ov_top, d.r_ov_bot)[1] if vin is None else vin
     c63_min = d.c_dvdt * (1 - d.c_dvdt_tol) * (1 - d.c_dvdt_temp) * (1 - d.c_dvdt_bias)
     i_c = inrush(d, d.lm_i_hgate[2] / c63_min, worst_c=True)["i_peak"]
-    i_res = d.vin_max / (d.r_vin_top + d.r_vin_bot) + d.vin_max / (d.r_en12_top + d.r_en12_bot)
+    i_res = vin / (d.r_vin_top + d.r_vin_bot) + vin / (d.r_en12_top + d.r_en12_bot)
     en = u10_en(d)
     i_charge = d.c_12v_total * (1 + d.cin_cer_tol) * d.aux12_v / d.u10_t_ss_min
     i_aux = d.aux12_v * (i_charge + d.i_12v_start_load) / (d.aux12_eff_start * en["on_lo"])
-    points = dict(start=(d.vin_max, i_c + i_res), aux=(d.vin_max - en["on_lo"], i_c + i_res + i_aux))
+    points = dict(start=(vin, i_c + i_res), aux=(vin - en["on_lo"], i_c + i_res + i_aux))
     margins = {k_: q4_soa_limit(d, v) / i for k_, (v, i) in points.items()}
     c63_max = d.c_dvdt * (1 + d.c_dvdt_tol) * (1 + d.c_dvdt_temp)
-    return dict(i_inrush_worst=i_c, i_res=i_res, i_aux=i_aux, points=points, margins=margins,
+    return dict(vin=vin, i_inrush_worst=i_c, i_res=i_res, i_aux=i_aux, points=points, margins=margins,
                 margin=min(margins.values()), slew_min=d.lm_i_hgate[0] / c63_max,
-                t_ramp_max=d.vin_max * c63_max / d.lm_i_hgate[0])
+                slew_max=d.lm_i_hgate[2] / c63_min, t_ramp_max=vin * c63_max / d.lm_i_hgate[0])
+
+
+def q4_soa_sweep(d: Design, n: int = 12) -> dict:
+    """Lowest Q4 SOA margin over the input range, UVLO-on (highest) to the lowest OV cut-off."""
+    lo, hi = lm_ladder(d, d.r_uv_top, d.r_uv_bot)[2], lm_ladder(d, d.r_ov_top, d.r_ov_bot)[1]
+    runs = [q4_start_soa(d, v) for v in np.linspace(lo, hi, n)]
+    worst = min(runs, key=lambda r: r["margin"])
+    return dict(vin_lo=lo, vin_hi=hi, margin=worst["margin"], vin_worst=worst["vin"])
+
+
+def q4_turnoff(d: Design) -> dict:
+    """HGATE sink current left for Q4's gate after R59 takes C63's discharge (D-35, SNOSD95C p6),
+    and the VCAP sizing rule C1 >= 10 x (Ciss3 + Ciss4) (p23)."""
+    ov_hi = lm_ladder(d, d.r_ov_top, d.r_ov_bot)[2]
+    i_r59 = (ov_hi + d.lm_v_hgate_max) / d.r_c63_iso
+    return dict(i_r59=i_r59, i_left=d.lm_i_hgate_sink_min - i_r59,
+                c_vcap_min=10 * (d.q3_ciss_max + d.q4_ciss_max))
 
 
 def lm74800(d: Design) -> dict:
@@ -378,13 +408,8 @@ def lm74800(d: Design) -> dict:
     Worst cases: threshold min/max with 1 % resistors.  Inrush: HGATE sources I_HGATE into
     C63, the source follows, so dV/dt = I_HGATE / C_dVdT (Eq. 2 p16).
     """
-    def thr(v, top, bot, tol=0.01):
-        nom = v[1] * (1 + top / bot)
-        lo = v[0] * (1 + top * (1 - tol) / (bot * (1 + tol)))
-        hi = v[2] * (1 + top * (1 + tol) / (bot * (1 - tol)))
-        return nom, lo, hi
-    ov, ov_lo, ov_hi = thr(d.lm_v_th, d.r_ov_top, d.r_ov_bot)
-    uv, uv_lo, uv_hi = thr(d.lm_v_th, d.r_uv_top, d.r_uv_bot)
+    ov, ov_lo, ov_hi = lm_ladder(d, d.r_ov_top, d.r_ov_bot)
+    uv, uv_lo, uv_hi = lm_ladder(d, d.r_uv_top, d.r_uv_bot)
     slews = [i / d.c_dvdt for i in d.lm_i_hgate]
     soa = q4_start_soa(d)
     worst = inrush(d, soa["i_inrush_worst"] / inrush(d, 1.0, worst_c=True)["c_max"], worst_c=True)
@@ -392,8 +417,9 @@ def lm74800(d: Design) -> dict:
     return dict(ov=ov, ov_lo=ov_lo, ov_hi=ov_hi, ov_fall=d.lm_v_ovf * (1 + d.r_ov_top / d.r_ov_bot),
                 uv=uv, uv_lo=uv_lo, uv_hi=uv_hi, uv_fall=d.lm_v_uvlof * (1 + d.r_uv_top / d.r_uv_bot),
                 slew=slews, i_inrush_max=worst["i_peak"], t_ramp_max=soa["t_ramp_max"], soa=soa,
+                soa_sweep=q4_soa_sweep(d), turnoff=q4_turnoff(d),
                 inrush=worst, p_r53_margin=d.r53_p_rated / worst["p_r53_peak"],
-                p_q4_start=worst["i_peak"] * d.vin_max, e_q4=0.5 * worst["charge"] * d.vin_max,
+                p_q4_start=worst["i_peak"] * soa["vin"], e_q4=0.5 * worst["charge"] * soa["vin"],
                 leak_ratio=i_ladder_min / d.lm_i_leak_max)
 
 

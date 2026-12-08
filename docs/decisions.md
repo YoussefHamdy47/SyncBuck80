@@ -700,3 +700,25 @@ trip it: foldback ends at 30 V, 2.5 V below the worst-case threshold.
 - **Firmware:** no PWM until VIN has settled (≥ 1 s above UVLO).
 - Both margins are close to 2×. They rest on these assumptions: C63 DC-bias loss ≤ 50 %,
   C2 +20 %, +12 V load at start ≤ 50 mA at 80 % efficiency, and V_DS from V_in = 28 V.
+
+### D-35 Q4 is a linear-mode ASFET; faster inrush ramp; A-pin capacitor
+
+- **Q4 = Nexperia PSMN4R8-100YSE** (LFPAK56E). Q3 stays ISC060N06NM6 (it never runs
+  linear). DC SOA line from p4 Fig. 3, derated linearly to 0 W at 175 °C (p3 Fig. 1;
+  below the sheet's own 125 °C curve): 3.14 A at 32.5 V, T_C 75 °C (was 0.045 A).
+- **Requirement:** margin ≥ 3× at T_C 75 °C from UVLO-on (21.7 V) to the lowest OV
+  cut-off (32.5 V), with C63 at −50 % (and −5 % tol, −1 % temp), all VIN capacitors at
+  +tolerance, and the +12 V start-up load at 100 mA (was 50).
+- **C63 = 100 nF 100 V C0G** (was 2.2 µF X7R): 550 V/s typ, worst inrush 0.49 A, ramp
+  ≤ 88 ms (< 100 ms, so the DC line is conservative). Margins 6.4× at the 32.5 V start,
+  11.4× at U10 start-up (V_DS 13.9 V, 0.76 A); the 21.7–32.5 V sweep's minimum is the
+  32.5 V start. 68 nF would give 4.4×, 47 nF 3.0×: 100 nF keeps room for the graph
+  reading. C0G removes the DC-bias question; MPN candidate TDK C3225C0G2A104J230AA is
+  UNVERIFIED (maker page 403).
+- **R59 stays 1 kΩ:** C63 discharge ≤ 50 mA (35.8 V + 14.5 V gate) against the 168 mA
+  min HGATE sink (SNOSD95C p6).
+- **C64 100 nF 100 V** from A (VIN_FUSED) to GND (SNOSD95C p4).
+- C1 220 nF ≥ 10 × (1.0 + 8.29 nF) = 93 nF (p23) still holds.
+- Energy in Q4 per start 0.14 J; F1 I²t 0.004 A²s against 0.516 A²s.
+- `q4_soa_limit()`, `q4_start_soa(vin)`, `q4_soa_sweep()`, `q4_turnoff()`, `lm_ladder()`.
+  `build.py` ran once more for this, then the schematic is frozen again.

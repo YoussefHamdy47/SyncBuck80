@@ -1,5 +1,30 @@
 # Hand-off note
 
+## 2026-12-08 — D-35 closed: Q4 = PSMN4R8-100YSE; schematic FROZEN again
+
+**What changed**
+- Q4 = Nexperia PSMN4R8-100YSE (LFPAK56E, footprint LFPAK56). Q3 unchanged.
+- Q4 SOA ≥ 3x at T_C 75 °C over 21.7–32.5 V, C63 at −50 %, +12 V start load 100 mA:
+  6.4x at the 32.5 V start, 11.4x at U10 start-up (`q4_start_soa()`, `q4_soa_sweep()`).
+  SOA from p4 Fig. 3 (DC line, read from the PDF vector path), linear derating p3 Fig. 1.
+- C63 2.2 µF X7R → 100 nF 100 V C0G: inrush ≤ 0.49 A, ramp ≤ 88 ms. R59 stays 1 k
+  (≤ 50 mA of the 168 mA HGATE sink). New C64 100 nF 100 V on the A pin (p4).
+- `build.py` ran once (the D-35 allowance): ERC 0, netlist test and 138 tests pass,
+  report rebuilt (no number in it changed). The notebook was not rebuilt.
+- **Do not run `build.py` again**; edit in KiCad and keep the netlist test.
+
+**Open (UNVERIFIED)**
+- C63 MPN: candidate TDK C3225C0G2A104J230AA; the TDK page and catalog returned 403.
+  Confirm 100 nF / 100 V / C0G / 1210 from a datasheet (C0G has no DC-bias loss).
+- S-10: KiCad LFPAK56 is SOT669; check it against the LFPAK56E (SOT1023) land pattern.
+- The input-protection sheet was not rendered: check C64's placement by eye.
+- SOA graph read from vector data; bench-scope the inrush. Firmware rule (no PWM until
+  VIN settled) stays.
+- Earlier opens unchanged: F1 source short-circuit ≤ 50 A / hot-plug I²t; C63 GND end.
+
+**Next:** PCB layout setup (S-10 land patterns incl. F1, Q4 LFPAK56E, U1 EP, R10/R53 Kelvin).
+**Model: Sonnet 5.5 · Effort: medium · New chat: yes** (a clear spec).
+
 ## 2026-12-08 — D-34 closed; schematic FROZEN
 
 **What changed**

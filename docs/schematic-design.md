@@ -126,11 +126,12 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
 | U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm (**PLACEHOLDER**: DRR0012E EP is 1.3 × 2.5 mm nominal, SNOSD95C p43; EP = RTN, left floating, p3; S-10) | D-33; shortlist §9 |
 | Q3 | Ideal-diode FET (DGATE), source at VIN_FUSED | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (V_GS ±20 V p3; pins 1–3 S, 4 G, 5–8 D p1) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
-| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (same part as Q3: 60 V > 53.3 V clamp) | PG-TDSON-8 (5×6) | D-33 / D-34; carries the inrush: SOA margin ≥ 2× at T_C = 75 °C (`q4_start_soa()`; Rev 2.1 p7) |
-| C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss not on file, bounded by 2 Q_g,max / 10 V = 5.4 nF → ≥ 54 nF (**ASSUMPTION**) |
+| Q4 | Load-disconnect FET (HGATE), drain at VIN_CD, source at VIN_RP | 100 V, 4.8 mΩ max, linear-mode SOA | Nexperia PSMN4R8-100YSE (25 Jun 2021): 1-3 S, 4 G, mb D (p2) | Package_TO_SOT_SMD:LFPAK56 (LFPAK56E is SOT1023: check the land pattern, S-10) | D-35; carries the inrush: SOA margin 6.4× at T_C = 75 °C, 32.5 V start, 3× required (`q4_start_soa()`, `q4_soa_sweep()`; p4 Fig. 3 DC line, p3 Fig. 1 derating) |
+| C1 | LM74800 charge pump, CAP to VS | 220 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD95C p4 (CAP to VS ≤ 15 V; ≥ 0.1 µF) and p23 (≥ 10 × (C_iss,Q3 + C_iss,Q4)); C_iss max 1.0 nF (Q3, Rev 2.1 p5) + 8.29 nF (Q4, p6) → ≥ 93 nF |
 | C62 | LM74800 VS decoupling, VS to GND | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | SNOSD95C p3 (100 nF VS to GND); 100 V for the 53.3 V clamp |
-| C63 | Inrush dV/dt, R59 to GND | 2.2 µF 100 V X7R | **UNVERIFIED** (DC-bias loss at 40 V must be ≤ 50 %) | Capacitor_SMD:C_1210_3225Metric | SNOSD95C Eq. 2 p16: 25 V/s typ; worst-case inrush 27 mA; ramp ≤ 2.0 s; no C_dVdT limit given (p4); GND end **ASSUMPTION** (Fig. 9-3 is a drawing) |
-| R59 | In series with C63, from Q4_GATE | 1 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | SNOSD95C p16: improves turn-off; value **ASSUMPTION** (≤ 15 mA from C63 against the 168 mA HGATE sink, p6) |
+| C63 | Inrush dV/dt, R59 to GND | 100 nF 100 V C0G ±5 % | TDK C3225C0G2A104J230AA (**UNVERIFIED**: maker page not readable here) | Capacitor_SMD:C_1210_3225Metric | D-35. SNOSD95C Eq. 2 p16: 550 V/s typ; worst-case inrush 0.49 A with C63 at −50 %; ramp ≤ 88 ms. C0G: no DC-bias loss (class 1), so the −50 % is margin; GND end **ASSUMPTION** (Fig. 9-3 is a drawing) |
+| R59 | In series with C63, from Q4_GATE | 1 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | SNOSD95C p16: improves turn-off; ≤ 50 mA from C63 (35.8 V + 14.5 V gate) against the 168 mA min HGATE sink (p6) |
+| C64 | LM74800 A pin to GND, on VIN_FUSED | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | D-35: SNOSD95C p4 asks ≥ 0.1 µF from A to GND; 100 V for the 53.3 V clamp |
 | R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
 | R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | R_2512_6332Metric with Kelvin sense pads (custom, S-10) | D-30; same part as R10 |
@@ -620,7 +621,8 @@ EN threshold is 0.7 × VIN (p5).
 
 **Firmware start-up rule** (D-34): do not enable PWM until VIN_SNS has been above the
 input UVLO for ≥ 1 s and has stopped rising. Q4 is still in its linear region while VIN
-ramps (14–34 V/s), and converter load there is outside its SOA.
+ramps (390–750 V/s, ≤ 88 ms worst case, D-35); the SOA check covers only the U10
+start-up load, not converter load.
 
 **Firmware ADC rules** (DS12288 Rev 6 Table 67, p141, 12-bit, f_ADC = 60 MHz):
 

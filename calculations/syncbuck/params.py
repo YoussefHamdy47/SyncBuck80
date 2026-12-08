@@ -239,21 +239,29 @@ class Design:
     lm_v_uvlof: float = 1.132                 # V(UVLOF) typ, p5
     lm_i_hgate: tuple = (39e-6, 55e-6, 75e-6) # HGATE source current min/typ/max, p6
     lm_i_leak_max: float = 200e-9             # OV and EN/UVLO input leakage max, p5-6
+    lm_i_hgate_sink_min: float = 0.168        # HGATE sink current min, V(OV) > V(OVR), p6
+    lm_v_hgate_max: float = 14.5              # V(HGATE) - V(OUT) max, 5 V < V(S) < 65 V, p6
+    q3_ciss_max: float = 1.0e-9               # ISC060N06NM6 Rev 2.1 p5
+    q4_ciss_max: float = 8.29e-9              # PSMN4R8-100YSE (25 Jun 2021) p6
     r_ov_top: float = 100e3                   # R55
     r_ov_bot: float = 3.74e3                  # R56 (D-34)
     r_uv_top: float = 100e3                   # R57
     r_uv_bot: float = 6.34e3                  # R58
-    c_dvdt: float = 2.2e-6                    # C63, 100 V X7R 1210 (D-34); MPN UNVERIFIED
-    # D-34 worst-case inrush: C63 low / high factors (tolerance, X7R, DC bias)
-    c_dvdt_tol: float = 0.10
-    c_dvdt_temp: float = 0.15                 # X7R over temperature
-    c_dvdt_bias: float = 0.50                 # ASSUMPTION: bound on DC-bias loss up to 40 V
+    c_dvdt: float = 100e-9                    # C63, 100 V C0G 1210 (D-35); MPN UNVERIFIED
+    r_c63_iso: float = 1e3                    # R59, isolates C63 from the HGATE sink (D-34, D-35)
+    c_lm_a: float = 100e-9                    # C64, A pin to GND >= 0.1 uF (SNOSD95C p4, D-35)
+    # D-35 worst-case inrush: C63 low / high factors (tolerance, C0G, DC bias)
+    c_dvdt_tol: float = 0.05                  # "J" code
+    c_dvdt_temp: float = 0.01                 # C0G 0 +-30 ppm/K over -55..125 C
+    c_dvdt_bias: float = 0.50                 # requirement (D-35): C63 taken at -50 % (C0G has no DC-bias loss)
     cin_bulk_tol: float = 0.20                # C2, assumption +-20 %
     cin_cer_tol: float = 0.10                 # C3-C8, C40/C41, "K" code
-    # Q4 SOA: ISC060N06NM6 Rev 2.1 p7 Diagram 3 DC line, read from the graph; slope V^-2
-    soa_dc_i28: float = 0.09                  # A at V_DS = 28 V, T_C = 25 C
-    soa_t_case: float = 75.0                  # derated linearly to 0 W at 175 C (Diagram 1)
-    soa_margin_min: float = 2.0
+    # Q4 SOA: PSMN4R8-100YSE (25 Jun 2021) p4 Fig. 3 DC line at T_mb = 25 C, taken from the
+    # PDF's vector path (straight in log-log from 2.45 V / 102 A to 100 V / 1.23 A)
+    soa_dc_i10: float = 19.2                  # A at V_DS = 10 V
+    soa_dc_k: float = 1.193                   # I ~ V_DS^-k
+    soa_t_case: float = 75.0                  # derated linearly to 0 W at 175 C (p3 Fig. 1)
+    soa_margin_min: float = 3.0               # D-35
     # U10 EN divider: LMR36015 starts only near the end of the ramp (D-34)
     r_en12_top: float = 154e3                 # R60
     r_en12_bot: float = 10e3                  # R61
@@ -261,7 +269,7 @@ class Design:
     u10_v_en_hys: float = 0.11
     u10_t_ss_min: float = 3e-3                # internal soft start min, SNVSAY8D
     c_12v_total: float = 54e-6                # C44, C45, C46 nominal
-    i_12v_start_load: float = 0.05            # ASSUMPTION: +12 V static load at start (3V3 logic, driver)
+    i_12v_start_load: float = 0.10            # D-35 requirement (was 0.05): +12 V static load at start
     aux12_eff_start: float = 0.80             # ASSUMPTION
     c_lm_cap: float = 220e-9                  # C1, CAP to VS
     vin_uvlo_rise: float = 20.5               # spec 2.1 input UVLO rising / falling
