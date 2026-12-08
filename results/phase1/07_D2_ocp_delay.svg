@@ -1088,11 +1088,11 @@ z
     </g>
    </g>
    <g id="line2d_39">
-    <path d="M 71.017792 240.742863 
-L 256.65654 152.897759 
-L 257.963855 152.83044 
-L 331.82716 152.83044 
-L 331.82716 152.83044 
+    <path d="M 71.017792 243.755611 
+L 257.012565 155.742034 
+L 257.667476 155.606496 
+L 332.327349 155.606496 
+L 332.327349 155.606496 
 " clip-path="url(#p1b306579a5)" style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
    </g>
    <g id="line2d_40">
@@ -1110,7 +1110,7 @@ z
 " style="stroke: #ffffff; stroke-width: 1.5"/>
     </defs>
     <g clip-path="url(#p1b306579a5)">
-     <use xlink:href="#mb15c4ddf6f" x="256.798801" y="152.83044" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#mb15c4ddf6f" x="257.298991" y="155.606496" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="line2d_41">
@@ -2236,7 +2236,7 @@ L 297.495 235.48217
 " style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_25">
-     <!-- primary parts, latch gates HI/LI: 0.49 us -&gt; 6.70 A -->
+     <!-- primary parts, latch gates HI/LI: 0.49 us -&gt; 6.65 A -->
      <g transform="translate(303.895 238.28217) scale(0.08 -0.08)">
       <defs>
        <path id="DejaVuSans-2b" d="M 628 4666 
@@ -2309,8 +2309,8 @@ z
       <use xlink:href="#DejaVuSans-3" transform="translate(2142.296875 0)"/>
       <use xlink:href="#DejaVuSans-19" transform="translate(2174.078125 0)"/>
       <use xlink:href="#DejaVuSans-11" transform="translate(2237.703125 0)"/>
-      <use xlink:href="#DejaVuSans-1a" transform="translate(2269.484375 0)"/>
-      <use xlink:href="#DejaVuSans-13" transform="translate(2333.109375 0)"/>
+      <use xlink:href="#DejaVuSans-19" transform="translate(2269.484375 0)"/>
+      <use xlink:href="#DejaVuSans-18" transform="translate(2333.109375 0)"/>
       <use xlink:href="#DejaVuSans-3" transform="translate(2396.734375 0)"/>
       <use xlink:href="#DejaVuSans-24" transform="translate(2428.515625 0)"/>
      </g>

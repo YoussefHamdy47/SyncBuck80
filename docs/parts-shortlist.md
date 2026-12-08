@@ -137,7 +137,7 @@ upper limit (≈ 1.6 Ω, e.g. a cold electrolytic) is the one to respect.
 
 | Part | Values | Source | Verdict |
 |---|---|---|---|
-| **TI REF35300** | 3.0 V ±0.05 %, 12 ppm/°C max (SOT-23), 650 nA; I_L −5…+10 mA (p4); load reg 60 ppm/mA max; VDO 120 mV @5 mA; C_L 0.1–10 µF, ESR ≤ 0.4 Ω (p5–6) | SNAS809C | **Fitted** (D-19) as the OCP-trip / CSA-REF threshold source. VREF+ drive (ADC dynamic load) still unchecked |
+| **TI REF35250** (was REF35300) | 2.5 V ±0.05 %, 12 ppm/°C max (SOT-23), 650 nA; I_L −5…+10 mA (p4); load reg 60 ppm/mA max; line reg 120 ppm/V max (VREF ≥ 2.5 V); VDO 120 mV @5 mA; C_L 0.1–10 µF, ESR ≤ 0.4 Ω (p5–6); all specs at VIN = VREF + 0.5 V (p5) | SNAS809C | **Fitted** (D-19, D-21) as the OCP-trip / CSA-REF threshold source. REF35250QDBVR listed in the p3 device table. VREF+ transient drive still unchecked (S-8) |
 | TI REF5030, TI REF3430, ADI ADR4530 | — | **UNVERIFIED** (datasheet downloads failed) | Read in winter break |
 
 Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 through JP8
@@ -159,7 +159,7 @@ Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 throu
 | Latch / gating | SN74LVC1G74 / SN74LVC2G08 |
 | TVS / ideal diode | SMBJ33A / LM74700-Q1 |
 | Aux | LMR36015 + TPS62160 |
-| Reference | REF35300 (to confirm) |
+| Reference | REF35250 (D-21) |
 | Input bulk | 220 µF electrolytic (ESR ≤ ≈ 1 Ω), optional $R_d$ footprint |
 | Output polymer | **open** |
 
@@ -183,12 +183,15 @@ chosen for Rev A; pin numbers differ between packages.
 | LM74700-Q1 | SNOSD17G | DBV SOT-23-6 (DDF SOT-23-8 differs, p4) | p3 | package not set before |
 | LMR36015 | SNVSB49D | RNX VQFN-HR-12 (only package on p4) | p4 | package not set before |
 | TPS62162 (3.3 V fixed TPS6216x) | SLVSAM2E | DSG WSON-8 (fixed 3.3 V exists in DSG only, p4) | p4 | shortlist named TPS62160 (adjustable); Rev A uses the fixed 3.3 V TPS62162 |
-| REF35300 | SNAS809C | DBV SOT-23-6 (YBH WCSP differs) | p3 | yes (SOT-23) |
+| REF35250 | SNAS809C | DBV SOT-23-6 (YBH WCSP differs) | p3 | D-21 (was REF35300, same pin-out) |
+| STM32G474 ADC | DS12288 Rev 6 (st.com stm32g474re.pdf) | — | Table 66 pp. 138–140 (C_ADC 5 pF typ p139, VREF+ current p139), Table 67 p141 (R_AIN max) | S-15 |
 | LMR36015-Q1 (FSCQ, 2.1 MHz) | SNVSAY8D | RNX VQFN-HR-12 | p5 (same pin-out as LMR36015) | D-17 |
 | SMBJ33CA | Bourns SMBJ REV 09/20 | SMB (DO-214AA) | p2 (electrical table) | D-16 |
 
 Other values read for the Rev A checks: TPS62162 accuracy and PG (SLVSAM2E p6, p10),
-TLV3201 V_IO 3 / 4 mV and hysteresis 1.2 mV (SBOS561C p5), OPA320 V_OS 150 µV (SBOS513F
+TLV3201 V_IO 3 / 4 mV and hysteresis 1.2 mV (SBOS561C p5), UCC27282 V_HIT 2.4 V max,
+EN 2.0 V max, R_EN 250 kΩ typ (SNVSAQ5B p5), TPS62162 EN abs-max VIN + 0.3 V (SLVSAM2E
+p5), SN74LVC2G08 V_IH 2.0 V at 3–3.6 V (SCES198N p5), OPA320 V_OS 150 µV (SBOS513F
 p7), LMR36015-Q1 oscillator, t_ON-MIN, spread spectrum and V_FB (SNVSAY8D p7–9).
 
 Values taken from these pages: UCC27282 HB 0.1 µF typ, VDD 1 µF typ, EN 1 nF filter (p3);

@@ -12,16 +12,17 @@ def p():
 
 
 def test_csa_reference(p):
-    assert sc.csa_ref(p) == approx(0.825, abs=0.005)                # 0.829 V from REF35300
+    assert sc.csa_ref(p) == approx(0.825, abs=0.005)                # 0.821 V from REF35250 (D-21)
     assert p.v_ref_csa == approx(sc.csa_ref(p))                      # D.4 uses the real value
 
 
 def test_reference_source_limits(p):
     r = sc.thr_src_load(p)
-    assert r["i_load"] == approx(106e-6, rel=0.01)                   # both dividers
+    assert r["i_load"] == approx(96e-6, rel=0.01)                    # both dividers
     assert r["il_margin"] > 50                                       # vs 10 mA (SNAS809C p4)
     assert r["cl_ok"]                                                # 1 uF in 0.1-10 uF (p6)
-    assert r["vin_headroom"] > 0                                     # +3V3A min - 3.0 V - VDO
+    assert r["vin_headroom"] > p.thr_src_vin_test                    # +3V3A min - 2.5 V - VDO > 0.5 V (D-21)
+    assert sc.thr_src_line(p) < 60e-6                                # line reg vs the p5 test point
     assert sc.thr_src_tol(p) == approx(0.0011, abs=0.0001)
 
 
@@ -57,7 +58,7 @@ def test_fixed_ovp(p):
 
 def test_trip_tolerance_stack(p):
     t = sc.trip_tolerance_stack(p)
-    assert t["i_max"] == approx(6.13, abs=0.01)
+    assert t["i_max"] == approx(6.12, abs=0.01)
     assert t["parts"]["shunt"] > 0.5 * t["rel"]                     # the shunt now dominates
     assert t["parts"]["reference"] < 0.002
     assert p.trip_tol == approx(0.021)                               # derived, rounded up
@@ -73,13 +74,14 @@ def test_vin_adc_source(p):
     assert a["charge_share_lsb"] < 1.0                               # 22 nF reservoir
     assert a["dc_error_lsb"] < 0.5
     assert a["recovers"]                                             # 5 tau < 1 / 5 kHz
-    assert v["vin_fs_ext_ref"] == approx(51.0)                       # 3.0 V VREF full scale
+    assert v["vin_fs_ext_ref"] == approx(42.5)                       # 2.5 V VREF+ option full scale
+    assert v["vin_fs_ext_ref"] > p.v_ovp_hw                          # COMP7 trip still in range
     assert v["v_at_tvs_clamp"] > p.v_adc_ref_ext                     # clips at 53.3 V ...
     assert v["v_at_tvs_clamp"] <= p.v_mcu_abs                        # ... but the pin is safe
 
 
 def test_por_needs_pg_for_slow_ramps(p):
-    assert sc.por_rc_only_max_ramp(p) == approx(26.6e-3, rel=0.01)
+    assert sc.por_rc_only_max_ramp(p) == approx(28.1e-3, rel=0.01)
     assert sc.por_rc_only_frac(p, 100e-3) > p.v_ih_frac              # RC alone would fail
 
 
@@ -130,3 +132,31 @@ def test_ntc_midscale_at_25c(p):
 def test_e_nearest():
     assert sc.e_nearest(23846) == 23700
     assert sc.e_nearest(2.64, sc.E24) == approx(2.7)
+
+
+def test_adc_table67_lookup():
+    assert sc.adc_min_cycles(941) == 24.5                            # VIN_SNS without its 22 nF
+    assert sc.adc_min_cycles(8.6e3) == 247.5                         # unbuffered VOUT_SNS
+    assert sc.adc_min_cycles(100, fast=False) == 6.5
+
+
+def test_vout_sns_buffer_s14(p):
+    v = sc.vout_adc(p)
+    assert v["unbuffered"]["dc_error_lsb"] > 30                      # S-14 as found
+    assert v["t_conv_unbuffered"] > 0.8 * v["t_period"]              # 247.5 cycles eat the 5 us period
+    b = v["buffered"]
+    assert b["dc_error_lsb"] < 0.5                                   # buffer supplies the charge
+    assert v["cycles_buffered"] <= 24.5                              # settles within 24.5 cycles
+    assert v["f_pole_iso"] > 50 * v["f_pole_div"]                    # adds no loop pole
+    assert v["f_pole_div"] == approx(18.5e3, rel=0.01)               # the spec's filter pole stays
+
+
+def test_por_node_with_driver_en_pulldown(p):
+    lo = sc.por_node(p, p.v_logic * (1 - p.rail_tol_lo))
+    assert lo["margin_en"] > 0.5                                     # > 2.0 V EN threshold
+    assert lo["margin_lvc"] > 0.5                                    # > 2.0 V LVC V_IH
+    weak = sc.por_node(p.with_(r_en_drv=0.5 * p.r_en_drv), p.v_logic * (1 - p.rail_tol_lo))
+    assert weak["margin_en"] > 0.5                                   # R_EN has no min: halve it
+    old = sc.por_node(p.with_(r_por=100e3, c_por=100e-9, r_en_drv=0.5 * p.r_en_drv),
+                      p.v_logic * (1 - p.rail_tol_lo))
+    assert old["margin_en"] < 0                                      # the 100 k pull-up failed (D-22)

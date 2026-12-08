@@ -270,3 +270,106 @@ Together they set I_trip = 6.00 A. `primary_parts()` now *derives* `trip_tol` fr
 U12 from a 5 V source or choose the 2.5 V REF35250 and re-pick the dividers.
 
 D-18 (6 % budget) is superseded.
+
+### D-20 VOUT_SNS gets an OPA320 buffer (S-14)
+**Decision:** U13 (OPA320, unity gain) buffers the VOUT_SNS_F tap after R13/C21. R47
+and C55 (100 Ω / 1 nF C0G) sit at the ADC pin. Firmware samples VOUT_SNS for at least
+24.5 cycles at 60 MHz.
+
+**Why (`vout_adc()`, DS12288 Rev 6 Tables 66–67, pp. 139–141):**
+
+* Unbuffered, the ADC sees 8.58 kΩ. Table 67 needs 247.5 cycles for that, which is
+  4.33 µs of the 5 µs control period. With a shared sample capacitor the error is 35 LSB
+  (0.14 V at the output).
+* Buffered, the 20 LSB kick settles in 22.4 cycles, and the average-current error is
+  0.41 LSB.
+* The spec's 18.5 kHz sense pole is unchanged: R47/C55 adds a pole at 1.6 MHz.
+* The other options are worse:
+  * A dedicated ADC is not free: PA0 reaches only ADC1/ADC2, which also carry ISNS,
+    VOUT_OVP and NTC_L.
+  * A 22 nF pin capacitor would move the sense pole to 0.8 kHz.
+
+**Open:** OPA320 stability into 1 nF through 100 Ω is not read (S-18).
+
+### D-21 Threshold reference: REF35250 (2.5 V) instead of REF35300
+**Decision:** U12 becomes the REF35250QDBVR (same SOT-23-6 pin-out, SNAS809C p3).
+
+* CSA_REF: 28.0 k / 13.7 k, giving 0.821 V.
+* VTRIP: 4.99 k / 64.9 k, giving 2.322 V.
+* I_trip is 6.00 A nominal and 6.12 A worst case. `trip_tol` stays 2.1 %, and the D.2
+  peak stays 6.65 A.
+
+**Why:**
+
+* Every SNAS809C p5 accuracy spec is stated at VIN = VREF + 0.5 V. A 3.0 V part on
+  +3V3A never reaches that: it gets 0.185–0.43 V.
+* The 65 mV dropout margin was thinner than the TPS62162 figures it relied on.
+  * The −3.5 % is device accuracy without line and load regulation (SLVSAM2E p6, note 5).
+  * The PSM ripple and the FB1 drop were not counted.
+  * The 120 mV dropout is specified only at 5 mA.
+* The REF35250 has 565 mV headroom. VIN stays above VREF + 0.5 V, so the p5 specs apply
+  directly. Line regulation (120 ppm/V × 0.43 V = 52 ppm) is now in `thr_src_tol()`.
+* Re-picking the dividers now costs nothing. After layout it would mean new resistor
+  values and a new tolerance stack.
+* If the reference sags, both thresholds scale together, so the trip moves *down* (the
+  fail-safe direction). This holds with either part.
+
+**Cost:** the optional VREF+ link (R46, DNP) would now give a 2.5 V full scale. VIN_SNS
+reads to 42.5 V, still above the 32 V trip. VOUT_SNS clips; it already clipped at 3.0 V
+(S-16).
+
+**Reverse if:** a 5 V analog rail is added, in which case a 3.0 V or 4.096 V REF35 gains
+range.
+
+D-19's "reverse if" (headroom) is taken here. The rest of D-19 stands with the new values.
+
+### D-22 POR_N pull-up R27 = 10 kΩ, C32 = 1 µF
+**Decision:** R27 goes from 100 kΩ to 10 kΩ and C32 from 100 nF to 1 µF (τ about the
+same). The delay after PG is 10.8 ms (`por_delay()`).
+
+**Why:** POR_N also drives the UCC27282 EN pin, which has a 250 kΩ typ pull-down with
+no min given (SNVSAQ5B p5).
+
+* With 100 kΩ, POR_N high was 2.28 V at the −3.5 % rail, and 1.77 V if R_EN is half its
+  typ value. That is below the 2.0 V EN threshold (p5) and the 2.0 V LVC V_IH
+  (SCES198N p5).
+* The driver could then stay disabled, or U7 could see POR_N as a permanent fault. Both
+  are safe failures, but they stop the board from working.
+* With 10 kΩ, POR_N high is 3.06 V (2.95 V at half R_EN).
+* PG sinks 0.33 mA, against 2 mA at 0.3 V (SLVSAM2E p6).
+
+### D-23 PRE_N gates EN_PWM directly (U14, closes S-4)
+**Decision:** add U14, a second SN74LVC2G08 (the same part as U3 and U7), with
+EN_PWM = Q̅ · PRE_N. U8 Q̅ now drives only LATCH_QN.
+
+**Why:**
+
+* With P̅R̅E̅ = C̅L̅R̅ = 0, the '74 drives Q̅ high. A LATCH_CLR_N stuck low (firmware bug,
+  or an MCU fault state) used to enable HI/LI *during* a fault, defeating the hardware
+  OCP/OVP. The firmware rule alone was not fail-safe.
+* With U14, a fault forces EN_PWM low through one gate, whatever the latch does.
+* This is also faster: PRE_N to EN_PWM is 4.7 ns, against 5.9 ns through the latch. The
+  D.2 chain is now 0.490 µs.
+* It needs no new part type and no Nucleo pin or polarity change.
+
+**Remaining behaviour:** a stuck-low CLR re-arms the latch as soon as every fault input
+has cleared. HRTIM FLT1 still sees FAULT. Firmware keeps the pulse-only rule.
+
+**Schematic-gate checks that passed (I = inspection, C = calculation):**
+
+* **Fail-safe states:**
+  * +3V3 absent while +12 V is up: PG is high-Z and R27 goes to the dead rail, so
+    POR_N = 0, driver EN is low and the latch is preset (I).
+  * Nucleo absent or in reset: R16 and R17 pull the PWM inputs low, and R24 holds CLR
+    inactive (I).
+  * U6 unpowered: OCP_N reads low, which is a fault (I).
+  * U12 output lost: VTRIP drops to 0 and OCP trips (I).
+  * The UCC27282 input interlock blocks HI = LI = 1 (SNVSAQ5B p1).
+* **Ratings:**
+  * UCC27282 HI/LI: V_HIT 2.4 V max against the LVC output at 3.3 V (SNVSAQ5B p5).
+  * TPS62162 EN at 12 V is within VIN + 0.3 V (SLVSAM2E p5; S-13 closed).
+  * VIN_SNS stays ≤ 3.3 V at the TVS clamp (C).
+* **Not fail-safe:**
+  * Losing +3V3A alone (FB1 open) releases the LMV7235 open-drain output, so OVP_N reads
+    "no fault". The firmware COMP2 OVP still covers it. Recorded; no change.
+  * The 50 V capacitors at the 53.3 V clamp are open as S-17.

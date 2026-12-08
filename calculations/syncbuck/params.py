@@ -168,8 +168,8 @@ class Design:
 
     # --- Rev A schematic values (docs/schematic-design.md) ---
     v_logic: float = 3.3              # power-board logic rail (TPS62162, fixed 3.3 V)
-    # threshold source: REF35300 3.0 V feeds the CSA REF and OCP trip dividers (D-19)
-    v_thr_src: float = 3.0
+    # threshold source: REF35250 2.5 V feeds the CSA REF and OCP trip dividers (D-19, D-21)
+    v_thr_src: float = 2.5
     thr_src_acc: float = 0.0005       # initial accuracy max, SNAS809C p5
     thr_src_tc: float = 12e-6         # TC max (-40..105 C), p5
     thr_src_ltd: float = 40e-6        # long-term stability 1000 h, p5
@@ -177,12 +177,14 @@ class Design:
     thr_src_load_reg: float = 60e-6   # per mA, sourcing, max, p5
     thr_src_il_max: float = 10e-3     # recommended output current (source), p4
     thr_src_vdo: float = 0.12         # dropout at 5 mA max, p5
+    thr_src_line_reg: float = 120e-6  # line regulation max, VREF >= 2.5 V, per V, p5
+    thr_src_vin_test: float = 0.5     # specs hold at VIN = VREF + 0.5 V (p5 conditions)
     thr_src_cl_min: float = 0.1e-6    # stable output capacitor range, p6 (ESR <= 0.4 Ohm)
     thr_src_cl_max: float = 10e-6
     c_thr_src_out: float = 1e-6       # C53
-    r_ref_top: float = 30.9e3         # CSA REF divider 3.0 V -> 0.829 V, 0.1 % (E96)
-    r_ref_bot: float = 11.8e3
-    r_trip_top: float = 18.7e3        # OCP threshold divider 3.0 V -> 2.329 V, 0.1 % (E96)
+    r_ref_top: float = 28.0e3         # CSA REF divider 2.5 V -> 0.821 V, 0.1 % (E96, D-21)
+    r_ref_bot: float = 13.7e3
+    r_trip_top: float = 4.99e3        # OCP threshold divider 2.5 V -> 2.322 V, 0.1 % (E96, D-21)
     r_trip_bot: float = 64.9e3
     r_blank: float = 150.0            # leading-edge blanking RC (tau = 0.15 us, D.2 chain)
     c_blank: float = 1e-9
@@ -196,8 +198,12 @@ class Design:
     r_vin_top: float = 16e3           # VIN_SNS divider (MCU COMP7 input-OV, feed-forward)
     r_vin_bot: float = 1e3            # 941 Ohm Thevenin into the SAR ADC
     c_vin_filt: float = 22e-9         # pin reservoir >= C_sh * 2^N (1 LSB charge-share error)
-    adc_c_sh: float = 5e-12           # UNVERIFIED: STM32G474 ADC sample-and-hold C (DS12288 ADC table)
-    v_adc_ref_ext: float = 3.0        # REF35300 option (C-7)
+    adc_c_sh: float = 5e-12           # C_ADC typ (only value given), DS12288 Rev 6 Table 66 p139
+    adc_f_clk: float = 60e6           # ADC clock, DS12288 Table 66 p138 (single ADC, range 1)
+    v_adc_ref_ext: float = 2.5        # REF35250 VREF+ option via R46 (D-11, D-21)
+    # VOUT_SNS buffer (D-20): OPA320 follower after R13/C21, then R_iso / C_pin at the ADC pin
+    r_vsns_iso: float = 100.0
+    c_vsns_pin: float = 1e-9
     f_vin_sample_max: float = 5e3     # VIN_SNS conversion rate limit (firmware), lets the 22 nF recover
     v_mcu_abs: float = 3.3            # keep MCU analog pins at or below the logic rail
     rg_on: float = 4.7                # gate resistors (spec 4.6)
@@ -205,12 +211,16 @@ class Design:
     c_bst: float = 220e-9             # bootstrap capacitor (spec 4.6)
     c_vdd_ratio: float = 10.0         # ASSUMPTION: C_VDD >= 10 x C_BST rule of thumb
     r_pullup: float = 10e3
-    r_por: float = 100e3              # power-on preset delay on POR_N (from TPS62162 PG)
-    c_por: float = 100e-9
+    r_por: float = 10e3               # POR_N pull-up from TPS62162 PG (D-22; was 100 k)
+    c_por: float = 1e-6
+    r_en_drv: float = 250e3           # UCC27282 EN internal pull-down, typ only (SNVSAQ5B p5)
+    v_en_drv_on: float = 2.0          # UCC27282 EN enable threshold max (p5)
+    v_ih_lvc: float = 2.0             # SN74LVC2G08 V_IH min at VCC 3-3.6 V (SCES198N p5)
     r_ntc_fix: float = 10e3           # NTC divider fixed resistor, 0.1 %
     v_ih_frac: float = 0.65           # ASSUMPTION: LVC V_IH as a fraction of VCC
     # --- OCP trip tolerance stack (schematic.trip_tolerance_stack) ---
     rail_tol: float = 0.04            # TPS62162 +4 % max, power-save mode (SLVSAM2E p6)
+    rail_tol_lo: float = 0.035        # TPS62162 -3.5 % min, device only: line/load regulation excluded (p6 note 5)
     r_tol_precision: float = 0.001    # 0.1 % divider resistors
     cmp_vos: float = 4e-3             # TLV3201 VIO max, -40..125 C (SBOS561C p5)
     cmp_hyst: float = 1.2e-3          # TLV3201 input hysteresis typ (SBOS561C p5)
@@ -265,7 +275,7 @@ def primary_parts() -> Design:
                   "a second 2G08 ORs the active-low faults into PRE)",
         "driver": "TI UCC27282, SNVSAQ5B p6: HI/LI to output 16/30 ns; EN-to-off 1.5 us (p5) "
                   "-> EN is NOT used in the fast path",
-        "trip_tol": "derived: worst-case stack of REF35300, dividers, offsets, gain and shunt "
+        "trip_tol": "derived: worst-case stack of REF35250, dividers, offsets, gain and shunt "
                     "(schematic.trip_tolerance_stack, D-19); the spec assumed 3 %",
         "ref_tc_int": "STM32G474 DS12288 Rev 6 Table 20 p87: VREFINT TCoeff 30 typ / 50 max ppm/C",
     }
@@ -274,7 +284,8 @@ def primary_parts() -> Design:
         ("Blanking RC", 0.15e-6, "design value, may shrink after T-09"),
         ("Comparator (TLV3201) incl. overdrive", 0.12e-6,
          "50 ns max tPD + 20 mV overdrive at 0.27 V/us (~75 ns)"),
-        ("Latch PRE->Q (SN74LVC1G74)", 0.006e-6, "5.9 ns max at 3.3 V"),
+        ("EN gate PRE_N -> EN_PWM (U14 SN74LVC2G08)", 0.005e-6,
+         "4.7 ns max at 3.3 V; D-23: PRE_N gates EN_PWM directly, the latch (5.9 ns) only holds it"),
         ("Fault-OR gate OCP_N -> PRE (SN74LVC2G08)", 0.005e-6,
          "4.7 ns max at 3.3 V; Rev A schematic, OVP and POR enter the other gate"),
         ("AND gate on HI/LI (SN74LVC2G08)", 0.005e-6, "4.7 ns max at 3.3 V"),
@@ -293,6 +304,6 @@ def primary_parts() -> Design:
         notes=notes,
     )
     from .schematic import csa_ref, trip_tolerance_stack   # lazy: schematic imports this module
-    d = d.with_(v_ref_csa=csa_ref(d))                      # 0.829 V from the E96 divider
+    d = d.with_(v_ref_csa=csa_ref(d))                      # 0.821 V from the E96 divider (D-21)
     rel = trip_tolerance_stack(d)["rel_vs_target"]
     return d.with_(trip_tol=math.ceil(rel * 1000) / 1000)  # rounded up to 0.1 %

@@ -37,27 +37,34 @@ def r_parallel(a: float, b: float) -> float:
 
 # ------------------------------------------------------- current sense / OCP
 def csa_ref(d: Design) -> float:
-    """REF buffer input: REF35300 divided; the OPA320 copies it to REF1 = REF2."""
+    """REF buffer input: REF35250 divided; the OPA320 copies it to REF1 = REF2."""
     return divider(d.v_thr_src, d.r_ref_top, d.r_ref_bot)
 
 
 def thr_src_load(d: Design) -> dict:
-    """REF35300 load: both dividers (the OPA320 and TLV3201 inputs draw ~nothing)."""
+    """REF35250 load: both dividers (the OPA320 and TLV3201 inputs draw ~nothing)."""
     i = d.v_thr_src / (d.r_ref_top + d.r_ref_bot) + d.v_thr_src / (d.r_trip_top + d.r_trip_bot)
     return dict(i_load=i, il_margin=d.thr_src_il_max / i,
                 load_reg=d.thr_src_load_reg * i * 1e3,
                 cl_ok=d.thr_src_cl_min <= d.c_thr_src_out <= d.thr_src_cl_max,
-                vin_headroom=d.v_logic * (1 - 0.035) - d.v_thr_src - d.thr_src_vdo)
+                vin_headroom=d.v_logic * (1 - d.rail_tol_lo) - d.v_thr_src - d.thr_src_vdo)
+
+
+def thr_src_line(d: Design) -> float:
+    """Line-regulation error: the p5 specs hold at VIN = VREF + 0.5 V; the rail sits elsewhere."""
+    v_test = d.v_thr_src + d.thr_src_vin_test
+    dv = max(abs(d.v_logic * (1 + d.rail_tol) - v_test), abs(d.v_logic * (1 - d.rail_tol_lo) - v_test))
+    return d.thr_src_line_reg * dv
 
 
 def thr_src_tol(d: Design) -> float:
-    """REF35300 worst-case error: accuracy + TC x rise + long-term + hysteresis + load reg."""
+    """REF35250 worst-case error: accuracy + TC x rise + long-term + hysteresis + load + line reg."""
     return (d.thr_src_acc + d.thr_src_tc * d.t_rise + d.thr_src_ltd + d.thr_src_hyst
-            + thr_src_load(d)["load_reg"])
+            + thr_src_load(d)["load_reg"] + thr_src_line(d))
 
 
 def ocp_threshold(d: Design) -> dict:
-    """TLV3201 threshold from the 3.3 V divider and the trip current it gives."""
+    """TLV3201 threshold from the REF35250 divider and the trip current it gives."""
     k = d.csa_gain * d.r_shunt
     v_trip = divider(d.v_thr_src, d.r_trip_top, d.r_trip_bot)
     i_trip = (v_trip - csa_ref(d)) / k
@@ -85,8 +92,8 @@ def isns_tau(d: Design) -> float:
 def trip_tolerance_stack(d: Design) -> dict:
     """Worst-case high OCP trip current from the Rev A threshold circuit.
 
-    I_trip = (V_trip - V_ref) / (G R_sh).  Both dividers hang on the REF35300, so
-    its tolerance scales the difference directly (D-19; was the +3V3 rail, D-18).  Offsets add to the difference;
+    I_trip = (V_trip - V_ref) / (G R_sh).  Both dividers hang on the REF35250, so
+    its tolerance scales the difference directly (D-19, D-21; was the +3V3 rail, D-18).  Offsets add to the difference;
     gain error and a low shunt divide it.
     """
     k = d.csa_gain * d.r_shunt
@@ -171,6 +178,44 @@ def vin_adc(d: Design) -> dict:
     return adc_source(d, v["r_th"], d.c_vin_filt, d.f_vin_sample_max)
 
 
+# DS12288 Rev 6 Table 67 p141: max R_AIN at 12 bits, f_ADC = 60 MHz.
+# (sampling cycles, fast-channel R_AIN max, slow-channel R_AIN max or None)
+ADC_RAIN_MAX_12B = ((2.5, 100, None), (6.5, 330, 100), (12.5, 680, 470), (24.5, 1500, 1200),
+                    (47.5, 2200, 1800), (92.5, 4700, 3900), (247.5, 12000, 10000),
+                    (640.5, 39000, 33000))
+
+
+def adc_min_cycles(r_ain: float, fast: bool = True) -> float:
+    """Shortest STM32G474 sampling time (cycles) whose Table 67 R_AIN max covers r_ain."""
+    for cyc, r_fast, r_slow in ADC_RAIN_MAX_12B:
+        r = r_fast if fast else r_slow
+        if r is not None and r_ain <= r:
+            return cyc
+    return float("inf")
+
+
+def adc_settle_cycles(d: Design, r_drive: float, c_pin: float, v_step: float = None) -> float:
+    """Cycles for a low-impedance driver to settle the charge-share kick to 1/2 LSB."""
+    a = adc_source(d, r_drive, c_pin, 1.0, v_step)
+    n_tau = max(np.log(a["charge_share"] / (0.5 * a["lsb"])), 0.0)
+    return r_drive * (c_pin + d.adc_c_sh) * n_tau * d.adc_f_clk
+
+
+def vout_adc(d: Design) -> dict:
+    """VOUT_SNS at the 200 kHz control rate: unbuffered divider (S-14) vs. OPA320 buffer (D-20)."""
+    r_th = r_parallel(d.r_div_top, d.r_div_bot) + d.r_filt
+    raw = adc_source(d, r_th, d.c_filt, d.fs)
+    buf = adc_source(d, d.r_vsns_iso, d.c_vsns_pin, d.fs)
+    t_s = 1.0 / d.fs
+    cyc_raw = adc_min_cycles(r_th)
+    return dict(r_th=r_th, unbuffered=raw, buffered=buf,
+                cycles_unbuffered=cyc_raw, t_conv_unbuffered=(cyc_raw + d.adc_bits + 0.5) / d.adc_f_clk,
+                cycles_buffered=adc_settle_cycles(d, d.r_vsns_iso, d.c_vsns_pin),
+                f_pole_div=1.0 / (TWO_PI * r_th * d.c_filt),
+                f_pole_iso=1.0 / (TWO_PI * d.r_vsns_iso * (d.c_vsns_pin + d.adc_c_sh)),
+                t_period=t_s, v_pin_at_vout_max=(d.vout_max + 1.0) * d.r_div_bot / (d.r_div_top + d.r_div_bot))
+
+
 # -------------------------------------------------------------- gate drive
 def bootstrap(d: Design) -> dict:
     cmin = ps.bootstrap_cmin(d)
@@ -191,16 +236,28 @@ def snubber_r(d: Design) -> float:
 
 
 # ----------------------------------------------------------- fault logic
+def por_node(d: Design, v_rail: float = None) -> dict:
+    """POR_N after PG releases: R27 to the rail, loaded by the UCC27282 EN pull-down (D-22)."""
+    v_rail = d.v_logic if v_rail is None else v_rail
+    v_hi = v_rail * d.r_en_drv / (d.r_por + d.r_en_drv)
+    r_th = r_parallel(d.r_por, d.r_en_drv)
+    return dict(v_high=v_hi, r_th=r_th, tau=r_th * d.c_por,
+                margin_en=v_hi - d.v_en_drv_on, margin_lvc=v_hi - d.v_ih_lvc)
+
+
 def por_delay(d: Design) -> float:
-    """After PG releases, POR_N reaches V_IH = v_ih_frac * V_logic after R C ln(1/(1-f))."""
-    return d.r_por * d.c_por * np.log(1.0 / (1.0 - d.v_ih_frac))
+    """After PG releases, POR_N reaches V_IH = v_ih_frac * V_logic (Thevenin of R27 and R_EN)."""
+    n = por_node(d)
+    return n["tau"] * np.log(1.0 / (1.0 - d.v_ih_frac * d.v_logic / n["v_high"]))
 
 
 def por_rc_only_frac(d: Design, t_ramp: float) -> float:
     """POR_N / V_logic at the end of a linear rail ramp of length t_ramp if the RC
-    alone (no PG pull-down) had to hold it: 1 - tau/T (1 - exp(-T/tau))."""
-    tau = d.r_por * d.c_por
-    return 1.0 - tau / t_ramp * (1.0 - np.exp(-t_ramp / tau))
+    alone (no PG pull-down) had to hold it: 1 - tau/T (1 - exp(-T/tau)), scaled by the
+    R27 / R_EN divider."""
+    n = por_node(d)
+    tau = n["tau"]
+    return n["v_high"] / d.v_logic * (1.0 - tau / t_ramp * (1.0 - np.exp(-t_ramp / tau)))
 
 
 def por_rc_only_max_ramp(d: Design) -> float:
@@ -246,7 +303,8 @@ def summary(d: Design) -> dict:
     return dict(csa_ref=csa_ref(d), ocp=ocp_threshold(d), t_blank=blanking_tau(d),
                 t_isns=isns_tau(d), t_csa=rv.csa_tau(d), ocp_delay=rv.d2_total_delay(d),
                 ocp_peak=ocp_peak_revA(d), thr_src=thr_src_load(d), trip_stack=trip_tolerance_stack(d),
-                ocp_peak_tol=ocp_peak_tolerance(d), vin_adc=vin_adc(d),
+                ocp_peak_tol=ocp_peak_tolerance(d), vin_adc=vin_adc(d), vout_adc=vout_adc(d),
+                por_node=por_node(d), por_node_min=por_node(d, d.v_logic * (1 - d.rail_tol_lo)),
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d),

@@ -1,5 +1,39 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 2b: schematic-gate review (done)
+
+**What changed** (`schematic-design.md` and its review header; D-20 to D-23)
+- **S-15 closed:** C_ADC is 5 pF typ, the only value given (DS12288 Rev 6 Table 66,
+  p139). No R_ADC is given; Table 67 (p141) gives R_AIN max per sampling time, which
+  `adc_min_cycles()` now uses. The PDF is in `docs/datasheets/stm32g474re.pdf`
+  (gitignored).
+- **S-14 closed → D-20:** U13 OPA320 buffers VOUT_SNS, with R47/C55 100 Ω / 1 nF at the
+  pin. Sample it for ≥ 24.5 cycles: the error falls from 35 LSB to 0.4 LSB, and the
+  18.5 kHz sense pole is unchanged (`vout_adc()`).
+- **Reference → D-21:** switched to the REF35250 (2.5 V). The dividers are now
+  28.0 k / 13.7 k (0.821 V) and 4.99 k / 64.9 k (2.322 V), so I_trip is 6.00 A (6.12 A
+  worst) and the D.2 peak is still 6.65 A. Headroom goes from 65 mV to 565 mV, which is
+  above the REF35 p5 test condition (VIN = VREF + 0.5 V). Line regulation is now in
+  `thr_src_tol()`.
+- **Review fixes:**
+  - **D-22:** R27 is 10 k and C32 1 µF. The 100 k pull-up against the UCC27282's
+    250 kΩ EN pull-down gave POR_N only 1.8–2.3 V, below 2.0 V.
+  - **D-23:** U14 (SN74LVC2G08) makes EN_PWM = Q̅ · PRE_N, so a stuck-low LATCH_CLR_N
+    can no longer enable HI/LI during a fault (S-4 closed). D.2 is now 0.490 µs.
+  - **S-13 closed:** TPS62162 EN abs-max is VIN + 0.3 V.
+  - Firmware ADC sampling rules are in §6.
+- 104 tests pass; the report and the notebook were regenerated.
+
+**Next:** KiCad entry from `schematic-design.md`, footprints (S-10). Before layout:
+- S-17: read the C2/C3–C8/C40–41 surge ratings (VIN reaches 53.3 V at the clamp);
+- S-18: OPA320 capacitive load through 100 Ω.
+
+**Open questions for you**
+- S-16: VOUT_SNS reads 3.18 V at 21 V, so it clips with any VREF+ below 3.3 V
+  (including the R46 option). Rescale R11/R12 now (ratio ≤ 0.119, which changes the
+  loop's feedback gain) or wait for the D-11 VREF+ measurement?
+- S-17: if the surge ratings are not found, go to 63 V electrolytic / 100 V ceramics?
+
 ## 2026-12-08 — D-19: REF35300 sources the OCP thresholds (done)
 
 **What changed**

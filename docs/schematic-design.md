@@ -10,6 +10,12 @@ from `calculations/syncbuck/schematic.py`, using `primary_parts()` from
 against their targets. To change a value, change the `Design` field, rerun the tests,
 then update this file.
 
+**Phase 2b schematic-gate review (2026-12-08).** Power tree, ratings, fault states, pin
+mapping and HI/LI fail-safe polarity were reviewed against this page. Changes: D-20
+(VOUT_SNS buffer U13), D-21 (REF35250), D-22 (POR_N pull-up 10 k) and D-23 (EN gate
+U14). The findings and the checks that passed are in `decisions.md` under D-20 to D-23,
+and the items still open are in §7.
+
 **Markings**
 
 * **UNVERIFIED**: not checked against a datasheet. Check before layout.
@@ -41,17 +47,20 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | +3V3A | +3V3 through a ferrite bead: CSA, REF buffer, comparators |
 | GND | Single ground plane (power and signal). AGND to the Nucleo goes to CN10-32. |
 | PWM_H_IN / PWM_L_IN | From the Nucleo, after the 33 Ω series resistors |
-| EN_PWM | Latch Q̅: high = run, low = fault (gates HI/LI) |
+| LATCH_QN | Latch Q̅ (U8 pin 3) → U14 1A |
+| EN_PWM | U14 1Y = Q̅ · PRE_N: high = run, low = fault or preset (gates HI/LI, D-23) |
 | FAULT | Latch Q: high = fault → HRTIM FLT1, FAULT LED |
 | OCP_N, OVP_N | Active-low comparator outputs |
 | POR_N | Power-on preset, active low (TPS62162 PG + RC) |
 | PRE_N | Fault OR → latch P̅R̅E̅ |
 | LATCH_CLR_N | From the Nucleo; latch C̅L̅R̅, pulled up |
-| VREF3 | 3.000 V REF35300 output: feeds the CSA_REF and VTRIP dividers (D-19) |
-| CSA_REF | 0.829 V REF-buffer output |
-| VTRIP | 2.329 V OCP threshold |
+| VREF_TH | 2.500 V REF35250 output: feeds the CSA_REF and VTRIP dividers (D-19, D-21) |
+| CSA_REF | 0.821 V REF-buffer output |
+| VTRIP | 2.322 V OCP threshold |
 | ISNS_RAW / ISNS / ISNS_BLK | INA296 OUT / ADC-side RC / blanking RC to the comparator |
-| VOUT_SNS, VOUT_OVP, VIN_SNS, OVP_THR | Divider taps |
+| VOUT_SNS_F | VOUT divider tap after R13/C21, U13 input |
+| VOUT_SNS | U13 output via R47, C55 at the ADC pin (D-20) |
+| VOUT_OVP, VIN_SNS, OVP_THR | Divider taps |
 | NTC_HS, NTC_LS, NTC_L | NTC divider taps |
 
 ### Fault-logic polarity (all from the pin tables below)
@@ -65,19 +74,31 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
   * Gate 1 = OVP_N · POR_N (the slow faults).
   * Gate 2 = OCP_N · (gate 1), which drives PRE_N. OCP crosses only **one** gate
     (4.7 ns), and that gate is now in the D.2 chain (`primary_parts()`).
-* **SN74LVC1G74 latch.** P̅R̅E̅ low → Q = 1 (FAULT) and Q̅ = 0 (EN_PWM low). CLK and D
+* **SN74LVC1G74 latch.** P̅R̅E̅ low → Q = 1 (FAULT) and Q̅ = 0 (LATCH_QN low). CLK and D
   are tied to GND, so only P̅R̅E̅ and C̅L̅R̅ act.
+* **EN gate (U14, D-23).** EN_PWM = LATCH_QN · PRE_N. A fault pulls EN_PWM low through
+  one gate (4.7 ns), whatever the latch does; the latch only *holds* it low afterwards.
+  This closes S-4: with P̅R̅E̅ = C̅L̅R̅ = 0 the '74 drives Q̅ high, but PRE_N is low, so
+  EN_PWM stays low. A LATCH_CLR_N stuck low can no longer enable the bridge during a
+  fault; it only re-arms the latch once every fault input has cleared.
 * **SN74LVC2G08 gating (U3).** HI = PWM_H_IN · EN_PWM and LI = PWM_L_IN · EN_PWM.
-* **Power-up.** POR_N stays low for the TPS62162 power-good time plus 10.5 ms, so the
+  The UCC27282 also has input interlock (SNVSAQ5B p1): HI = LI = 1 turns both outputs off.
+* **Power-up.** POR_N stays low for the TPS62162 power-good time plus 10.8 ms, so the
   latch powers up **set**. Firmware must pulse LATCH_CLR_N to arm it.
+* **POR_N high level (D-22).** POR_N also drives the UCC27282 EN pin, which has a 250 kΩ
+  typ internal pull-down with no min given (SNVSAQ5B p5). R27 (10 kΩ) and R_EN form a
+  divider: POR_N high is 3.06 V at the −3.5 % rail (2.95 V if R_EN were half its typ
+  value), against 2.0 V for both the EN threshold (p5) and the LVC V_IH (SCES198N p5).
+  The old 100 kΩ pull-up gave 2.28 V, or 1.77 V with R_EN at half: that fails both
+  thresholds (`por_node()`).
 * **Slow 3.3 V ramp.** POR_N holds whatever the ramp rate, because the TPS62162 PG
   holds it, not the RC:
   * PG pulls low while V_FB is below V_TH_PG. That threshold is 92 / 95 / 98 % of VOUT
     rising, and V_OL is 0.3 V max at 2 mA (SLVSAM2E p6, p10).
   * When the TPS62162 is off (EN, UVLO, thermal), PG is high-Z (p10). R27 then pulls
     up to +3V3, which is the same regulator's dead output, so POR_N stays low.
-  * The RC adds its 10.5 ms only after PG releases.
-  * The RC alone would hold P̅R̅E̅ only for ramps faster than 26.6 ms
+  * The RC adds its 10.8 ms only after PG releases.
+  * The RC alone would hold P̅R̅E̅ only for ramps faster than 28.1 ms
     (`por_rc_only_max_ramp()`), so the PG connection is essential: do not replace it
     with a plain pull-up.
 
@@ -126,9 +147,34 @@ they sit on VIN.
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
 | J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TBD | — |
 | R11, R12 | VOUT_SNS divider | 56 kΩ / 10 kΩ 0.1 % | — | R_0603 | `r_div_top/bot`; ratio 0.1515 |
-| R13, C21 | VOUT_SNS filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 18.5 kHz |
+| R13, C21 | VOUT_SNS_F filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 18.5 kHz (sets the loop's sense pole, unchanged) |
+| U13 | VOUT_SNS buffer, unity gain | OPA320 | TI OPA320AIDBV (DBV) | SOT-23-5 | D-20; same part as U5 |
+| C54 | U13 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
+| R47, C55 | ADC-pin RC after U13 | 100 Ω, 1 nF C0G | — | R_0402 / C_0402 | `vout_adc()`: pole 1.6 MHz; kick settles in 22.4 cycles |
 
 The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2).
+
+**VOUT_SNS ADC loading** (S-14 → D-20, `vout_adc()`, DS12288 Rev 6 Tables 66–67
+pp. 139–141):
+
+* **As found.** The ADC sees 8.58 kΩ (56 k ∥ 10 k + 100 Ω) with 1 nF.
+  * Table 67 needs ≥ 247.5 cycles at 8.58 kΩ: 4.33 µs per conversion out of the 5 µs
+    control period.
+  * With a shared sample capacitor the kick is 20 LSB and the average-current error
+    35 LSB (21 mV at the pin, 0.14 V at the output).
+* **Fix.** U13 (OPA320 follower) buffers VOUT_SNS_F, and R47 / C55 (100 Ω / 1 nF) sit
+  at the pin.
+  * The 20 LSB kick settles to ½ LSB in 22.4 cycles: sample VOUT_SNS for **24.5 cycles**
+    (408 ns).
+  * The average-current error drops to 0.41 LSB, because the op-amp supplies the charge.
+  * The R47/C55 pole is at 1.6 MHz, 85× the 18.5 kHz sense pole, so the loop model is
+    unchanged.
+* **Not chosen.**
+  * A dedicated ADC: PA0 reaches only ADC1/ADC2, which also carry ISNS, VOUT_OVP and
+    NTC_L, and 247.5 cycles still fill 87 % of the period.
+  * A larger C: 22 nF moves the sense pole to 0.8 kHz.
+* The OPA320 offset (0.15 mV max, SBOS513F p7) is 0.25 LSB. The 1 nF load through
+  100 Ω is not checked against the OPA320 capacitive-load data (S-18).
 
 ### 2.2 Gate driver
 
@@ -152,7 +198,7 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 | 3 | HB | HB, C9 to HS |
 | 4 | HO | R2 → Q1 gate (R3 + D2 turn-off path) |
 | 5 | HS | SW (Q1 source); C9 return |
-| 6 | EN | POR_N, C12 to GND (driver enabled after power-up; internal 250 kΩ pull-down per shortlist) |
+| 6 | EN | POR_N, C12 to GND (driver enabled after power-up; internal 250 kΩ typ pull-down, SNVSAQ5B p5: see D-22) |
 | 7 | HI | HI (U3 1Y) |
 | 8 | LI | LI (U3 2Y) |
 | 9 | VSS | GND (at the Q2 source / PGND) |
@@ -188,27 +234,30 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 | U4 | Current-sense amplifier | G = 50 V/V | TI INA296A3 (DDF) | Package_TO_SOT_SMD:SOT-23-8 | D-04 |
 | C23 | U4 VS decoupling | 100 nF X7R | — | C_0402 | **ASSUMPTION** (p2/p3 give no value) |
 | U5 | REF buffer | OPA320, unity gain | TI OPA320AIDBV (DBV) | SOT-23-5 | shortlist §7 |
-| R18, R19 | CSA REF divider from VREF3 | 30.9 kΩ / 11.8 kΩ 0.1 % (E96) | — | R_0603 | `csa_ref()` = 0.829 V (D.4 uses this value) |
-| C24 | REF divider filter | 100 nF C0G/X7R | — | C_0603 | **ASSUMPTION** (τ = 0.75 ms) |
+| R18, R19 | CSA REF divider from VREF_TH | 28.0 kΩ / 13.7 kΩ 0.1 % (E96) | — | R_0603 | `csa_ref()` = 0.821 V (D.4 uses this value; D-21) |
+| C24 | REF divider filter | 100 nF C0G/X7R | — | C_0603 | **ASSUMPTION** (τ = 0.92 ms) |
 | C25 | U5 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R20, C26 | ISNS RC to ADC / COMP1 | 100 Ω, 220 pF C0G | — | R_0402 / C_0402 | `isns_tau()` = 22 ns ≤ 0.2 × τ_CSA (145 ns) |
 | R21, C27 | Leading-edge blanking | 150 Ω, 1 nF C0G | — | R_0402 / C_0402 | `blanking_tau()` = 0.15 µs = D.2 chain value |
 | U6 | OCP comparator | TLV3201 | TI TLV3201AIDBV (DBV) | SOT-23-5 | shortlist §6 |
-| R22, R23 | VTRIP divider from VREF3 | 18.7 kΩ / 64.9 kΩ 0.1 % (E96) | — | R_0603 | `ocp_threshold()`: VTRIP 2.329 V → I_trip 6.00 A |
+| R22, R23 | VTRIP divider from VREF_TH | 4.99 kΩ / 64.9 kΩ 0.1 % (E96) | — | R_0603 | `ocp_threshold()`: VTRIP 2.322 V → I_trip 6.00 A (D-21) |
 | C28 | VTRIP filter | 100 nF | — | C_0603 | **ASSUMPTION** |
 | C29 | U6 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | U7 | Fault OR | SN74LVC2G08 | TI SN74LVC2G08DCUR | VSSOP-8 | resolves the shortlist §6 "Fault OR" item; tpd 4.7 ns (SCES198N) |
 | C30 | U7 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | U8 | Fault latch | SN74LVC1G74 | TI SN74LVC1G74DCUR (DCU) | VSSOP-8 | D-03 |
 | C31 | U8 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
+| U14 | EN gate: EN_PWM = Q̅ · PRE_N | SN74LVC2G08 (one gate used) | TI SN74LVC2G08DCUR | VSSOP-8 | D-23; same part as U3 and U7 |
+| C56 | U14 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R24 | LATCH_CLR_N pull-up | 10 kΩ | — | R_0402 | `r_pullup` |
 | R25 | FAULT series to the connector | 33 Ω | — | R_0402 | `nucleo-interface.md` §3 |
 | D4, R26 | FAULT LED (red) | LED + 1 kΩ (≈ 1.3 mA) | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 indicators |
-| R27, C32 | POR_N delay | 100 kΩ to +3V3 (PG pull-up), 100 nF | — | R_0402 / C_0402 | `por_delay()` = 10.5 ms to V_IH ≈ 0.65 × 3.3 V |
+| R27, C32 | POR_N delay | 10 kΩ to +3V3 (PG pull-up), 1 µF X7R | — | R_0402 / C_0603 | D-22: `por_node()` high ≥ 3.06 V with R_EN; `por_delay()` = 10.8 ms to 0.65 × 3.3 V |
 
 **D.2 with the Rev A chain** (`primary_parts()`, D-19):
 
-* Total delay is 0.491 µs.
+* Total delay is 0.490 µs. The latch stage (5.9 ns) is replaced by the U14 gate (4.7 ns),
+  which PRE_N drives directly (D-23).
 * `trip_tol` is derived from the stack below: 2.1 %, rounded up from 2.10 %.
 * The worst-case peak is **6.65 A**. That is below the 8 A requirement and the 16.7 A
   Isat.
@@ -221,22 +270,22 @@ The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2
 |---|---|---|
 | Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
 | Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
-| 0.1 % divider resistors | +0.15 % | — |
-| REF35300: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 6 ppm load regulation | +0.11 % | SNAS809C p5 |
+| 0.1 % divider resistors | +0.10 % | — |
+| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 6 ppm load regulation + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.11 % | SNAS809C p5 |
 | INA296 gain error | +0.015 % | SBOSA04D |
-| **Worst-case trip** | **6.13 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
+| **Worst-case trip** | **6.12 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
 
-**REF35300 loading** (`thr_src_load()`, SNAS809C p4–6):
+**REF35250 loading** (`thr_src_load()`, SNAS809C p4–6):
 
 | Check | Value | Limit |
 |---|---|---|
-| Output current | 106 µA (70 µA + 36 µA through the two dividers) | 10 mA recommended (p4): 94× margin |
+| Output current | 96 µA (60 µA + 36 µA through the two dividers) | 10 mA recommended (p4): 104× margin |
 | Load regulation | 6 ppm | 60 ppm/mA max (p5) |
 | Output capacitor C53 | 1 µF X7R | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
-| Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %) − 3.0 V − 0.12 V dropout = 65 mV | > 0; the 0.12 V dropout is specified at 5 mA (p5), and the actual load is 0.1 mA |
+| Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %, device only) − 2.5 V − 0.12 V dropout = 565 mV | > 0.5 V, so VIN ≥ VREF + 0.5 V, the p5 test condition of every accuracy spec (D-21) |
 
-The divider filter capacitors C24 and C28 sit behind 22–31 kΩ, so the reference does not
-see them as output capacitance.
+The divider filter capacitors C24 and C28 sit behind 4.6–9.2 kΩ (Thevenin), so the
+reference does not see them as output capacitance.
 
 **U4 INA296A3, DDF SOT-23-8.** Source: SBOSA04D Table 5-1, pp. 2–3.
 
@@ -248,7 +297,7 @@ see them as output capacitance.
 | 4 | NC | GND (p2: "Reserved. Connect to ground.") |
 | 5 | OUT | ISNS_RAW → R20 (ISNS) and R21 (ISNS_BLK) |
 | 6 | VS | +3V3A, C23 |
-| 7 | REF1 | CSA_REF (REF1 = REF2 = 0.825 V sets the zero-current output) |
+| 7 | REF1 | CSA_REF (REF1 = REF2 = 0.821 V sets the zero-current output) |
 | 8 | IN+ | L_SH (Kelvin at R10, inductor side). The p2 rule is "bus-voltage side" for high-side use: current from L to VOUT reads positive. |
 
 **U5 OPA320, DBV SOT-23-5.** Source: SBOS513F Pin Functions, p4.
@@ -291,12 +340,26 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 |---|---|---|
 | 1 | CLK | GND |
 | 2 | D | GND |
-| 3 | Q̅ | EN_PWM (U3 1B, 2B) |
+| 3 | Q̅ | LATCH_QN (U14 1A) |
 | 4 | GND | GND |
 | 5 | Q | FAULT (R25 → connector, D4/R26) |
 | 6 | C̅L̅R̅ | LATCH_CLR_N (R24 pull-up) |
 | 7 | P̅R̅E̅ | PRE_N |
 | 8 | VCC | +3V3, C31 |
+
+**U14 SN74LVC2G08 (EN gate), DCU.** Source: SCES198N p3. Gate 2 is unused: its inputs
+go to GND and its output stays open.
+
+| Pin | Name | Net |
+|---|---|---|
+| 1 | 1A | LATCH_QN |
+| 2 | 1B | PRE_N |
+| 3 | 2Y | not connected |
+| 4 | GND | GND |
+| 5 | 2A | GND |
+| 6 | 2B | GND |
+| 7 | 1Y | EN_PWM (U3 pins 2 and 6) |
+| 8 | VCC | +3V3, C56 |
 
 ## 4. Output OVP and input-OV sensing
 
@@ -319,8 +382,8 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 |---|---|
 | 31 V (firmware OVP) | 1.82 V |
 | 32 V (COMP7 trip) | 1.88 V |
-| 51 V | 3.0 V: ADC full scale with a 3.0 V VREF+ (REF35300) |
-| 53.3 V (TVS clamp) | 3.14 V: above a 3.0 V VREF+, so the reading **clips**; still ≤ 3.3 V, so the pin is safe with no injection |
+| 42.5 V | 2.5 V: ADC full scale with the 2.5 V VREF+ option (REF35250 via R46) |
+| 53.3 V (TVS clamp) | 3.14 V: above a 2.5 V or 3.0 V VREF+, so the reading **clips**; still ≤ 3.3 V, so the pin is safe with no injection |
 
 **ADC source impedance** (`adc_source()`, `vin_adc()`):
 
@@ -328,12 +391,15 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
   Thevenin resistance. That was 9.4 kΩ before and is 941 Ω after scaling the divider
   10× down.
 * The 22 nF pin capacitor is a charge reservoir. The worst full-scale kick from the
-  sample capacitor is 0.68 mV (0.93 LSB at 3.0 V VREF), so the sampling time only has
+  sample capacitor is 0.57 mV (0.93 LSB at 2.5 V VREF), so the sampling time only has
   to settle the ADC's internal resistance.
-* The average-current error is 0.14 mV (0.19 LSB) at the 5 kHz VIN_SNS rate limit.
+* The average-current error is 0.06 mV (0.10 LSB) at the 5 kHz VIN_SNS rate limit.
   The RC recovers between conversions: 5τ = 104 µs < 200 µs.
 * Firmware must sample VIN_SNS at ≤ 5 kHz (`f_vin_sample_max`).
-* C_sh = 5 pF is **UNVERIFIED** (DS12288 ADC table, S-15).
+* C_ADC = 5 pF is the only value DS12288 gives (Rev 6 Table 66, p139, typ, guaranteed by
+  design); S-15 closed. No internal R_ADC value is given: Table 67 (p141) lists the
+  maximum external R_AIN per sampling time instead, and `adc_min_cycles()` uses it.
+  941 Ω would need ≥ 24.5 cycles even without C36.
 
 The tracking OVP (COMP2 + DAC at V_set + 1 V) and the 32 V input-OV trip (COMP7 + DAC)
 are inside the STM32G474. They need no external comparator, only these dividers
@@ -420,7 +486,7 @@ pin-out is the same as the LMR36015 (SNVSB49D p4), whose page is quoted below.
 |---|---|---|---|---|---|
 | J3 | Mates with CN7 | 2 × 19 female, 2.54 mm | **UNVERIFIED** part | PinSocket_2x19_P2.54mm_Vertical | UM2505 Table 16 pp. 32–33 (via `nucleo-interface.md`) |
 | J4 | Mates with CN10 | 2 × 19 female, 2.54 mm | **UNVERIFIED** | PinSocket_2x19_P2.54mm_Vertical | same |
-| U12 | Threshold reference (fitted, D-19); optional ADC reference | REF35300 (3.0 V) | TI REF35300QDBVR | SOT-23-6 | shortlist §11; loading checked in §3 |
+| U12 | Threshold reference (fitted, D-19); optional ADC reference | REF35250 (2.5 V) | TI REF35250QDBVR (SNAS809C p3 device table) | SOT-23-6 | D-21; loading checked in §3 |
 | C52 | U12 VIN decoupling | 100 nF X7R | — | C_0402 | SNAS809C p6: C_IN ≥ 0.1 µF |
 | C53 | U12 output capacitor | 1 µF X7R (ESR ≤ 0.4 Ω) | — | C_0603 | SNAS809C p6: 0.1–10 µF stable |
 | R46 | U12 → CN10-7 (VREF+) link, **DNP** | 0 Ω | — | R_0603 | D-11: needs JP8 removed on the Nucleo |
@@ -436,7 +502,7 @@ unconnected.
 | CN10-12 | FAULT (via R25) | PA12 HRTIM1_FLT1 | U8 Q |
 | CN10-2 | LATCH_CLR_N | PC8 GPIO | → U8 C̅L̅R̅ |
 | CN7-30 | ISNS | PA1 ADC12_IN2 + COMP1_INP | R20/C26 |
-| CN7-28 | VOUT_SNS | PA0 ADC12_IN1 | R13/C21 |
+| CN7-28 | VOUT_SNS | PA0 ADC12_IN1 | U13 via R47/C55 (D-20) |
 | CN10-15 | VOUT_OVP | PA7 COMP2_INP + ADC2_IN4 | R28/R29/C33 |
 | CN10-28 | VIN_SNS | PB14 COMP7_INP + ADC1_IN5 | R33/R34/C36 |
 | CN7-35 | NTC_HS | PC2 ADC12_IN8 | RT1/R43/C49 |
@@ -450,7 +516,17 @@ unconnected.
 U12 is placed on the analog side next to U5 and R22. It is listed here only because of
 the optional VREF+ link.
 
-**U12 REF35300, DBV SOT-23-6.** Source: SNAS809C Table 5-1, p3.
+**Firmware ADC rules** (DS12288 Rev 6 Table 67, p141, 12-bit, f_ADC = 60 MHz):
+
+| Pin | Source seen by the ADC | Minimum sampling time |
+|---|---|---|
+| VOUT_SNS (PA0) | U13 + 100 Ω / 1 nF | 24.5 cycles (settles the 20 LSB kick) |
+| ISNS (PA1) | INA296 + 100 Ω / 220 pF | 12.5 cycles (R_AIN ≤ 680 Ω) |
+| VIN_SNS (PB14) | 941 Ω + 22 nF | 24.5 cycles; ≤ 5 kHz rate |
+| VOUT_OVP (PA7) | 9.1 kΩ + 1 nF | 247.5 cycles, or do not convert it at all: it is COMP2's input, and each conversion kicks it by up to 12 mV (0.14 V at the output, inside the 1 V tracking margin) |
+| NTC_x | 5 kΩ + 100 nF | 247.5 cycles (slow channels: R_AIN ≤ 10 kΩ) |
+
+**U12 REF35250, DBV SOT-23-6.** Source: SNAS809C Table 5-1, p3 (same pin-out for every REF35 voltage).
 
 | Pin | Name | Net |
 |---|---|---|
@@ -459,7 +535,7 @@ the optional VREF+ link.
 | 3 | EN | +3V3A |
 | 4 | VIN | +3V3A, C52 |
 | 5 | NR | not connected (p3: "can be left floating") |
-| 6 | VREF | VREF3: R18, R22, C53, and R46 (DNP) → VREF_EXT |
+| 6 | VREF | VREF_TH: R18, R22, C53, and R46 (DNP) → VREF_EXT |
 
 ---
 
@@ -473,15 +549,18 @@ or a DNP part. The table says which items are closed.
 | S-1 | ~~Reverse polarity blows F1~~ **closed**: SMBJ33CA (bidirectional, V_WM 33 V) does not conduct at −28 V; same clamp 53.3 V. VIN_SNS and U10 sit after Q3, so they never see the reversed input. | — | D-16 |
 | S-2 | Q3 as ISC060N06NM6: V_GS(max) and inrush SOA not checked | Q3 | Read the ISC060N06NM6 SOA page and LM74700 gate-drive voltage. |
 | S-3 | LM74700 VCAP value, and which node its second terminal joins | C1 | Read the SNOSD17G application section. |
-| S-4 | LATCH_CLR_N held low **during** a fault: P̅R̅E̅ = C̅L̅R̅ = 0 drives Q and Q̅ both high on a 74-type flip-flop, so EN_PWM would be high. HRTIM FLT1 still sees FAULT high. | none (firmware rule) | Firmware pulses CLR only. Optionally gate C̅L̅R̅ with PRE_N later. |
+| S-4 | ~~LATCH_CLR_N held low during a fault enables EN_PWM~~ **closed** (D-23): EN_PWM = Q̅ · PRE_N, so a fault holds EN_PWM low whatever C̅L̅R̅ does. | — | Firmware still pulses CLR only: a stuck-low CLR re-arms the latch as soon as the fault clears. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
 | S-6 | Frequency, V_FB and min on-time **closed** (D-17). Still open: recommended input/output capacitors for U10 and U11, and U11's inductor | aux placeholders | Read SNVSAY8D / SLVSAM2E application pages (U10 example: 2 × 15 µF, 3.3 µH at 5 V / 2.1 MHz, p32). |
-| S-7 | Thresholds **closed** (D-19): VTRIP and CSA_REF now come from the REF35300 (trip 6.13 A worst). Still open: the Nucleo ADC uses its own VREF+ (D-11), so ISNS is not ratiometric to CSA_REF | offset calibration only | Measure VREF+ (CN10-7); firmware calibrates the zero-current offset. |
-| S-8 | REF35300 capacitors and divider loading **closed** (D-19). Still open: driving the Nucleo VREF+ through R46 adds the ADC's dynamic reference load, not checked | R46 (DNP) | Check against the DS12288 VREF+ current before fitting R46. |
+| S-7 | Thresholds **closed** (D-19, D-21): VTRIP and CSA_REF now come from the REF35250 (trip 6.12 A worst). Still open: the Nucleo ADC uses its own VREF+ (D-11), so ISNS is not ratiometric to CSA_REF | offset calibration only | Measure VREF+ (CN10-7); firmware calibrates the zero-current offset. |
+| S-8 | REF35250 capacitors and divider loading **closed** (D-19, D-21). The average VREF+ load is 140 µA max at 4 Msps (DS12288 Table 66, p139), 1.4 % of the 10 mA rating. Still open: the REF35's response to the ADC's sampling-current pulses is not checked, and S-16 | R46 (DNP) | Bench-check VREF+ ripple during conversions before fitting R46. |
 | S-9 | INA296 maximum capacitive load (D-04) | none (R20, R21 isolate) | Read SBOSA04D. |
 | S-10 | IC land patterns (VSON-10, VQFN-HR-12, WSON-8, SOT-23-8) not checked against the mechanical pages | layout | Check when creating the footprints. |
 | S-11 | Output polymer capacitor still has no part (shortlist §8) | C15/C16 | Part search. |
 | S-12 | Connectors, fuse, NTC, LEDs, ferrite bead, Schottky diodes, aux inductors: no part chosen | parts only | Choose during the KiCad entry. |
-| S-13 | TPS62162 EN at 12 V: abs-max not read | U11 EN | Read SLVSAM2E abs-max; use a divider if needed. |
-| S-14 | **VOUT_SNS ADC loading** (spec values 56 k / 10 k + 100 Ω / 1 nF, 8.6 kΩ source): sampled at 200 kHz, the worst full-scale kick is 20 LSB and the average-current error is 35 LSB (≈ 26 mV at the pin, 0.17 V at the output), if the ADC sample capacitor is shared with other channels. VOUT_OVP (1 nF, 9.1 kΩ) has the same 20 LSB kick. | control accuracy | Give VOUT_SNS a dedicated ADC (sample capacitor stays near its voltage), or increase C to ≥ 22 nF and recheck the 18.5 kHz loop pole (§8 model), or buffer. Decide in Phase 2b. |
-| S-15 | STM32G474 ADC sample capacitor 5 pF and internal R not read (DS12288 ADC table) | none | Read DS12288; rerun `adc_source()`. |
+| S-13 | ~~TPS62162 EN at 12 V~~ **closed**: EN abs-max is VIN + 0.3 V (SLVSAM2E p5), so EN tied to VIN is within rating. | — | — |
+| S-14 | ~~VOUT_SNS ADC loading~~ **closed** (D-20): U13 OPA320 buffer, R47/C55 100 Ω / 1 nF, sample ≥ 24.5 cycles. VOUT_OVP: see the firmware ADC rules in §6. | — | — |
+| S-15 | ~~STM32G474 C_ADC~~ **closed**: 5 pF typ (DS12288 Rev 6 Table 66, p139); R_AIN limits from Table 67 (p141). | — | — |
+| S-16 | VOUT_SNS full scale vs VREF+: 21 V (V_set,max + 1 V) gives 3.18 V and 20 V gives 3.03 V at the pin. Both clip with a 2.5 V or 3.0 V VREF+ (R46 option, or the Nucleo's TL1431 if D-11 finds it). They fit only with VREF+ = VDDA = 3.3 V | R46 fit; VOUT_SNS ratio | After the D-11 measurement: if VREF+ < 3.3 V, rescale R11/R12 (e.g. ratio ≤ 0.119 for 2.5 V) and update the loop model's feedback gain. |
+| S-17 | Ratings at the TVS clamp: VIN reaches 53.3 V (D1 V_C at 11.3 A), above the 50 V rating of C2, C3–C8 and C40/C41. The surge rating of the EEU-FR1H221 and the Murata transient overvoltage limits were not read | C2, C3–C8, C40, C41 | Read the Panasonic surge voltage and Murata ratings; otherwise use 63 V electrolytic / 100 V ceramics. The FETs (60 V) keep 6.7 V margin before ringing (D-05 fallback: 80 V). |
+| S-18 | U13 (OPA320) drives 1 nF through 100 Ω; the OPA320 capacitive-load stability data were not read | U13, R47 | Read SBOS513F (cap-load / isolation-resistor guidance); raise R47 if needed, then rerun `vout_adc()`. |
