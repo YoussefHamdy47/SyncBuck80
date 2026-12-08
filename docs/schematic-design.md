@@ -111,13 +111,13 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TBD | — |
-| F1 | Fuse | T6.3 A slow-blow | **UNVERIFIED** part / holder | 5×20 mm holder or SMD, TBD | spec §6 (fuse) |
+| J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
+| F1 | Fuse | T6.3 A slow-blow | **UNVERIFIED** part / holder | Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open (**PLACEHOLDER**, Phase 2c) | spec §6 (fuse) |
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
 | U1 | Ideal-diode controller | LM74700-Q1 | TI LM74700QDBVRQ1 (DBV) | Package_TO_SOT_SMD:SOT-23-6 | shortlist §9 |
 | Q3 | Reverse-polarity FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 (**ASSUMPTION**: reuse the power FET; check V_GS(max) and inrush SOA) | PG-TDSON-8 (5×6) | `r_revpol` = 5 mΩ in the loss model |
-| C1 | LM74700 VCAP | **UNVERIFIED** (datasheet application page not read) | X7R 0603 | Capacitor_SMD:C_0603_1608Metric | open item S-3 |
-| C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | radial 10 mm, TBD | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
+| C1 | LM74700 VCAP, VCAP to ANODE | 100 nF 25 V X7R | — | Capacitor_SMD:C_0603_1608Metric | SNOSD17G p5 (Recommended Operating Conditions: VCAP to ANODE ≥ 0.1 µF; the p6 test condition is C(VCAP) = 0.1 µF); S-3 closed |
+| C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
 | C3–C8 | Input ceramics | 6 × 4.7 µF **100 V** X7S | TDK C3225X7S2A475K200AB | Capacitor_SMD:C_1210_3225Metric | D-25; `n_cin_cer`, `cin_cer` (derating **ASSUMPTION**: as the 50 V model, S-19) |
 
@@ -128,7 +128,7 @@ they sit on VIN.
 
 | Pin | Name | Net |
 |---|---|---|
-| 1 | VCAP | C1 (other end: **UNVERIFIED**, see S-3) |
+| 1 | VCAP | C1, other end to ANODE (VIN_FUSED): SNOSD17G p5 |
 | 2 | GND | GND |
 | 3 | EN | VIN_FUSED. The table says EN "can be connected to ANODE for always ON operation". |
 | 4 | CATHODE | VIN (Q3 drain) |
@@ -145,10 +145,10 @@ they sit on VIN.
 | Q2 | Low-side FET | same | ISC060N06NM6 | PG-TDSON-8 | D-05 |
 | L1 | Inductor | 33 µH ±20 %, Isat 16.7 A | Coilcraft XAL1510-333 | XAL1510 (15×15 mm), from Coilcraft | `L`, `isat` |
 | R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | 2512 with Kelvin sense pads (custom) | D-12 |
-| C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open: no part found** (shortlist §8) | TBD | `cout_bulk` |
+| C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open: no part found** (shortlist §8) | Capacitor_SMD:CP_Elec_10x10.5 (**PLACEHOLDER**, Phase 2c) | `cout_bulk` |
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
-| J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TBD | — |
+| J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
 | R11, R12 | VOUT_SNS divider | 90.9 kΩ / 10 kΩ 0.1 % | — | R_0603 | D-24: ratio 0.0991; 22 V → 2.18 V, 24 V → 2.38 V (< 2.4 V for VDDA, 3.0 V or 2.5 V VREF+) |
 | R13, C21 | VOUT_SNS_F filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 17.5 kHz with the D-24 divider (sense pole in the loop model) |
 | U13 | VOUT_SNS buffer, unity gain | OPA320 | TI OPA320AIDBV (DBV) | SOT-23-5 | D-20; same part as U5 |
@@ -180,11 +180,21 @@ pp. 139–141):
   100 Ω passes: SBOS513F p19 (§7.3.8) gives unity-gain stability up to ≈ 1 nF of pure
   capacitive load and suggests 10–20 Ω of series R beyond that; R47 = 100 Ω isolates it (S-18).
 
+**U13 OPA320, DBV SOT-23-5 (D-20).** Source: SBOS513F Pin Functions, p4 (same pin-out as U5).
+
+| Pin | Name | Net |
+|---|---|---|
+| 1 | OUT | U13_OUT → R47 → VOUT_SNS |
+| 2 | V− | GND |
+| 3 | +IN | VOUT_SNS_F (R13/C21 node) |
+| 4 | −IN | U13_OUT (unity-gain follower) |
+| 5 | V+ | +3V3A, C54 (**ASSUMPTION**: the supply was not stated; same rail as U5, Phase 2c) |
+
 ### 2.2 Gate driver
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| U2 | Half-bridge driver | UCC27282 | TI UCC27282DRCR (DRC, for EN) | VSON-10 3×3 with EP (land pattern S-10) | D-03 |
+| U2 | Half-bridge driver | UCC27282 | TI UCC27282DRCR (DRC, for EN) | Package_SON:Texas_DRC0010J (VSON-10 3×3 with EP; land pattern S-10) | D-03 |
 | C9 | Bootstrap | 220 nF 25 V X7R | — | C_0603 | `c_bst`: C_min 6.7 nF → 33× margin; droop 0.09 V per cycle at D 0.94 |
 | C10 | VDD decoupling | 2.2 µF 25 V X7R | — | C_0805 | `c_vdd_ratio`: 10 × C_BST (**ASSUMPTION**). p3 gives 1 µF typ, so 2.2 µF ≥ both. |
 | C12 | EN filter | 1 nF | — | C_0603 | p3: "1 nF filter capacitor is recommended for high-noise systems" |
@@ -235,7 +245,7 @@ pp. 139–141):
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| U4 | Current-sense amplifier | G = 50 V/V | TI INA296A3 (DDF) | Package_TO_SOT_SMD:SOT-23-8 | D-04 |
+| U4 | Current-sense amplifier | G = 50 V/V | TI INA296A3 (DDF) | Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm (DDF; land pattern S-10) | D-04 |
 | C23 | U4 VS decoupling | 100 nF X7R | — | C_0402 | **ASSUMPTION** (p2/p3 give no value) |
 | U5 | REF buffer | OPA320, unity gain | TI OPA320AIDBV (DBV) | SOT-23-5 | shortlist §7 |
 | R18, R19 | CSA REF divider from VREF_TH | 28.0 kΩ / 13.7 kΩ 0.1 % (E96) | — | R_0603 | `csa_ref()` = 0.821 V (D.4 uses this value; D-21) |
@@ -425,16 +435,16 @@ are inside the STM32G474. They need no external comparator, only these dividers
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| U10 | 24 → 12 V buck | LMR36015-Q1, 2.1 MHz, adjustable, spread spectrum ±4 %, FPWM | TI LMR36015FSCQRNXRQ1 | VQFN-HR-12 (RNX), land pattern S-10 | SNVSAY8D p4; D-17 |
+| U10 | 24 → 12 V buck | LMR36015-Q1, 2.1 MHz, adjustable, spread spectrum ±4 %, FPWM | TI LMR36015FSCQRNXRQ1 | Package_DFN_QFN:Texas_RNX0012C_VQFN-14-11-1EP_2x3mm_P0.5mm_EP0.25x1.825mm (RNX 2 × 3 mm; pads 1–12 match SNVSAY8D p51 by text, land pattern S-10) | SNVSAY8D p4; D-17 |
 | C40, C41 | U10 input | **PLACEHOLDER** 2 × 4.7 µF **100 V** X7S (same part as C3) | TDK C3225X7S2A475K200AB | C_1210 | D-25 rating; count from the datasheet table still open (S-6) |
 | C42 | U10 BOOT | 100 nF | — | C_0402 | p4: "high-quality 100-nF capacitor" BOOT–SW |
 | C43 | U10 VCC | 1 µF | — | C_0603 | p4: "high-quality 1-µF capacitor" VCC–GND |
 | R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12.0 V; V_FB 0.985 / 1 / 1.015 V (SNVSAY8D p7) |
-| L2 | U10 inductor | 6.8 µH, I_sat ≥ 2 A | **UNVERIFIED** part | TBD | `aux12()`: 7.26 µH for 30 % of 1.5 A; 6.8 µH gives 0.48 A at 28 V, 0.65 A at 53.3 V |
+| L2 | U10 inductor | 6.8 µH, I_sat ≥ 2 A | **UNVERIFIED** part | Inductor_SMD:L_Coilcraft_XAL4040-XXX (**PLACEHOLDER**, Phase 2c) | `aux12()`: 7.26 µH for 30 % of 1.5 A; 6.8 µH gives 0.48 A at 28 V, 0.65 A at 53.3 V |
 | C44, C45 | U10 output | **PLACEHOLDER** 2 × 22 µF 25 V X7R | **UNVERIFIED** | C_1210 | S-6 |
-| U11 | 12 → 3.3 V buck | TPS62162 (fixed 3.3 V) | TI TPS62162DSG (DSG) | WSON-8 2×2 with EP, land pattern S-10 | SLVSAM2E p4: the fixed 3.3 V option exists in DSG only |
+| U11 | 12 → 3.3 V buck | TPS62162 (fixed 3.3 V) | TI TPS62162DSG (DSG) | Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm (land pattern S-10) | SLVSAM2E p4: the fixed 3.3 V option exists in DSG only |
 | C46 | U11 input | **PLACEHOLDER** 10 µF 25 V X7R | — | C_0805 | S-6 |
-| L3 | U11 inductor | **PLACEHOLDER** 2.2 µH | **UNVERIFIED** | TBD | S-6 |
+| L3 | U11 inductor | **PLACEHOLDER** 2.2 µH | **UNVERIFIED** | Inductor_SMD:L_Coilcraft_XAL4020-XXX (**PLACEHOLDER**, Phase 2c) | S-6 |
 | C47 | U11 output | **PLACEHOLDER** 22 µF 10 V X7R | — | C_0805 | S-6 |
 | FB1, C48 | +3V3A filter | ferrite bead + 10 µF | bead **UNVERIFIED** | 0603 / C_0805 | spec §11 (analog-supply filter) |
 | D5, R42 | PWR LED (green) on +3V3 | LED + 1 kΩ | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 |
@@ -576,7 +586,7 @@ or a DNP part. The table says which items are closed.
 |---|---|---|---|
 | S-1 | ~~Reverse polarity blows F1~~ **closed**: SMBJ33CA (bidirectional, V_WM 33 V) does not conduct at −28 V; same clamp 53.3 V. VIN_SNS and U10 sit after Q3, so they never see the reversed input. | — | D-16 |
 | S-2 | Q3 as ISC060N06NM6: V_GS(max) and inrush SOA not checked | Q3 | Read the ISC060N06NM6 SOA page and LM74700 gate-drive voltage. |
-| S-3 | LM74700 VCAP value, and which node its second terminal joins | C1 | Read the SNOSD17G application section. |
+| S-3 | ~~LM74700 VCAP value and node~~ **closed** (Phase 2c): C1 = 100 nF from VCAP to ANODE, SNOSD17G p5 (≥ 0.1 µF). | — | — |
 | S-4 | ~~LATCH_CLR_N held low during a fault enables EN_PWM~~ **closed** (D-23): EN_PWM = Q̅ · PRE_N, so a fault holds EN_PWM low whatever C̅L̅R̅ does. | — | Firmware still pulses CLR only: a stuck-low CLR re-arms the latch as soon as the fault clears. |
 | S-5 | The ISNS RC (22 ns) is not in the D.5 sampling-lag model | none | Add τ_ISNS to the D.5 lag if the RC stays. |
 | S-6 | Frequency, V_FB and min on-time **closed** (D-17). Still open: recommended input/output capacitors for U10 and U11, and U11's inductor | aux placeholders | Read SNVSAY8D / SLVSAM2E application pages (U10 example: 2 × 15 µF, 3.3 µH at 5 V / 2.1 MHz, p32). |
@@ -594,3 +604,89 @@ or a DNP part. The table says which items are closed.
 | S-18 | ~~OPA320 into 1 nF via 100 Ω~~ **closed**: stable (SBOS513F p19 §7.3.8: ≈ 1 nF unaided, 10–20 Ω R_S suggested beyond). R47 stays 100 Ω. | — | — |
 | S-19 | DC-bias curve of C3225X7S2A475K200AB not read (TDK publishes it only as a graph); EEU-FR1J221L: the Panasonic model page gives 10 × 25 mm, 1.5 A at 100 kHz, 33 mΩ (manufacturer page, values via search summary: **UNVERIFIED** until read from the catalog PDF) | C3–C8, C40/C41 count; C2 footprint | Read the TDK graph and the Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf) row. D.7 keeps ≥ 15 dB even with the ceramics at half the assumed C. |
 | S-20 | Nucleo change for D-26: remove JP8 (both positions) so the TL1431 and VDD are off VREF+ (UM2505 §7.6.3 p24). Not checked on the MB1367 schematic: any other part or capacitor on VREF+ (the total must stay ≤ 10 µF) | Nucleo rework | Read the MB1367 schematic; then measure VREF+ = 2.500 V at CN10-7 with the board powered, 0 V with the Nucleo off. |
+
+---
+
+## 8. KiCad entry (Phase 2c, 2026-12-08)
+
+**Tool.** KiCad 10.0.7 and kicad-cli 10.0.7 (user install under
+`%LOCALAPPDATA%\Programs\KiCad\10.0`). The schematic is generated, not drawn:
+
+```powershell
+.venv\Scripts\python hardware/kicad/gen/build.py
+```
+
+It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block below,
+`SyncBuck80.kicad_sym`, `sym-lib-table`) and `hardware/kicad/out/` (`erc.json`,
+`SyncBuck80.net`, `SyncBuck80_bom.csv`, `SyncBuck80.pdf`). Connectivity lives in
+`gen/design.py`; change it there and regenerate, never in the `.kicad_sch` files.
+
+| Sheet | Doc section | Parts |
+|---|---|---|
+| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1–C8, R1 |
+| `power_stage` | §2.1 | Q1, Q2, L1, R10, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
+| `gate_driver` | §2.2–2.3 | U2, U3, C9, C10, C12, C22, R2–R7, R14–R17, D2, D3 |
+| `current_sense` | §3 | U4, U5, U6, C23–C29, R18–R23 |
+| `fault_logic` | §3 | U7, U8, U14, C30–C32, C56, R24–R27, R48, R49, D4 |
+| `ovp_sense` | §4 | U9, R28–R34, C33–C36 |
+| `aux_supplies` | §5 | U10, U11, L2, L3, FB1, C40–C51, C57–C59, R40–R45, R50–R52, RT1–RT3, D5 |
+| `nucleo` | §6 | J3, J4, U12, C52, C53, R46 |
+
+**Symbols.** KiCad library symbols are used where their pin numbers match the cited pin
+page: `Power_Management:LM74700` (SNOSD17G p3), `74xGxx:74LVC2G08` for U3/U7/U14
+(SCES198N p3), `Regulator_Switching:TPS62162DSG` (SLVSAM2E p4),
+`Reference_Voltage:REF35250QDBVR` (SNAS809C p3), and the generic `Device` /
+`Connector_Generic` parts. Project symbols (`SyncBuck80.kicad_sym`, pin numbers from this
+page's tables) cover UCC27282 (DRC), INA296A3 (DDF), OPA320 (U5, U13), TLV3201,
+LMV7235, SN74LVC1G74 (KiCad has only the AUC/AUP '1G74), LMR36015 (RNX) and
+ISC060N06NM6. Stacked duplicate pins (LMR36015 VIN/PGND, FET source) are hidden and
+passive, so they make no implicit nets.
+
+**ERC: 0 errors, 0 warnings, no waivers** (`kicad-cli sch erc --severity-all`). Six nets
+carry a PWR_FLAG because their power-input pins are fed through a passive part or a
+connector, which ERC cannot see as a driver: GND (J1/J2, plane), VIN_FUSED (J1 via F1),
+VIN (Q3 drain), +12V (U10 via L2), +3V3 (U11 via L3; VOS is a sense input), +3V3A
+(+3V3 via FB1). VREF_TH is driven by the REF35250 power output and needs none.
+
+**Netlist test.** `calculations/tests/test_kicad_netlist.py` reads the exported netlist
+and checks it against this page: all 104 IC pin rows (§1–§6 pin tables, including the
+U13 table added in this phase), the 20 Morpho rows plus "pins not listed are
+unconnected", the reference list of every component table, and each footprint cell.
+
+**Connections this page did not spell out** (chosen in Phase 2c; **ASSUMPTION** unless cited):
+
+* C1 from VCAP to ANODE, 100 nF (SNOSD17G p5): closes S-3.
+* R1 in series with C2: VIN → R1 → C2(+) → GND.
+* Turn-off paths: Q1 gate → R3 → D2 anode, D2 cathode → HO (same for R5/D3 to LO).
+  R6 is gate–source (Q1_G to SW), R7 is Q2_G to GND.
+* U13 supply +3V3A with C54 (same rail as U5; §2.1 gave none).
+* R30 (OVP_THR divider top) from +3V3A: `ovp_fixed()` uses the 3.3 V rail, and U9 sits
+  on +3V3A. R32 (OVP_N pull-up) goes to +3V3, because OVP_N drives a U7 LVC input.
+* Net names added for unnamed nodes: LM_VCAP, Q3_GATE, C2_RD, Q1_G/Q2_G, Q1_OFF/Q2_OFF,
+  HO/LO, SNUB, VOUT_DIV, U13_OUT, CSA_REF_DIV, FAULT_LED, PWR_LED, U10_BOOT, U10_VCC,
+  U10_FB, SW_3V3. CN10-12 is FAULT_NUC (the connector side of R25) and CN7-16 is
+  NUC_3V3 (the connector side of R48).
+* U11 FB and AGND go to GND (single ground plane, §0).
+* ISC060N06NM6 pads: 1–3 source, 4 gate, 5 drain tab of
+  `Infineon_PG-TDSON-8_6.15x5.15mm`. The FET datasheet is not in the repo, so this
+  pin-out is **UNVERIFIED** (add it to S-2).
+
+**Footprints.** Every part has a KiCad library footprint whose pads cover the symbol's
+pins (checked by the generator). Placeholders are marked in the component tables and in
+each part's `Status` field: J1, J2, F1, C15/C16, L2, L3 and the C2 pitch. R10 uses a
+plain 2512 until the Kelvin-pad footprint is drawn (S-10). The IC land patterns are still
+S-10.
+
+**Hand tidying (not blocking).** The sheets connect every pin by a short stub and a net
+label; there are no drawn wires between parts. Rails are global labels rather than power
+symbols, and the root sheet symbols have no hierarchical pins. Placement is a flow
+layout in table order. Before review, in KiCad:
+
+1. Draw the power path (Q1/Q2/L1/R10/C17–C20) and the gate-drive loops as wires.
+2. Move each decoupling capacitor next to its IC.
+3. Replace the rail labels (GND, +3V3, +3V3A, +12V) with power symbols.
+4. Optionally use hierarchical pins for the few inter-sheet signals.
+
+Editing the drawing in KiCad does not regenerate `design.py`. After hand tidying, treat
+the `.kicad_sch` files as the source, keep the netlist test, and stop running `build.py`
+(it overwrites the sheets).

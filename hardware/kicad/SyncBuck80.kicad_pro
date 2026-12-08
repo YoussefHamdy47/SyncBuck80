@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "filename": "SyncBuck80.kicad_pro",
+    "version": 3
+  },
+  "erc": {
+    "rule_severities": {}
+  },
+  "sheets": [
+    [
+      "24b3a637-5ee6-5387-9671-bccc95223485",
+      "Root"
+    ],
+    [
+      "ca1163b1-6477-5225-b1b5-b11361d3c61c",
+      "Input protection"
+    ],
+    [
+      "f50a1c73-110c-5ac0-b995-fe4794641749",
+      "Power stage"
+    ],
+    [
+      "2cd512fa-3abe-554e-9299-cb4f2e30979d",
+      "Gate driver"
+    ],
+    [
+      "7df23980-372b-5b94-9fed-d74922949a92",
+      "Current sense and OCP"
+    ],
+    [
+      "56d94799-43ac-516f-9b56-67b9780df8fa",
+      "Fault logic"
+    ],
+    [
+      "535ca0e9-f251-5b62-8fa7-d3fc50dfe11c",
+      "OVP and VIN sense"
+    ],
+    [
+      "8d0c6866-f685-5812-85f5-aa1e10111c86",
+      "Aux supplies and NTCs"
+    ],
+    [
+      "002dc0c3-f865-55fc-b9d9-6e265985dd1f",
+      "Nucleo interface"
+    ]
+  ],
+  "text_variables": {}
+}
