@@ -497,3 +497,34 @@ U13 drives 1 nF through R47 = 100 Ω, so R47 stays.
 
 Closes S-7 (ISNS is now ratiometric to CSA_REF) and S-8. Supersedes the "VREF+ option"
 wording of D-11; the bench measurement of VREF+ stays as a check.
+
+### D-27 NTC dividers isolated from VREF_TH by 1.5 kΩ / 1 µF each
+**Decision:** each NTC divider top is fed from VREF_TH through its own R50–R52
+(1.5 kΩ 0.1 %), with C57–C59 (1 µF X7R) to GND at the divider top (nets NTC_TOP_HS,
+NTC_TOP_LS, NTC_TOP_L). The NTC sits between that node and its tap; R43–R45 and
+C49–C51 are unchanged.
+
+**Why:** the REF35250 output (VREF_TH) sets the OCP trip, CSA_REF and the ADC VREF+. The
+NTCs connect to it directly through off-board wiring, so noise coupled into that wiring
+went straight onto the reference, and every NTC loaded it.
+
+**Checks (`ntc_isolation()`, `thr_src_load()`, `adc_ranges()`):**
+
+* **Isolation:** corner 106 Hz. A noise current coupled into the wiring reaches VREF_TH
+  at 5.3 × 10⁻⁴ of its value at 200 kHz (−66 dB) and 1.1 × 10⁻⁴ at 1 MHz; the rest goes
+  to GND through C57–C59. Each channel is also isolated from the other two.
+* **Reference load:** the NTCs now draw 0.62 mA at 125 °C (was 0.71 mA), so the worst
+  case is 3.86 mA (was 3.95 mA): 2.6× below the 10 mA rating (SNAS809C p4) and below the
+  5 mA dropout point. Load regulation is 232 ppm (was 237); worst trip 6.13 A,
+  `trip_tol` stays 2.1 %, D.2 peak 6.64 A.
+* **Turn-on:** with C57–C59 empty, the REF sources at most 3.24 mA + 3 × 2.5 V / 1.5 kΩ =
+  8.24 mA, under 10 mA. This sets R ≥ 1.11 kΩ, which is why 1.5 kΩ was chosen over 1 kΩ
+  (10.7 mA).
+* **Output capacitance:** C57–C59 sit behind 1.5 kΩ, far above the 0.4 Ω ESR bound, so
+  they do not count toward the 0.1–10 µF stability window (p6). Still 2.1 µF.
+* **NTC clip point:** 2.07 V at 125 °C (was 2.37 V) and 1.16 V at 25 °C (B = 3435,
+  ASSUMPTION). Still ratiometric (the divider is R_iso + NTC over 10 kΩ), never clips.
+  Firmware's temperature table must include the 1.5 kΩ.
+* **ADC source:** ≤ 9.6 kΩ Thevenin at −40 °C, inside the R_AIN ≤ 10 kΩ row for
+  247.5 cycles (DS12288 Table 67 p141).
+* **Accuracy:** a 0.1 % R_iso is 1.5 Ω against 553 Ω of NTC at 125 °C, about 0.1 °C.

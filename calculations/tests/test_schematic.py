@@ -19,12 +19,12 @@ def test_csa_reference(p):
 def test_reference_source_limits(p):
     r = sc.thr_src_load(p)
     assert sc.thr_src_parts(p)["dividers"] == approx(96e-6, rel=0.01)  # both dividers
-    assert r["i_load"] == approx(3.95e-3, rel=0.01)                  # + VREF+ ADC/DAC + NTCs (D-26)
+    assert r["i_load"] == approx(3.86e-3, rel=0.01)                  # + VREF+ ADC/DAC + NTCs (D-26, D-27)
     assert r["il_margin"] > 2                                        # vs 10 mA (SNAS809C p4)
     assert r["cl_ok"]                                                # 1 uF in 0.1-10 uF (p6)
     assert r["vin_headroom"] > p.thr_src_vin_test                    # +3V3A min - 2.5 V - VDO > 0.5 V (D-21)
     assert sc.thr_src_line(p) < 60e-6                                # line reg vs the p5 test point
-    assert sc.thr_src_tol(p) == approx(0.0014, abs=0.0001)          # + 237 ppm load reg at 3.95 mA (D-26)
+    assert sc.thr_src_tol(p) == approx(0.0014, abs=0.0001)          # + 232 ppm load reg at 3.86 mA (D-27)
 
 
 def test_ocp_threshold_e96_and_trip_current(p):
@@ -126,8 +126,18 @@ def test_aux12(p):
     assert 0.2 * p.aux12_i_rated < a["ripple"] < 0.4 * p.aux12_i_rated
 
 
-def test_ntc_midscale_at_25c(p):
-    assert sc.ntc_divider(p, 10e3) == approx(p.v_ntc_top / 2)          # ratiometric to VREF_TH
+def test_ntc_at_25c(p):
+    v = sc.ntc_divider(p, 10e3)                                       # ratiometric to VREF_TH
+    assert v == approx(p.v_ntc_top * 10e3 / (20e3 + p.r_ntc_iso))     # 1.16 V with R_iso (D-27)
+
+
+def test_ntc_isolation_d27(p):
+    n = sc.ntc_isolation(p)
+    assert n["f_corner"] == approx(106, abs=1)                       # 1.5 k / 1 uF
+    assert n["frac_at_fs"] < 1e-3                                    # wiring noise at 200 kHz: < -60 dB
+    assert n["i_startup"] < p.thr_src_il_max                         # 3 x 1 uF charging: 8.2 mA < 10 mA
+    assert n["r_thev_cold"] < 10e3                                   # NTC ADC rule R_AIN <= 10 k holds
+    assert sc.thr_src_parts(p)["ntc"] == approx(0.62e-3, rel=0.01)   # was 0.71 mA direct
 
 
 def test_e_nearest():

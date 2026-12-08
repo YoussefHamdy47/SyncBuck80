@@ -233,6 +233,9 @@ class Design:
     v_sns_readable: float = 24.0      # D-24: 22 V OVP + 2 V must still read below v_sns_pin_max
     v_ih_lvc: float = 2.0             # SN74LVC2G08 V_IH min at VCC 3-3.6 V (SCES198N p5)
     r_ntc_fix: float = 10e3           # NTC divider fixed resistor, 0.1 %
+    r_ntc_iso: float = 0.0            # D-27: series R from VREF_TH to each NTC divider top (0 = direct)
+    c_ntc_iso: float = 0.0            # D-27: capacitor to GND at each NTC divider top
+    n_ntc: int = 3                    # RT1-RT3
     v_ih_frac: float = 0.65           # ASSUMPTION: LVC V_IH as a fraction of VCC
     # --- OCP trip tolerance stack (schematic.trip_tolerance_stack) ---
     rail_tol: float = 0.04            # TPS62162 +4 % max, power-save mode (SLVSAM2E p6)
@@ -323,6 +326,8 @@ def primary_parts() -> Design:
         cin_bulk_v_rated=63.0, c_aux_in_v_rated=100.0,
         # D-26: R46 fitted, VREF+ = REF35250 2.5 V; NTCs ratiometric to it
         adc_ref_external=True, v_adc_fs=2.5, ref_tc_ext=12e-6, v_ntc_top=2.5,
+        # D-27: each NTC divider top fed from VREF_TH through 1.5 kOhm, 1 uF to GND
+        r_ntc_iso=1.5e3, c_ntc_iso=1e-6,
         ocp_chain=chain,
         shunt_tc=75e-6,
         ref_tc_int=50e-6,

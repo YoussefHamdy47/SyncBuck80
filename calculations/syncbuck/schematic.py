@@ -53,7 +53,7 @@ def thr_src_parts(d: Design) -> dict:
     if d.adc_ref_external:
         parts.update(adc=d.n_adc_vref * d.i_vref_adc, dac=d.n_dac_vref * d.i_vref_dac)
     if d.v_ntc_top == d.v_thr_src:
-        parts["ntc"] = 3 * d.v_ntc_top / (ntc_r(d, d.ntc_t_max) + d.r_ntc_fix)
+        parts["ntc"] = d.n_ntc * d.v_ntc_top / (ntc_r(d, d.ntc_t_max) + d.r_ntc_iso + d.r_ntc_fix)
     return parts
 
 
@@ -317,8 +317,30 @@ def harmonic_clearance(f_lo: float, f_hi: float, fs: float) -> float:
 
 # ------------------------------------------------------------------- NTC
 def ntc_divider(d: Design, r_ntc: float) -> float:
-    """NTC to its supply (VREF_TH in Rev A, D-26), fixed resistor to ground: pin voltage."""
-    return divider(d.v_ntc_top, r_ntc, d.r_ntc_fix)
+    """NTC to its supply (VREF_TH in Rev A, D-26) through the D-27 isolation R, fixed R to ground."""
+    return divider(d.v_ntc_top, r_ntc + d.r_ntc_iso, d.r_ntc_fix)
+
+
+def ntc_isolation(d: Design) -> dict:
+    """D-27: R_iso / C_iso at each NTC divider top, between VREF_TH and the off-board NTC wiring.
+
+    * Noise current coupled into the NTC wiring at f divides between C_iso (to GND) and
+      R_iso (to the low-impedance REF output): the fraction reaching VREF_TH is
+      |Z_C| / |R_iso + Z_C|.
+    * At REF turn-on every C_iso is at 0 V: the bound on the REF current is the static
+      load (without the NTCs) plus n x V_REF / R_iso, against the 10 mA rating.
+    * C_iso sits behind R_iso >> the 0.4 Ohm ESR bound, so it is not REF output capacitance.
+    """
+    def frac(f):
+        zc = 1.0 / (TWO_PI * f * d.c_ntc_iso)
+        return zc / abs(complex(d.r_ntc_iso, -zc))
+    static = sum(v for k, v in thr_src_parts(d).items() if k != "ntc")
+    i_start = static + d.n_ntc * d.v_ntc_top / d.r_ntc_iso
+    return dict(f_corner=1.0 / (TWO_PI * d.r_ntc_iso * d.c_ntc_iso), tau=d.r_ntc_iso * d.c_ntc_iso,
+                frac_at_fs=frac(d.fs), frac_at_1mhz=frac(1e6), i_startup=i_start,
+                i_startup_ok=i_start <= d.thr_src_il_max,
+                r_thev_cold=r_parallel(ntc_r(d, -40.0) + d.r_ntc_iso, d.r_ntc_fix),
+                v_at_25=ntc_divider(d, 10e3))
 
 
 # ------------------------------------------------------------- ADC ranges
@@ -362,4 +384,4 @@ def summary(d: Design) -> dict:
                 t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d), vin_ratings=input_ratings(d),
-                ntc_25=ntc_divider(d, 10e3), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d))
+                ntc_25=ntc_divider(d, 10e3), ntc_iso=ntc_isolation(d), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d))

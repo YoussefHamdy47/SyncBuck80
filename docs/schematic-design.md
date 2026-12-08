@@ -13,7 +13,7 @@ then update this file.
 **Phase 2b schematic-gate review (2026-12-08).** Power tree, ratings, fault states, pin
 mapping and HI/LI fail-safe polarity were reviewed against this page. Changes: D-20
 (VOUT_SNS buffer U13), D-21 (REF35250), D-22 (POR_N pull-up 10 k) and D-23 (EN gate
-U14), then D-24 (VOUT_SNS rescale) and D-25 (VIN capacitor ratings). The findings and the checks
+U14), then D-24 (VOUT_SNS rescale), D-25 (VIN capacitor ratings) and D-27 (NTC isolation RC). The findings and the checks
 and the items still open are in §7.
 
 **Markings**
@@ -64,6 +64,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | VOUT_SNS | U13 output via R47, C55 at the ADC pin (D-20) |
 | VOUT_OVP, VIN_SNS, OVP_THR | Divider taps |
 | NTC_HS, NTC_LS, NTC_L | NTC divider taps |
+| NTC_TOP_HS, NTC_TOP_LS, NTC_TOP_L | NTC divider tops: VREF_TH through R50–R52, C57–C59 to GND (D-27) |
 
 ### Fault-logic polarity (all from the pin tables below)
 
@@ -275,7 +276,7 @@ pp. 139–141):
 | Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
 | Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
 | 0.1 % divider resistors | +0.10 % | — |
-| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 237 ppm load regulation (3.95 mA, D-26) + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.14 % | SNAS809C p5 |
+| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 232 ppm load regulation (3.86 mA, D-27) + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.14 % | SNAS809C p5 |
 | INA296 gain error | +0.015 % | SBOSA04D |
 | **Worst-case trip** | **6.13 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
 
@@ -283,13 +284,14 @@ pp. 139–141):
 
 | Check | Value | Limit |
 |---|---|---|
-| Output current, worst case (D-26) | 3.95 mA: dividers 0.10 mA, ADC1+ADC2 VREF+ 0.28 mA (2 × 140 µA at 4 Msps, DS12288 Table 66 p139), 3 DAC channels 2.87 mA (3 × 955 µA max, Table 76 p159), NTCs at 125 °C 0.71 mA | 10 mA (p4): 2.5× margin; below the 5 mA dropout test point |
-| Load regulation | 237 ppm at 3.95 mA (in the trip stack; ratiometric, so it shifts VTRIP, CSA_REF and the ADC together) | 60 ppm/mA max (p5) |
+| Output current, worst case (D-26, D-27) | 3.86 mA: dividers 0.10 mA, ADC1+ADC2 VREF+ 0.28 mA (2 × 140 µA at 4 Msps, DS12288 Table 66 p139), 3 DAC channels 2.87 mA (3 × 955 µA max, Table 76 p159), NTCs at 125 °C through R50–R52 0.62 mA | 10 mA (p4): 2.6× margin; below the 5 mA dropout test point |
+| Turn-on current bound (D-27) | 8.24 mA: static load without NTCs 3.24 mA + 3 × 2.5 V / 1.5 kΩ into the empty C57–C59 | 10 mA (p4) |
+| Load regulation | 232 ppm at 3.86 mA (in the trip stack; ratiometric, so it shifts VTRIP, CSA_REF and the ADC together) | 60 ppm/mA max (p5) |
 | Output capacitance | C53 1 µF here + 1.1 µF at the MCU VREF+ (100 nF + 1 µF, DS12288 Figure 16 p81) = 2.1 µF, plus whatever MB1367 fits on VREF+ (S-20) | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
 | Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %, device only) − 2.5 V − 0.12 V dropout = 565 mV | > 0.5 V, so VIN ≥ VREF + 0.5 V, the p5 test condition of every accuracy spec (D-21) |
 
-The divider filter capacitors C24 and C28 sit behind 4.6–9.2 kΩ (Thevenin), so the
-reference does not see them as output capacitance.
+The divider filter capacitors C24 and C28 sit behind 4.6–9.2 kΩ (Thevenin), and C57–C59
+behind 1.5 kΩ each, so the reference does not see them as output capacitance.
 
 **U4 INA296A3, DDF SOT-23-8.** Source: SBOSA04D Table 5-1, pp. 2–3.
 
@@ -436,8 +438,10 @@ are inside the STM32G474. They need no external comparator, only these dividers
 | C47 | U11 output | **PLACEHOLDER** 22 µF 10 V X7R | — | C_0805 | S-6 |
 | FB1, C48 | +3V3A filter | ferrite bead + 10 µF | bead **UNVERIFIED** | 0603 / C_0805 | spec §11 (analog-supply filter) |
 | D5, R42 | PWR LED (green) on +3V3 | LED + 1 kΩ | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 |
-| RT1–RT3 | NTC_HS, NTC_LS, NTC_L | 10 kΩ NTC, to VREF_TH (D-26) | **UNVERIFIED** (B value not chosen; checks use B = 3435, ASSUMPTION) | R_0603 | spec §11 |
-| R43–R45 | NTC fixed resistors | 10 kΩ 0.1 % | — | R_0603 | `r_ntc_fix`: 1.25 V at 25 °C, 2.37 V at 125 °C (NTC to VREF_TH, fixed R to GND: ratiometric, never above the 2.5 V full scale) |
+| RT1–RT3 | NTC_HS, NTC_LS, NTC_L | 10 kΩ NTC, to NTC_TOP_x (D-26, D-27) | **UNVERIFIED** (B value not chosen; checks use B = 3435, ASSUMPTION) | R_0603 | spec §11 |
+| R43–R45 | NTC fixed resistors | 10 kΩ 0.1 % | — | R_0603 | `r_ntc_fix`: 1.16 V at 25 °C, 2.07 V at 125 °C (VREF_TH → R5x → NTC → tap, fixed R to GND: ratiometric, never above the 2.5 V full scale) |
+| R50–R52 | NTC isolation R, VREF_TH → NTC_TOP_HS / _LS / _L | 1.5 kΩ 0.1 % | — | R_0603 | D-27, `ntc_isolation()`: in series with the NTC, so part of the divider |
+| C57–C59 | NTC isolation C at each divider top | 1 µF X7R | — | C_0603 | D-27: corner 106 Hz; wiring noise at 200 kHz reaches VREF_TH at 5.3 × 10⁻⁴ (−66 dB) |
 | C49–C51 | NTC filters at the connector | 100 nF | — | C_0402 | `nucleo-interface.md` §3 |
 
 **U10 LMR36015-Q1, RNX VQFN-HR-12.** Source: SNVSAY8D Pin Functions, p5. The
@@ -529,9 +533,9 @@ REF35250, which also sets CSA_REF and VTRIP, so S-7 is closed.
 | VOUT_SNS (PA0) | 22 V fixed OVP; 21 V tracking limit | 2.18 V; 2.08 V | 25.2 V |
 | VOUT_OVP (PA7) | 22 V | 2.00 V | 27.5 V (COMP2 DAC max 2.5 V: tracking OVP up to 27.5 V) |
 | VIN_SNS (PB14) | 32 V COMP7 trip; 53.3 V clamp | 1.88 V; 3.14 V | 42.5 V (clamp reading clips; pin ≤ VDDA) |
-| NTC_x | 125 °C (B 3435 ASSUMPTION) | 2.37 V | never: ratiometric, below 2.5 V at any temperature |
+| NTC_x | 125 °C (B 3435 ASSUMPTION) | 2.07 V (D-27) | never: ratiometric, below 2.5 V at any temperature |
 
-**REF35250 driving VREF+ (D-26).** Load 3.95 mA worst case and 2.1 µF on the node: see
+**REF35250 driving VREF+ (D-26).** Load 3.86 mA worst case and 2.1 µF on the node: see
 the loading table in §3. Firmware keeps the internal VREFBUF off: DS12288 §3.20 (p34)
 allows an external VREF+ only with the buffer off. **Power sequencing:** VREF+ may
 exceed VDDA by at most 0.4 V (DS12288 Table 14, p82). U14 gate 2 therefore enables the
@@ -548,7 +552,7 @@ EN threshold is 0.7 × VIN (p5).
 | ISNS (PA1) | INA296 + 100 Ω / 220 pF | 12.5 cycles (R_AIN ≤ 680 Ω) |
 | VIN_SNS (PB14) | 941 Ω + 22 nF | 24.5 cycles; ≤ 5 kHz rate |
 | VOUT_OVP (PA7) | 9.1 kΩ + 1 nF | 247.5 cycles, or do not convert it at all: it is COMP2's input, and each conversion kicks it by up to 12 mV (0.14 V at the output, inside the 1 V tracking margin) |
-| NTC_x | 5 kΩ + 100 nF | 247.5 cycles (slow channels: R_AIN ≤ 10 kΩ) |
+| NTC_x | ≤ 9.6 kΩ (−40 °C) + 100 nF | 247.5 cycles (slow channels: R_AIN ≤ 10 kΩ) |
 
 **U12 REF35250, DBV SOT-23-6.** Source: SNAS809C Table 5-1, p3 (same pin-out for every REF35 voltage).
 
@@ -559,7 +563,7 @@ EN threshold is 0.7 × VIN (p5).
 | 3 | EN | REF_EN (U14 2Y, D-26) |
 | 4 | VIN | +3V3A, C52 |
 | 5 | NR | not connected (p3: "can be left floating") |
-| 6 | VREF | VREF_TH: R18, R22, C53, NTCs RT1–RT3, and R46 (fitted) → VREF_EXT / VREF+ |
+| 6 | VREF | VREF_TH: R18, R22, C53, R50–R52 (NTC isolation, D-27), and R46 (fitted) → VREF_EXT / VREF+ |
 
 ---
 
