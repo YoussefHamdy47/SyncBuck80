@@ -49,7 +49,8 @@ def ntc_r(d: Design, t_c: float, r25: float = 10e3) -> float:
 def thr_src_parts(d: Design) -> dict:
     """REF35250 load, worst case: dividers, and with R46 fitted (D-26) the NTCs and VREF+."""
     parts = dict(dividers=d.v_thr_src / (d.r_ref_top + d.r_ref_bot)
-                 + d.v_thr_src / (d.r_trip_top + d.r_trip_bot))
+                 + d.v_thr_src / (d.r_trip_top + d.r_trip_bot)
+                 + d.v_thr_src / (d.r_ovthr_top + d.r_ovthr_bot))  # OVP_THR (D-28)
     if d.adc_ref_external:
         parts.update(adc=d.n_adc_vref * d.i_vref_adc, dac=d.n_dac_vref * d.i_vref_dac)
     if d.v_ntc_top == d.v_thr_src:
@@ -146,11 +147,30 @@ def ovp_divider_ratio(d: Design) -> float:
 
 
 def ovp_fixed(d: Design) -> dict:
-    """External LMV7235 trip: threshold from 3.3 V, compared with VOUT_OVP."""
-    v_thr = divider(d.v_logic, d.r_ovthr_top, d.r_ovthr_bot)
+    """External LMV7235 trip: threshold from VREF_TH (D-28), compared with VOUT_OVP."""
+    v_thr = divider(d.v_thr_src, d.r_ovthr_top, d.r_ovthr_bot)
     k = ovp_divider_ratio(d)
     return dict(v_thr=v_thr, v_trip=v_thr / k, ratio=k,
                 v_pin_at_max_setpoint=(d.vout_max + 1.0) * k)
+
+
+def ovp_tolerance(d: Design) -> dict:
+    """Worst-case spread of the fixed OVP trip (D-28).
+
+    V_trip = (V_thr + V_os) / k_ovp.  Relative terms: reference, the two 0.1 % dividers
+    (a ratio R_b / (R_t + R_b) moves by (1 - k) x 2 tol).  Absolute terms at the
+    comparator input: V_OS and I_B across the larger Thevenin resistance.
+    """
+    o = ovp_fixed(d)
+    k_thr = d.r_ovthr_bot / (d.r_ovthr_top + d.r_ovthr_bot)
+    r_th = max(r_parallel(d.r_ovthr_top, d.r_ovthr_bot), r_parallel(d.r_ovp_top, d.r_ovp_bot))
+    parts = dict(reference=thr_src_tol(d),
+                 thr_divider=(1 - k_thr) * 2 * d.r_tol_precision,
+                 vout_divider=(1 - o["ratio"]) * 2 * d.r_tol_precision,
+                 offset=(d.ovp_cmp_vos + d.ovp_cmp_ib * r_th) / o["v_thr"])
+    rel = sum(parts.values())
+    return dict(v_trip=o["v_trip"], rel=rel, v_min=o["v_trip"] * (1 - rel), v_max=o["v_trip"] * (1 + rel),
+                parts=parts)
 
 
 # ---------------------------------------------------------------- input OV
@@ -328,14 +348,17 @@ def ntc_isolation(d: Design) -> dict:
       R_iso (to the low-impedance REF output): the fraction reaching VREF_TH is
       |Z_C| / |R_iso + Z_C|.
     * At REF turn-on every C_iso is at 0 V: the bound on the REF current is the static
-      load (without the NTCs) plus n x V_REF / R_iso, against the 10 mA rating.
+      load (without the NTCs) plus n x V_REF / R_iso, plus the extra current into the empty
+      divider filter capacitors C24, C28, C34 (D-28), against the 10 mA rating.
     * C_iso sits behind R_iso >> the 0.4 Ohm ESR bound, so it is not REF output capacitance.
     """
     def frac(f):
         zc = 1.0 / (TWO_PI * f * d.c_ntc_iso)
         return zc / abs(complex(d.r_ntc_iso, -zc))
     static = sum(v for k, v in thr_src_parts(d).items() if k != "ntc")
-    i_start = static + d.n_ntc * d.v_ntc_top / d.r_ntc_iso
+    caps = sum(d.v_thr_src / rt - d.v_thr_src / (rt + rb) for rt, rb in
+               ((d.r_ref_top, d.r_ref_bot), (d.r_trip_top, d.r_trip_bot), (d.r_ovthr_top, d.r_ovthr_bot)))
+    i_start = static + caps + d.n_ntc * d.v_ntc_top / d.r_ntc_iso
     return dict(f_corner=1.0 / (TWO_PI * d.r_ntc_iso * d.c_ntc_iso), tau=d.r_ntc_iso * d.c_ntc_iso,
                 frac_at_fs=frac(d.fs), frac_at_1mhz=frac(1e6), i_startup=i_start,
                 i_startup_ok=i_start <= d.thr_src_il_max,
@@ -381,7 +404,7 @@ def summary(d: Design) -> dict:
                 ocp_peak=ocp_peak_revA(d), thr_src=thr_src_load(d), trip_stack=trip_tolerance_stack(d),
                 ocp_peak_tol=ocp_peak_tolerance(d), vin_adc=vin_adc(d), vout_adc=vout_adc(d),
                 por_node=por_node(d), por_node_min=por_node(d, d.v_logic * (1 - d.rail_tol_lo)),
-                t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), vin=vin_sense(d),
+                t_por_rc_only_max=por_rc_only_max_ramp(d), ovp=ovp_fixed(d), ovp_tol=ovp_tolerance(d), vin=vin_sense(d),
                 vout_fb=ps.feedback_divider(d), bst=bootstrap(d), gate=gate_peak_currents(d),
                 r_snub=snubber_r(d), t_por=por_delay(d), aux12=aux12(d), vin_ratings=input_ratings(d),
                 ntc_25=ntc_divider(d, 10e3), ntc_iso=ntc_isolation(d), adc_ranges=adc_ranges(d), vref_drive=vref_drive(d))

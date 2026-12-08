@@ -1,5 +1,24 @@
 # Hand-off note
 
+## 2026-12-08 — D-28, D-29, hot-loop drawing; schematic FROZEN
+
+**What changed**
+- **D-28:** OVP_THR from VREF_TH, 4.99 k / 20.0 k: trip 22.01 V ±1.03 %
+  (`ovp_tolerance()`). REF load 3.96 mA, turn-on bound 9.24 mA.
+- **D-29:** ISNS_P / ISNS_N (NT1, NT2 at R10) and VOUT_KS (NT3 at J2).
+- **Drawing:** C3–C8 moved to the power-stage sheet beside Q1/Q2 with a placement note.
+  Their nets are unchanged.
+- ERC 0 violations, netlist test and pytest pass, report rebuilt.
+
+**Schematic freeze:** **do not run `hardware/kicad/gen/build.py` after layout starts**
+(see `hardware/kicad/gen/README.md`). The `.kicad_sch` files are then the source; keep
+the netlist test.
+
+**Next:** PCB layout setup. First: S-10 land patterns (including R10), S-2
+ISC060N06NM6 pin-out; S-6, S-11, S-12, S-19, S-20 unchanged.
+
+**Open questions:** none new. The 2026-12-08 D-28 question below is answered.
+
 ## 2026-12-08 — Phase 2d: readable KiCad schematic (done)
 
 **What changed**

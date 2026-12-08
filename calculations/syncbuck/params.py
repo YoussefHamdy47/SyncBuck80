@@ -192,9 +192,11 @@ class Design:
     c_isns: float = 220e-12
     r_ovp_top: float = 100e3          # VOUT_OVP divider (external 22 V comparator + MCU COMP2)
     r_ovp_bot: float = 10e3
-    r_ovthr_top: float = 13e3         # 22 V OVP threshold divider from 3.3 V, 0.1 %
-    r_ovthr_bot: float = 20e3
+    r_ovthr_top: float = 4.99e3       # 22 V OVP threshold divider from VREF_TH, 0.1 % E96 (D-28)
+    r_ovthr_bot: float = 20.0e3
     v_ovp_fixed: float = 22.0
+    ovp_cmp_vos: float = 8e-3         # LMV7235 VOS max over temperature (SNOS532O p5-6)
+    ovp_cmp_ib: float = 600e-9        # LMV7235 IB max over temperature (p5-6)
     r_vin_top: float = 16e3           # VIN_SNS divider (MCU COMP7 input-OV, feed-forward)
     r_vin_bot: float = 1e3            # 941 Ohm Thevenin into the SAR ADC
     c_vin_filt: float = 22e-9         # pin reservoir >= C_sh * 2^N (1 LSB charge-share error)

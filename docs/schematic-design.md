@@ -40,7 +40,9 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | VIN | After the ideal-diode FET; power-stage input, 22–28 V |
 | SW | Half-bridge switch node |
 | HB | Bootstrap supply (UCC27282 HB) |
-| L_SH | Inductor → shunt node (INA296 IN+ Kelvin) |
+| L_SH | Inductor → shunt node (power path) |
+| ISNS_P / ISNS_N | U4 sense lines, tied to L_SH / VOUT only at R10's pads by NT1 / NT2 (D-29) |
+| VOUT_KS | VOUT sense line to R11, tied to VOUT only at the J2 post by NT3 (D-29) |
 | VOUT | Output, 1–20 V (INA296 IN− Kelvin at the shunt) |
 | +12V | Gate-driver supply (LMR36015) |
 | +3V3 | Logic rail (TPS62162) |
@@ -56,7 +58,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | REF_EN | U14 2Y → U12 EN: reference on only while the Nucleo is powered (D-26) |
 | PRE_N | Fault OR → latch P̅R̅E̅ |
 | LATCH_CLR_N | From the Nucleo; latch C̅L̅R̅, pulled up |
-| VREF_TH | 2.500 V REF35250 output: feeds the CSA_REF and VTRIP dividers (D-19, D-21) |
+| VREF_TH | 2.500 V REF35250 output: feeds the CSA_REF, VTRIP and OVP_THR dividers (D-19, D-21, D-28) |
 | CSA_REF | 0.821 V REF-buffer output |
 | VTRIP | 2.322 V OCP threshold |
 | ISNS_RAW / ISNS / ISNS_BLK | INA296 OUT / ADC-side RC / blanking RC to the comparator |
@@ -122,7 +124,8 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | C3–C8 | Input ceramics | 6 × 4.7 µF **100 V** X7S | TDK C3225X7S2A475K200AB | Capacitor_SMD:C_1210_3225Metric | D-25; `n_cin_cer`, `cin_cer` (derating **ASSUMPTION**: as the 50 V model, S-19) |
 
 C3–C8 sit at the half-bridge drain/PGND (spec §6.2 loop) and are listed here because
-they sit on VIN.
+they sit on VIN. They are drawn on the `power_stage` sheet beside Q1/Q2: place them
+directly against Q1 drain and Q2 source, with minimum loop area.
 
 **U1 LM74700-Q1, DBV SOT-23-6.** Source: SNOSD17G Table 5-1, p3.
 
@@ -149,13 +152,16 @@ they sit on VIN.
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
 | J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
+| NT1, NT2 | Kelvin net ties at R10's pads: L_SH → ISNS_P, VOUT → ISNS_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-29 |
+| NT3 | Kelvin net tie at the J2 output post: VOUT → VOUT_KS (R11 top) | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-29 |
 | R11, R12 | VOUT_SNS divider | 90.9 kΩ / 10 kΩ 0.1 % | — | R_0603 | D-24: ratio 0.0991; 22 V → 2.18 V, 24 V → 2.38 V (< 2.4 V for VDDA, 3.0 V or 2.5 V VREF+) |
 | R13, C21 | VOUT_SNS_F filter | 100 Ω, 1 nF C0G | — | R_0603 / C_0603 | `r_filt`, `c_filt`; pole 17.5 kHz with the D-24 divider (sense pole in the loop model) |
 | U13 | VOUT_SNS buffer, unity gain | OPA320 | TI OPA320AIDBV (DBV) | SOT-23-5 | D-20; same part as U5 |
 | C54 | U13 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R47, C55 | ADC-pin RC after U13 | 100 Ω, 1 nF C0G | — | R_0402 / C_0402 | `vout_adc()`: pole 1.6 MHz; kick settles in 22.4 cycles |
 
-The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2).
+The VOUT_SNS divider takes its Kelvin connection at the output posts (spec §7.2): NT3
+at J2, then VOUT_KS to R11 (D-29).
 
 **VOUT_SNS ADC loading** (S-14 → D-20, `vout_adc()`, DS12288 Rev 6 Tables 66–67
 pp. 139–141):
@@ -286,7 +292,7 @@ pp. 139–141):
 | Shunt: tolerance + TC × 60 °C rise | +1.45 % | 1 % (**UNVERIFIED**, "F" suffix), 75 ppm/°C (shortlist §4) |
 | Offsets: TLV3201 4 mV + ½ × 1.2 mV hysteresis, OPA320 0.15 mV, INA296 10 µV × 50 | +0.35 % | SBOS561C p5, SBOS513F p7, SBOSA04D p5–6 |
 | 0.1 % divider resistors | +0.10 % | — |
-| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 232 ppm load regulation (3.86 mA, D-27) + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.14 % | SNAS809C p5 |
+| REF35250: 0.05 % + 12 ppm/°C × 40 °C + 40 ppm long-term + 70 ppm hysteresis + 238 ppm load regulation (3.96 mA, D-28) + 52 ppm line regulation (120 ppm/V × 0.43 V from the p5 test point VREF + 0.5 V) | +0.14 % | SNAS809C p5 |
 | INA296 gain error | +0.015 % | SBOSA04D |
 | **Worst-case trip** | **6.13 A (+2.1 %)** | D.2 budgets 2.1 % on 6 A = 6.13 A |
 
@@ -294,9 +300,9 @@ pp. 139–141):
 
 | Check | Value | Limit |
 |---|---|---|
-| Output current, worst case (D-26, D-27) | 3.86 mA: dividers 0.10 mA, ADC1+ADC2 VREF+ 0.28 mA (2 × 140 µA at 4 Msps, DS12288 Table 66 p139), 3 DAC channels 2.87 mA (3 × 955 µA max, Table 76 p159), NTCs at 125 °C through R50–R52 0.62 mA | 10 mA (p4): 2.6× margin; below the 5 mA dropout test point |
-| Turn-on current bound (D-27) | 8.24 mA: static load without NTCs 3.24 mA + 3 × 2.5 V / 1.5 kΩ into the empty C57–C59 | 10 mA (p4) |
-| Load regulation | 232 ppm at 3.86 mA (in the trip stack; ratiometric, so it shifts VTRIP, CSA_REF and the ADC together) | 60 ppm/mA max (p5) |
+| Output current, worst case (D-26 to D-28) | 3.96 mA: three dividers 0.20 mA, ADC1+ADC2 VREF+ 0.28 mA (2 × 140 µA at 4 Msps, DS12288 Table 66 p139), 3 DAC channels 2.87 mA (3 × 955 µA max, Table 76 p159), NTCs at 125 °C through R50–R52 0.62 mA | 10 mA (p4): 2.5× margin; below the 5 mA dropout test point |
+| Turn-on current bound (D-27, D-28) | 9.24 mA: static load without NTCs 3.34 mA + 0.90 mA into the empty C24, C28, C34 + 3 × 2.5 V / 1.5 kΩ into the empty C57–C59 | 10 mA (p4) |
+| Load regulation | 238 ppm at 3.96 mA (in the trip stack; ratiometric, so it shifts VTRIP, CSA_REF and the ADC together) | 60 ppm/mA max (p5) |
 | Output capacitance | C53 1 µF here + 1.1 µF at the MCU VREF+ (100 nF + 1 µF, DS12288 Figure 16 p81) = 2.1 µF, plus whatever MB1367 fits on VREF+ (S-20) | 0.1–10 µF stable, ESR ≤ 0.4 Ω (p6) |
 | Input headroom on +3V3A | 3.185 V min (TPS62162 −3.5 %, device only) − 2.5 V − 0.12 V dropout = 565 mV | > 0.5 V, so VIN ≥ VREF + 0.5 V, the p5 test condition of every accuracy spec (D-21) |
 
@@ -307,14 +313,14 @@ behind 1.5 kΩ each, so the reference does not see them as output capacitance.
 
 | Pin | Name | Net |
 |---|---|---|
-| 1 | IN− | VOUT (Kelvin at R10, output side) |
+| 1 | IN− | ISNS_N (NT2 at R10, output-side pad, D-29) |
 | 2 | GND | GND |
 | 3 | REF2 | CSA_REF |
 | 4 | NC | GND (p2: "Reserved. Connect to ground.") |
 | 5 | OUT | ISNS_RAW → R20 (ISNS) and R21 (ISNS_BLK) |
 | 6 | VS | +3V3A, C23 |
 | 7 | REF1 | CSA_REF (REF1 = REF2 = 0.821 V sets the zero-current output) |
-| 8 | IN+ | L_SH (Kelvin at R10, inductor side). The p2 rule is "bus-voltage side" for high-side use: current from L to VOUT reads positive. |
+| 8 | IN+ | ISNS_P (NT1 at R10, inductor-side pad, D-29). The p2 rule is "bus-voltage side" for high-side use: current from L to VOUT reads positive. |
 
 **U5 OPA320, DBV SOT-23-5.** Source: SBOS513F Pin Functions, p4.
 
@@ -384,13 +390,24 @@ lost the overbars; the table lists pin 3 as "inverted output", i.e. Q̅.
 | R28, R29 | VOUT_OVP divider (separate from the control divider) | 100 kΩ / 10 kΩ 0.1 % | — | R_0603 | ratio 1/11; 21 V (V_set,max + 1 V) → 1.91 V |
 | C33 | VOUT_OVP filter | 1 nF C0G | — | C_0402 | **ASSUMPTION**; 9.1 kΩ Thevenin → 17.5 kHz |
 | U9 | Fixed 22 V OVP comparator | LMV7235 (open drain) | TI LMV7235 (DBV) | SOT-23-5 | shortlist §6 |
-| R30, R31 | OVP_THR divider | 13 kΩ / 20 kΩ 0.1 % | — | R_0603 | `ovp_fixed()`: 2.000 V → trip 22.0 V |
+| R30, R31 | OVP_THR divider from VREF_TH (D-28) | 4.99 kΩ / 20.0 kΩ 0.1 % (E96) | — | R_0603 | `ovp_fixed()`: 2.001 V → trip 22.01 V |
 | C34 | OVP_THR filter | 100 nF | — | C_0603 | **ASSUMPTION** |
 | R32 | OVP_N pull-up | 10 kΩ | — | R_0402 | `r_pullup` |
 | C35 | U9 decoupling | 100 nF | — | C_0402 | **ASSUMPTION** |
 | R33 | VIN_SNS divider top | 16 kΩ 0.1 % | — | R_1206 (0.17 W at the 53.3 V clamp) | `vin_sense()` (see below) |
 | R34 | VIN_SNS divider bottom | 1 kΩ 0.1 % | — | R_0603 | 941 Ω Thevenin |
 | C36 | VIN_SNS pin reservoir | 22 nF C0G/X7R | — | C_0603 | `vin_adc()`: ≥ C_sh × 2¹² for ≤ 1 LSB charge-share error; pole 7.7 kHz |
+
+**Fixed OVP trip tolerance** (`ovp_tolerance()`, D-28): 22.01 V ±1.03 %, 21.78–22.24 V.
+
+| Term | Contribution | Basis |
+|---|---|---|
+| REF35250 (VREF_TH) | 0.14 % | `thr_src_tol()` |
+| R30/R31, 0.1 % | 0.04 % | ratio 0.800 |
+| R28/R29, 0.1 % | 0.18 % | ratio 1/11 |
+| LMV7235 V_OS 8 mV + I_B 600 nA × 9.1 kΩ, at 2.0 V | 0.67 % | SNOS532O p5–6, over temperature |
+
+Resistor TC is not included, as in the OCP stack.
 
 **VIN_SNS divider** (`vin_sense()`):
 
@@ -545,7 +562,7 @@ REF35250, which also sets CSA_REF and VTRIP, so S-7 is closed.
 | VIN_SNS (PB14) | 32 V COMP7 trip; 53.3 V clamp | 1.88 V; 3.14 V | 42.5 V (clamp reading clips; pin ≤ VDDA) |
 | NTC_x | 125 °C (B 3435 ASSUMPTION) | 2.07 V (D-27) | never: ratiometric, below 2.5 V at any temperature |
 
-**REF35250 driving VREF+ (D-26).** Load 3.86 mA worst case and 2.1 µF on the node: see
+**REF35250 driving VREF+ (D-26).** Load 3.96 mA worst case and 2.1 µF on the node: see
 the loading table in §3. Firmware keeps the internal VREFBUF off: DS12288 §3.20 (p34)
 allows an external VREF+ only with the buffer off. **Power sequencing:** VREF+ may
 exceed VDDA by at most 0.4 V (DS12288 Table 14, p82). U14 gate 2 therefore enables the
@@ -623,8 +640,8 @@ It writes `hardware/kicad/` (root `SyncBuck80.kicad_sch`, one sheet per block be
 
 | Sheet | Doc section | Parts |
 |---|---|---|
-| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1–C8, R1 |
-| `power_stage` | §2.1 | Q1, Q2, L1, R10, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
+| `input_protection` | §1 | J1, F1, D1, U1, Q3, C1, C2, R1 |
+| `power_stage` | §2.1 | Q1, Q2, L1, R10, NT1–NT3, C3–C8, C15–C21, R9/C13 (DNP), J2, R11–R13, U13, C54, R47, C55 |
 | `gate_driver` | §2.2–2.3 | U2, U3, C9, C10, C12, C22, R2–R7, R14–R17, D2, D3 |
 | `current_sense` | §3 | U4, U5, U6, C23–C29, R18–R23 |
 | `fault_logic` | §3 | U7, U8, U14, C30–C32, C56, R24–R27, R48, R49, D4 |
@@ -660,8 +677,7 @@ unconnected", the reference list of every component table, and each footprint ce
 * Turn-off paths: Q1 gate → R3 → D2 anode, D2 cathode → HO (same for R5/D3 to LO).
   R6 is gate–source (Q1_G to SW), R7 is Q2_G to GND.
 * U13 supply +3V3A with C54 (same rail as U5; §2.1 gave none).
-* R30 (OVP_THR divider top) from +3V3A: `ovp_fixed()` uses the 3.3 V rail, and U9 sits
-  on +3V3A. R32 (OVP_N pull-up) goes to +3V3, because OVP_N drives a U7 LVC input.
+* R32 (OVP_N pull-up) goes to +3V3, because OVP_N drives a U7 LVC input.
 * Net names added for unnamed nodes: LM_VCAP, Q3_GATE, C2_RD, Q1_G/Q2_G, Q1_OFF/Q2_OFF,
   HO/LO, SNUB, VOUT_DIV, U13_OUT, CSA_REF_DIV, FAULT_LED, PWR_LED, U10_BOOT, U10_VCC,
   U10_FB, SW_3V3. CN10-12 is FAULT_NUC (the connector side of R25) and CN7-16 is

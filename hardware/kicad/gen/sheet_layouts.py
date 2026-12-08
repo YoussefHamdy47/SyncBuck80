@@ -27,7 +27,7 @@ OHM, MU, DEG, TIMES, ARROW, MINUS, TAU = "Ω", "µ", "°", "×", "→", "−", "
 def calc():
     d = primary_parts()
     return SimpleNamespace(d=d, csa_ref=sc.csa_ref(d), ocp=sc.ocp_threshold(d), stack=sc.trip_tolerance_stack(d),
-                           ovp=sc.ovp_fixed(d), vin=sc.vin_sense(d), bst=sc.bootstrap(d),
+                           ovp=sc.ovp_fixed(d), ovp_tol=sc.ovp_tolerance(d), vin=sc.vin_sense(d), bst=sc.bootstrap(d),
                            gate=sc.gate_peak_currents(d), aux12=sc.aux12(d), ntc=sc.ntc_isolation(d),
                            vref=sc.vref_drive(d), ratings=sc.input_ratings(d), por=sc.por_node(d),
                            t_por=sc.por_delay(d), snub=sc.snubber_r(d), fb=ps.feedback_divider(d),
@@ -114,25 +114,21 @@ def input_protection(sh):
     L.wire(ug, (ug[0], ug[1] + 4), (ug[0] - 4, ug[1] + 4))
     L.power("GND", ug[0], ug[1] + 4)
     L.flag("GND", ug[0] - 4, ug[1] + 4)
-    xs = [100 + 17 * i for i in range(6)]
-    L.wire(dr, (ca[0], 50), (90, 50), (95, 50), *[(x, 50) for x in xs], (198, 50))
+    L.wire(dr, (ca[0], 50), (90, 50), (95, 50), (110, 50))
     L.wire(ca, (ca[0], 50))
     L.flag("VIN", 95, 50)
-    L.rail("VIN", 198, 50, rise=3)
+    L.rail("VIN", 110, 50, rise=3)
     L.wire((90, 50), (90, 52))
     r1b = L.vpart("R1", 90, 52)
     L.wire((90, r1b), (90, r1b + 3))
     L.label("C2_RD", 90, r1b + 2)
     L.cap_gnd("C2", 90, r1b + 3)
-    for i, x in enumerate(xs):
-        L.wire((x, 50), (x, 52))
-        L.cap_gnd(f"C{3 + i}", x, 52)
     r = c.ratings
     L.note(f"INPUT PROTECTION\n"
            f"F1 fuse; D1 TVS clamps at {r['clamp']:.1f} V (D-16); U1 + Q3 ideal diode blocks reverse input\n"
            f"Every capacitor on VIN is rated {min(r['ratings'].values()):.0f} V or more, "
            f"{r['min_margin']:.1f} V above the clamp (D-25)\n"
-           f"C2 bulk through R1 (0 {OHM}, damping option, D-06)", 20, 86)
+           f"C2 bulk through R1 (0 {OHM}, damping option, D-06); C3-C8 are drawn at the half bridge", 20, 86)
     return L
 
 
@@ -156,12 +152,17 @@ def power_stage(sh):
     # SW -> L1 -> L_SH -> R10 (shunt) -> VOUT
     L.wire(sw, (50, 45), (60, 45))
     l1r = L.hpart("L1", 60, 45)
-    L.wire((l1r, 45), (70, 45), (74, 45))
-    L.wire((70, 45), (70, 39), (66, 39))
-    L.label("L_SH", 66, 39, 180, "output")
+    L.wire((l1r, 45), (72, 45), (74, 45))
+    L.label("L_SH", 68, 45)
     r10r = L.hpart("R10", 74, 45)
-    vout = [r10r, 84, 96, 116, 136, 152, 168, 184, 198]
+    vout = [r10r, 82, 84, 96, 116, 136, 152, 168, 184, 198]
     L.wire(*[(x, 45) for x in vout])
+    # Kelvin taps: net ties at R10's pads (D-29)
+    for ref, x, end, ang, net in (("NT1", 72, 66, 180, "ISNS_P"), ("NT2", 82, 84, 0, "ISNS_N")):
+        L.wire((x, 45), (x, 49))
+        L.part(ref, x, 51, rot=270, lab="L" if ang == 180 else "R")
+        L.wire((x, 53), (x, 57), (end, 57))
+        L.label(net, end, 57, ang, "output")
     L.wire((84, 45), (84, 39), (88, 39))
     L.label("VOUT", 88, 39, 0, "output")
     # snubber (DNP) from SW
@@ -176,17 +177,30 @@ def power_stage(sh):
         L.cap_gnd(ref, x, 48)
     L.part("J2", 210, 45, lab="IR", dx=-2, dy=-5)
     j2v, j2g = L.pin("J2", "1"), L.pin("J2", "2")
-    L.wire((198, 45), j2v)
+    L.wire((198, 45), (200, 45), j2v)
     L.wire(j2g, (j2g[0] - 3, j2g[1]), (j2g[0] - 3, j2g[1] + 4))
     L.power("GND", j2g[0] - 3, j2g[1] + 4)
     L.note(f"SYNCHRONOUS BUCK\n"
            f"VIN {ARROW} Q1 {ARROW} SW {ARROW} L1 {d.L * 1e6:.0f} {MU}H {ARROW} R10 {d.r_shunt * 1e3:.0f} m{OHM} "
            f"{ARROW} VOUT; Q2 from SW to GND; fs = {d.fs / 1e3:.0f} kHz\n"
-           f"L_SH / VOUT: Kelvin taps of R10 for U4 (D-12)\n"
+           f"ISNS_P / ISNS_N: Kelvin sense to U4, tied only at R10's pads by NT1 / NT2 (D-12, D-29)\n"
            f"R9/C13 snubber not fitted ({c.snub:.2f} {OHM} calculated)", 20, 14)
+    # hot-loop input ceramics beside the half bridge (nets VIN / GND only)
+    xs = [24 + 17 * i for i in range(6)]
+    L.wire(*[(x, 76) for x in xs])
+    L.rail("VIN", xs[0], 76, rise=3)
+    for i, x in enumerate(xs):
+        L.wire((x, 76), (x, 78))
+        L.cap_gnd(f"C{3 + i}", x, 78)
+    L.note("HOT LOOP: C3-C8, input ceramics\n"
+           "PLACEMENT: directly against Q1 drain and Q2 source, minimum VIN - Q1 - Q2 - GND loop area\n"
+           "(spec 6.2); C2 bulk and input protection are on sheet 1", 20, 92)
     # VOUT_SNS: divider at the output posts, RC, U13 follower, RC to the ADC
     x0 = 198
-    L.wire((x0, 45), (x0, 70))
+    L.wire((200, 45), (200, 52))                     # NT3 at the J2 post (D-29)
+    L.part("NT3", 200, 54, rot=270, lab="L")
+    L.wire((200, 56), (200, 62), (x0, 62), (x0, 70))
+    L.label("VOUT_KS", x0, 66)
     L.vpart("R11", x0, 70)
     L.wire((x0, 76), (x0, 78), (x0, 80))
     L.cap_gnd("R12", x0, 80, lab="L")
@@ -210,7 +224,7 @@ def power_stage(sh):
     supply_unit(L, "U13", 2, x0 + 58, 104, "+3V3A", "C54")
     ratio, rth, fp = c.fb
     L.note(f"VOUT SENSE\n"
-           f"R11/R12 at the output posts: ratio {ratio:.4f} (D-24), sense pole {fp / 1e3:.1f} kHz\n"
+           f"NT3 at the J2 post, then R11/R12: ratio {ratio:.4f} (D-24), sense pole {fp / 1e3:.1f} kHz\n"
            f"U13 buffers the divider for the ADC; R47/C55 at the pin (D-20)\n"
            f"VOUT_SNS clips at VOUT = {c.adc['vout_sns']['clip']:.1f} V", 150, 96)
     return L
@@ -305,9 +319,9 @@ def current_sense(sh):
     L = Layout(sh, paper="A4")
     # ---------------------------------------------------------------- U4 INA296 (CSA)
     L.part("U4", 90, 70, lab="IL", dx=-2, dy=-9)
-    L.label("L_SH", 50, 68, 180, "input")
+    L.label("ISNS_P", 50, 68, 180, "input")
     L.wire((50, 68), (82, 68))                       # IN+  (8)  shunt, inductor side
-    L.label("VOUT", 50, 72, 180, "input")
+    L.label("ISNS_N", 50, 72, 180, "input")
     L.wire((50, 72), (82, 72))                       # IN-  (1)  shunt, output side
     decap(L, "C23", (90, 62), "+3V3A", dx=12, rise=12, tap=9)
     L.wire((94, 80), (94, 86))                       # GND  (2)
@@ -486,7 +500,8 @@ def ovp_sense(sh):
     L.wire((60, 72), (60, 82), (64, 82))
     L.label("VOUT_OVP", 64, 82, 0, "output")
     # threshold divider -> IN+
-    L.rail("+3V3A", 78, 44, rise=2)
+    gin(L, "VREF_TH", (78, 42), 4)
+    L.wire((78, 42), (78, 44))
     L.vpart("R30", 78, 44)
     L.wire((78, 50), (78, 53), (78, 56))
     L.cap_gnd("R31", 78, 56, lab="L")
@@ -504,8 +519,8 @@ def ovp_sense(sh):
     o = c.ovp
     L.note(f"OUTPUT OVP\n"
            f"VOUT_OVP = VOUT {TIMES} {o['ratio']:.4f}; threshold {k(d.r_ovthr_top)} / {k(d.r_ovthr_bot)} from "
-           f"+3V3A = {o['v_thr']:.3f} V\n"
-           f"Trip at VOUT = {o['v_trip']:.1f} V; OVP_N open drain, low on overvoltage", 26, 94)
+           f"VREF_TH = {o['v_thr']:.3f} V (D-28)\n"
+           f"Trip at VOUT = {o['v_trip']:.1f} V +/-{c.ovp_tol['rel'] * 100:.1f} %; OVP_N open drain, low on overvoltage", 26, 94)
     # VIN sense
     L.rail("VIN", 160, 44, rise=2)
     L.vpart("R33", 160, 44)

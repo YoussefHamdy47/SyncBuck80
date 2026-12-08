@@ -63,6 +63,10 @@ def CP(ref, value, fp, pos, neg, **kw):
     return two(ref, "Device:C_Polarized", value, fp, pos, neg, **kw)
 
 
+def NETTIE(ref, n1, n2, **kw):
+    return Part(ref, "Device:NetTie_2", "NetTie", "NetTie:NetTie-2_SMD_Pad0.5mm", {"1": n1, "2": n2}, **kw)
+
+
 def LED(ref, value, anode, cathode, **kw):
     return Part(ref, "Device:LED", value, LED0603, {"1": cathode, "2": anode}, **kw)
 
@@ -105,16 +109,18 @@ input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 
     R("R1", "0R", R2512, "VIN", "C2_RD", status="bulk damping option ~0.1 Ohm (D-06)"),
     CP("C2", "220u 63V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", "C2_RD", "GND",
        mpn="Panasonic EEU-FR1J221L", status="footprint 10 mm / P5.0 UNVERIFIED (S-19)"),
-    *[C(f"C{i}", "4.7u 100V X7S", C1210, "VIN", "GND", mpn="TDK C3225X7S2A475K200AB") for i in range(3, 9)],
 ])
 
 power_stage = Sheet("Power stage", "power_stage.kicad_sch", "§2.1 Half-bridge, output, VOUT_SNS", [
     FET("Q1", d="VIN", g="Q1_G", s="SW"),
     FET("Q2", d="SW", g="Q2_G", s="GND"),
+    *[C(f"C{i}", "4.7u 100V X7S", C1210, "VIN", "GND", mpn="TDK C3225X7S2A475K200AB") for i in range(3, 9)],
     Part("L1", "Device:L", "33u 16.7A", "Inductor_SMD:L_Coilcraft_XAL1510-333", {"1": "SW", "2": "L_SH"},
          mpn="Coilcraft XAL1510-333", rot=90),
     R("R10", "5m 2.5W 1%", R2512, "L_SH", "VOUT", mpn="Bourns CSS2H-2512K-5L00F",
       status="PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"),
+    NETTIE("NT1", "L_SH", "ISNS_P", status="D-29: join at the R10 inductor-side pad"),
+    NETTIE("NT2", "VOUT", "ISNS_N", status="D-29: join at the R10 output-side pad"),
     *[CP(f"C{i}", "220u 35V polymer", "Capacitor_SMD:CP_Elec_10x10.5", "VOUT", "GND",
          status="PLACEHOLDER: no part found (S-11)") for i in (15, 16)],
     *[C(f"C{i}", "10u 50V X7R", C1210, "VOUT", "GND", mpn="Murata GRM32ER71H106KA12L") for i in range(17, 21)],
@@ -122,7 +128,8 @@ power_stage = Sheet("Power stage", "power_stage.kicad_sch", "§2.1 Half-bridge, 
     C("C13", "1.2n 100V C0G", C0805, "SNUB", "GND", dnp=True),
     Part("J2", "Connector_Generic:Conn_01x02", "VOUT 1-20 V", TERM2, {"1": "VOUT", "2": "GND"},
          status="PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)"),
-    R("R11", "90.9k 0.1%", R0603, "VOUT", "VOUT_DIV", status="10 ppm/C (D-26); Kelvin at output posts"),
+    NETTIE("NT3", "VOUT", "VOUT_KS", status="D-29: place at the J2 output post"),
+    R("R11", "90.9k 0.1%", R0603, "VOUT_KS", "VOUT_DIV", status="10 ppm/C (D-26)"),
     R("R12", "10k 0.1%", R0603, "VOUT_DIV", "GND", status="10 ppm/C (D-26)"),
     R("R13", "100R", R0603, "VOUT_DIV", "VOUT_SNS_F"),
     C("C21", "1n C0G", C0603, "VOUT_SNS_F", "GND"),
@@ -160,8 +167,8 @@ gate_driver = Sheet("Gate driver", "gate_driver.kicad_sch", "§2.2-2.3 Gate driv
 
 current_sense = Sheet("Current sense and OCP", "current_sense.kicad_sch", "§3 Current sense and OCP comparator", [
     Part("U4", f"{PROJ}:INA296A3_DDF", "INA296A3", "Package_TO_SOT_SMD:Texas_DDF0008A_SOT-8_1.6x2.9mm_P0.65mm",
-         {"1": "VOUT", "2": "GND", "3": "CSA_REF", "4": "GND", "5": "ISNS_RAW", "6": "+3V3A", "7": "CSA_REF",
-          "8": "L_SH"}, mpn="TI INA296A3IDDFR", status="land pattern S-10"),
+         {"1": "ISNS_N", "2": "GND", "3": "CSA_REF", "4": "GND", "5": "ISNS_RAW", "6": "+3V3A", "7": "CSA_REF",
+          "8": "ISNS_P"}, mpn="TI INA296A3IDDFR", status="land pattern S-10"),
     C("C23", "100n X7R", C0402, "+3V3A", "GND"),
     OPA320("U5", out="CSA_REF", inp="CSA_REF_DIV", inn="CSA_REF"),
     R("R18", "28.0k 0.1%", R0603, "VREF_TH", "CSA_REF_DIV"),
@@ -205,8 +212,8 @@ ovp_sense = Sheet("OVP and VIN sense", "ovp_sense.kicad_sch", "§4 Output OVP an
     C("C33", "1n C0G", C0402, "VOUT_OVP", "GND"),
     Part("U9", f"{PROJ}:LMV7235xDBV", "LMV7235", SOT23_5,
          {"1": "OVP_N", "2": "GND", "3": "OVP_THR", "4": "VOUT_OVP", "5": "+3V3A"}, mpn="TI LMV7235M5"),
-    R("R30", "13k 0.1%", R0603, "+3V3A", "OVP_THR", status="ASSUMPTION: from +3V3A (ovp_fixed() uses v_logic)"),
-    R("R31", "20k 0.1%", R0603, "OVP_THR", "GND"),
+    R("R30", "4.99k 0.1%", R0603, "VREF_TH", "OVP_THR", status="D-28"),
+    R("R31", "20.0k 0.1%", R0603, "OVP_THR", "GND"),
     C("C34", "100n", C0603, "OVP_THR", "GND"),
     R("R32", "10k", R0402, "+3V3", "OVP_N", status="ASSUMPTION: pull-up to +3V3 (drives U7 LVC input)"),
     C("C35", "100n", C0402, "+3V3A", "GND"),

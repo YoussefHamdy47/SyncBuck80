@@ -18,8 +18,8 @@ def test_csa_reference(p):
 
 def test_reference_source_limits(p):
     r = sc.thr_src_load(p)
-    assert sc.thr_src_parts(p)["dividers"] == approx(96e-6, rel=0.01)  # both dividers
-    assert r["i_load"] == approx(3.86e-3, rel=0.01)                  # + VREF+ ADC/DAC + NTCs (D-26, D-27)
+    assert sc.thr_src_parts(p)["dividers"] == approx(196e-6, rel=0.01)  # three dividers (D-28)
+    assert r["i_load"] == approx(3.96e-3, rel=0.01)                  # + VREF+ ADC/DAC + NTCs (D-26, D-27)
     assert r["il_margin"] > 2                                        # vs 10 mA (SNAS809C p4)
     assert r["cl_ok"]                                                # 1 uF in 0.1-10 uF (p6)
     assert r["vin_headroom"] > p.thr_src_vin_test                    # +3V3A min - 2.5 V - VDO > 0.5 V (D-21)
@@ -55,6 +55,14 @@ def test_fixed_ovp(p):
     assert o["v_trip"] == approx(p.v_ovp_fixed, rel=0.005)          # 22 V
     assert o["v_pin_at_max_setpoint"] < o["v_thr"]                   # tracking range below it
     assert p.v_ovp_fixed * o["ratio"] < p.v_logic
+
+
+def test_ovp_tolerance_d28(p):
+    t = sc.ovp_tolerance(p)
+    assert t["rel"] == approx(0.0103, abs=0.0002)                    # was > 4 % from +3V3A
+    assert t["v_min"] > p.vout_max + 1.0                             # above the 21 V tracking limit
+    assert t["v_max"] < p.v_adc_fs / (p.r_div_bot / (p.r_div_top + p.r_div_bot))  # VOUT_SNS still reads it
+    assert sc.ntc_isolation(p)["i_startup"] == approx(9.24e-3, rel=0.01)
 
 
 def test_trip_tolerance_stack(p):

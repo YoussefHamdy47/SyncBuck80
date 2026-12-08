@@ -528,3 +528,35 @@ went straight onto the reference, and every NTC loaded it.
 * **ADC source:** ≤ 9.6 kΩ Thevenin at −40 °C, inside the R_AIN ≤ 10 kΩ row for
   247.5 cycles (DS12288 Table 67 p141).
 * **Accuracy:** a 0.1 % R_iso is 1.5 Ω against 553 Ω of NTC at 125 °C, about 0.1 °C.
+
+### D-28 OVP_THR comes from VREF_TH, not +3V3A
+**Decision:** R30 hangs on VREF_TH. R30 / R31 = 4.99 kΩ / 20.0 kΩ 0.1 % (E96, ratio
+0.2495), so OVP_THR = 2.001 V and the fixed trip is 22.01 V.
+
+**Why:** from +3V3A the trip moved with the TPS62162 tolerance (+4 / −3.5 %).
+
+**Checks:**
+* `ovp_tolerance()`: ±1.03 % (21.78–22.24 V), dominated by the LMV7235 offset (0.67 %).
+  Above the 21 V tracking limit and inside the 25.2 V VOUT_SNS range.
+* REF35250 load: +0.10 mA, now 3.96 mA worst case; load regulation 238 ppm; worst OCP
+  trip 6.13 A and `trip_tol` 2.1 % unchanged; D.2 peak 6.65 A.
+* Turn-on bound: 9.24 mA, under 10 mA. It now also counts the current into the empty
+  C24, C28 and C34; D-27's 8.24 mA left out C24 and C28.
+* Sequencing: with the Nucleo off, VREF_TH and OVP_THR are 0 V. The bridge is already
+  off (D-26); the latch may be set at power-up and firmware clears it.
+
+### D-29 Kelvin sense lines are separate nets, joined by net ties
+**Decision:**
+* U4 IN+ / IN− are ISNS_P / ISNS_N. NT1 and NT2 (KiCad `NetTie_2`) join them to L_SH and
+  VOUT at R10's pads.
+* R11's top is VOUT_KS. NT3 joins it to VOUT at the J2 output post.
+* The ties are on the board only (not in the BOM).
+
+**Why:** as one net with the power path, the router could tap the sense lines anywhere
+along the copper, adding IR drop to the current reading and the regulated voltage.
+
+**Not chosen:** a 4-terminal shunt symbol and footprint; the R10 land pattern is still
+open (S-10), and net ties work with any 2512 footprint.
+
+**Layout rule:** each tie sits at the inner edge of its R10 pad (NT3 at the J2 pin);
+route ISNS_P / ISNS_N as a pair. R28 (OVP divider) stays on VOUT.
