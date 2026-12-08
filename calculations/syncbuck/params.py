@@ -165,6 +165,42 @@ class Design:
     shunt_tc: float = 50e-6
     shunt_rise: float = 60.0
 
+    # --- Rev A schematic values (docs/schematic-design.md) ---
+    v_logic: float = 3.3              # power-board logic rail (TPS62162, fixed 3.3 V)
+    r_ref_top: float = 30e3           # CSA REF divider 3.3 V -> 0.825 V, 0.1 %
+    r_ref_bot: float = 10e3
+    r_trip_top: float = 10e3          # OCP threshold divider 3.3 V -> V_trip, 0.1 %
+    r_trip_bot: float = 23.7e3
+    r_blank: float = 150.0            # leading-edge blanking RC (tau = 0.15 us, D.2 chain)
+    c_blank: float = 1e-9
+    r_isns: float = 100.0             # INA296 OUT -> ISNS (ADC / COMP1) RC
+    c_isns: float = 220e-12
+    r_ovp_top: float = 100e3          # VOUT_OVP divider (external 22 V comparator + MCU COMP2)
+    r_ovp_bot: float = 10e3
+    r_ovthr_top: float = 13e3         # 22 V OVP threshold divider from 3.3 V, 0.1 %
+    r_ovthr_bot: float = 20e3
+    v_ovp_fixed: float = 22.0
+    r_vin_top: float = 160e3          # VIN_SNS divider (MCU COMP7 input-OV, feed-forward)
+    r_vin_bot: float = 10e3
+    c_vin_filt: float = 1e-9
+    v_mcu_abs: float = 3.3            # keep MCU analog pins at or below the logic rail
+    rg_on: float = 4.7                # gate resistors (spec 4.6)
+    rg_off: float = 1.0               # in series with a Schottky across rg_on
+    c_bst: float = 220e-9             # bootstrap capacitor (spec 4.6)
+    c_vdd_ratio: float = 10.0         # ASSUMPTION: C_VDD >= 10 x C_BST rule of thumb
+    r_pullup: float = 10e3
+    r_por: float = 100e3              # power-on preset delay on POR_N (from TPS62162 PG)
+    c_por: float = 100e-9
+    r_ntc_fix: float = 10e3           # NTC divider fixed resistor, 0.1 %
+    aux12_v: float = 12.0
+    aux12_fsw: float = 400e3          # LMR36015 400 kHz variant (ordering code UNVERIFIED)
+    aux12_v_fb: float = 1.0           # UNVERIFIED: LMR36015 FB reference, read SNVSB49D
+    aux12_r_fb_bot: float = 10e3
+    aux12_r_fb_top: float = 110e3
+    aux12_L: float = 33e-6
+    aux12_i_rated: float = 1.5        # LMR36015 rated output current (shortlist)
+    aux12_ripple_frac: float = 0.30   # inductor ripple target vs rated current
+
     notes: Dict[str, str] = field(default_factory=dict)
 
     def with_(self, **kw) -> "Design":
@@ -196,7 +232,8 @@ def primary_parts() -> Design:
                "gain error +-0.015 % max, swing to VS VS-0.07/VS-0.2 V",
         "comparator": "TI TLV3201, SBOS561C: tPD 40 typ / 50 max ns at 20 mV overdrive",
         "latch": "TI SN74LVC1G74, SCES794G: tpd max 5.9 ns at 3.3 V",
-        "gating": "TI SN74LVC2G08, SCES198N: tpd max 4.7 ns at 3.3 V (latch gates HI/LI)",
+        "gating": "TI SN74LVC2G08, SCES198N: tpd max 4.7 ns at 3.3 V (latch gates HI/LI; "
+                  "a second 2G08 ORs the active-low faults into PRE)",
         "driver": "TI UCC27282, SNVSAQ5B p6: HI/LI to output 16/30 ns; EN-to-off 1.5 us (p5) "
                   "-> EN is NOT used in the fast path",
         "ref_tc_int": "STM32G474 DS12288 Rev 6 Table 20 p87: VREFINT TCoeff 30 typ / 50 max ppm/C",
@@ -207,6 +244,8 @@ def primary_parts() -> Design:
         ("Comparator (TLV3201) incl. overdrive", 0.12e-6,
          "50 ns max tPD + 20 mV overdrive at 0.27 V/us (~75 ns)"),
         ("Latch PRE->Q (SN74LVC1G74)", 0.006e-6, "5.9 ns max at 3.3 V"),
+        ("Fault-OR gate OCP_N -> PRE (SN74LVC2G08)", 0.005e-6,
+         "4.7 ns max at 3.3 V; Rev A schematic, OVP and POR enter the other gate"),
         ("AND gate on HI/LI (SN74LVC2G08)", 0.005e-6, "4.7 ns max at 3.3 V"),
         ("Driver HI->HO off (UCC27282)", 0.03e-6, "tDHFF 30 ns max"),
         ("FET turn-off", 0.03e-6, "gate discharge (spec value)"),

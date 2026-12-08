@@ -311,12 +311,13 @@ then turns off through its normal input path, $t_{DHFF}$ 30 ns max (p6). Primary
 | Blanking RC | 150 | design value, may shrink after T-09 |
 | Comparator (TLV3201) incl. overdrive | 120 | 50 ns max tPD + 20 mV overdrive at 0.27 V/us (~75 ns) |
 | Latch PRE->Q (SN74LVC1G74) | 6 | 5.9 ns max at 3.3 V |
+| Fault-OR gate OCP_N -> PRE (SN74LVC2G08) | 5 | 4.7 ns max at 3.3 V; Rev A schematic, OVP and POR enter the other gate |
 | AND gate on HI/LI (SN74LVC2G08) | 5 | 4.7 ns max at 3.3 V |
 | Driver HI->HO off (UCC27282) | 30 | tDHFF 30 ns max |
 | FET turn-off | 30 | gate discharge (spec value) |
-| **Total** | **486** | |
+| **Total** | **491** | |
 
-→ $t$ = 0.486 µs, $I_{pk}$ = 6.7 A. The HRTIM also gets the fault on FLT1
+→ $t$ = 0.491 µs, $I_{pk}$ = 6.7 A. The HRTIM also gets the fault on FLT1
 (9/20 ns typ/max, DS12288 Table 60 p135) as a second, independent turn-off path.
 
 ![D.2](../results/phase1/07_D2_ocp_delay.svg)

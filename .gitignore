@@ -47,3 +47,6 @@ desktop.ini
 .vscode/
 .idea/
 .claude/
+
+# Vendor datasheets (downloaded locally, not committed)
+docs/datasheets/

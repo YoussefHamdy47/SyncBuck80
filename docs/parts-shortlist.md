@@ -160,3 +160,28 @@ Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 throu
 | Reference | REF35300 (to confirm) |
 | Input bulk | 220 µF electrolytic (ESR ≤ ≈ 1 Ω), optional $R_d$ footprint |
 | Output polymer | **open** |
+
+---
+
+## 12. Pin-out pages read (Rev A schematic)
+
+PDFs downloaded from ti.com on 2026-12-08 into `docs/datasheets/` (gitignored). The pin
+tables used in `schematic-design.md` came from these pages only. The package is the one
+chosen for Rev A; pin numbers differ between packages.
+
+| Part | Document | Package used | Pin page | Matches shortlist? |
+|---|---|---|---|---|
+| UCC27282 | SNVSAQ5B | DRC VSON-10 (EN pin 6) | p3 | yes (DRC for EN) |
+| INA296A3 | SBOSA04D | DDF SOT-23-8 (D/DGK have the same pin-out) | pp. 2–3 | package not set before |
+| TLV3201 | SBOS561C | DBV SOT-23-5 (DCK SC70 the same) | p3 | package not set before |
+| SN74LVC1G74 | SCES794G | DCU VSSOP-8 (DCT the same) | p4 | package not set before |
+| SN74LVC2G08 | SCES198N | DCU VSSOP-8 (DCT the same; YZP DSBGA differs) | p3 | package not set before |
+| LMV7235 | SNOS532O | DBV SOT-23-5 | p3 | package not set before |
+| OPA320 | SBOS513F | DBV SOT-23-5 (not OPA320S) | p4 | package not set before |
+| LM74700-Q1 | SNOSD17G | DBV SOT-23-6 (DDF SOT-23-8 differs, p4) | p3 | package not set before |
+| LMR36015 | SNVSB49D | RNX VQFN-HR-12 (only package on p4) | p4 | package not set before |
+| TPS62162 (3.3 V fixed TPS6216x) | SLVSAM2E | DSG WSON-8 (fixed 3.3 V exists in DSG only, p4) | p4 | shortlist named TPS62160 (adjustable); Rev A uses the fixed 3.3 V TPS62162 |
+| REF35300 | SNAS809C | DBV SOT-23-6 (YBH WCSP differs) | p3 | yes (SOT-23) |
+
+Values taken from these pages: UCC27282 HB 0.1 µF typ, VDD 1 µF typ, EN 1 nF filter (p3);
+LMR36015 BOOT 100 nF, VCC 1 µF (p4).

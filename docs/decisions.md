@@ -164,3 +164,28 @@ point.
 the text wrong or replaces a "verify" value. Each change is logged in the
 revision-history table. Design choices (D-03 to D-08) are recorded here and in Rev 1.2,
 but they do not rewrite unrelated sections.
+
+### D-14 Rev A fault logic: second SN74LVC2G08 as the fault OR, latch powers up set
+**Decision:** combine the active-low faults with a second SN74LVC2G08. Gate 1 ANDs
+OVP_N with POR_N; gate 2 ANDs OCP_N with gate 1 and drives the latch P̅R̅E̅. POR_N is the
+TPS62162 power-good with a 100 kΩ / 100 nF delay (10.5 ms).
+
+**Why:**
+
+* The SN74LVC2G08 datasheet is already verified (4.7 ns max), so no new part is needed.
+  The shortlist had left the fault OR open (1G08 or 1G11, both unverified).
+* OCP crosses only one gate. The D.2 chain in `primary_parts()` now includes that gate:
+  0.491 µs and 6.70 A peak.
+* The latch powers up in the fault state, so the bridge cannot switch until firmware
+  clears it.
+
+**Reverse if:** the fault logic is moved into one part with a verified datasheet.
+
+### D-15 TPS62162 (fixed 3.3 V) instead of the adjustable TPS62160
+**Decision:** use the fixed 3.3 V TPS62162 in the DSG package.
+
+**Why:** it needs no feedback divider, so there are fewer parts and no divider tolerance
+on the logic rail. SLVSAM2E p4 lists the fixed 3.3 V version in DSG (WSON-8) only.
+
+**Reverse if:** the DSG package is unavailable; then use the TPS62160 in DGK with a
+divider.
