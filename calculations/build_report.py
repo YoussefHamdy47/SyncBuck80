@@ -27,6 +27,7 @@ sys.path.insert(0, str(HERE))
 
 from syncbuck import circuits, losses, loops as lp, powerstage as ps, review as rv  # noqa: E402
 from syncbuck import schematic as sc  # noqa: E402
+from syncbuck import plots, sim  # noqa: E402
 from syncbuck import primary_parts, spec_rev11  # noqa: E402
 from syncbuck.caps import cin_cer_eff, cin_eff, cout_eff, ceramic_ceff  # noqa: E402
 from syncbuck.sweep import envelope_extremes, sweep  # noqa: E402
@@ -351,6 +352,35 @@ def compute():
     for tag, e in (("raw", er), ("cal", ec)):
         v[f"iin_{tag}_rss"] = f"{e['rss'] * 100:.1f}"
         v[f"iin_{tag}_worst"] = f"{e['worst'] * 100:.1f}"
+
+    # ------------------------------------------------- time-domain simulation
+    res = sim.summary(p)
+    plots.plot_sim(p, res, plots.outdir())
+    rows = []
+    for key, name in (("startup", "soft start to 12 V (after the ramp)"),
+                      ("up12", "12 V, 1 → 4 A"), ("down12", "12 V, 4 → 1 A"),
+                      ("up20", "20 V, 1 → 4 A"), ("down20", "20 V, 4 → 1 A"),
+                      ("line", "12 V, 2 A, Vin 24 → 30 V")):
+        m = res[key][1]
+        st = "in band" if m.t_settle == 0 else f"{m.t_settle * 1e3:.2f} ms"
+        rows.append(f"| {name} | {m.over_mv:.0f} mV | {m.under_mv:.0f} mV | {st} | "
+                    f"{m.ss_err_mv:+.1f} mV | {m.ripple_mv:.1f} mV |")
+    v["sim_table"] = "\n".join(rows)
+    c = sim.pm_check(p)
+    v["sim_pm"] = f"{c['pm']:.1f}"
+    v["sim_gm"] = f"{c['gm_db']:.1f}"
+    v["sim_fc"] = f"{c['fc'] / 1e3:.2f}"
+    v["sim_gm_sim"] = f"{c['gm_sim_db']:.1f}"
+    v["sim_os"] = f"{c['os_sim'] * 100:.1f}"
+    v["sim_os_lin"] = f"{c['os_lin'] * 100:.1f}"
+    v["sim_dip"] = f"{c['dip_sim'] * 1e3:.0f}"
+    v["sim_dip_lin"] = f"{c['dip_lin'] * 1e3:.0f}"
+    tr = sim.load_step(p, i_set=p.iout_max)
+    v["sim_iset4"] = f"{-sim.metrics(tr, 12.0, sim.T_UP, sim.T_DOWN).ss_err_mv:.0f}"
+    v["sim_adc"] = f"{p.adc_bits} bit, {p.v_adc_fs:g} V"
+    v["sim_pwm"] = f"{p.t_pwm_res * 1e12:.0f}"
+    v["sim_iset"] = f"{p.i_set_sim:g}"
+    v["sim_tvin"] = f"{p.t_vin_step * 1e6:.0f}"
 
     # ---------------------------------------------------------- loops
     f = lp.freq_axis()
@@ -911,6 +941,47 @@ design.
 ![Current loop Bode](../results/phase1/10_bode_current_loop.svg)
 
 ![Voltage loop Bode](../results/phase1/11_bode_voltage_loop.svg)
+
+### Time-domain simulation (primary parts)
+
+`syncbuck.sim` is a cycle-averaged simulation of the controller `loops.py` models:
+**cascaded average current mode** (not voltage mode), both PIs every ISR, one period of
+computation plus the PWM hold, ADC quantisation («sim_adc»), PWM resolution
+«sim_pwm» ps (HRTIM; datasheet page UNVERIFIED), $K_{p,i} \propto 1/V_{in}$ measured and
+$K_v \propto C_{out}(V_{set})$ (D-08), plus the spec §8.1 feed-forward, current clamp and
+anti-windup. Assumptions: $I_{set}$ = «sim_iset» A, ideal load edges, «sim_tvin» µs
+input rise time. Switching ripple, dead time, ADC noise and INL are not modelled, so the
+steady-state error shows only quantisation, not accuracy (see D.6). Settling is to ±1 %.
+
+| Event | Overshoot | Undershoot | Settling | Steady-state error | Limit cycle p-p |
+|---|---|---|---|---|---|
+«sim_table»
+
+Against the linear model (12 V): `loops.py` gives PM «sim_pm»°, GM «sim_gm» dB at
+«sim_fc» kHz.
+
+| Check | Simulation | `loops.py` model |
+|---|---|---|
+| 100 mV reference-step overshoot, 5 Ω | «sim_os» % | «sim_os_lin» % |
+| 1 → 4 A dip | «sim_dip» mV | «sim_dip_lin» mV |
+| Gain margin | «sim_gm_sim» dB | «sim_gm» dB |
+
+The overshoot is what ≈ 60° of phase margin with a PI zero at $f_c/5$ gives. The
+simulated gain margin is higher because `loops.voltage_loop` adds a second 1.5 $T_s$
+delay to the outer loop, while here both PIs share one ISR.
+
+**Finding (current limit):** with $I_{set}$ equal to the 4 A load, the clamp leaves no
+current to recharge the output after a step, and $V_{out}$ stays «sim_iset4» mV low
+until the load drops. This is normal CC behaviour, but a load-step test needs
+$I_{set}$ above the peak load.
+
+![Soft start](../results/phase1/12_sim_startup.svg)
+
+![Load steps](../results/phase1/13_sim_load_step.svg)
+
+![Line step](../results/phase1/14_sim_line_step.svg)
+
+![Simulation against the linear model](../results/phase1/15_sim_vs_linear.svg)
 
 ---
 

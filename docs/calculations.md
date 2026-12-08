@@ -576,6 +576,52 @@ design.
 
 ![Voltage loop Bode](../results/phase1/11_bode_voltage_loop.svg)
 
+### Time-domain simulation (primary parts)
+
+`syncbuck.sim` is a cycle-averaged simulation of the controller `loops.py` models:
+**cascaded average current mode** (not voltage mode), both PIs every ISR, one period of
+computation plus the PWM hold, ADC quantisation (12 bit, 2.5 V), PWM resolution
+184 ps (HRTIM; datasheet page UNVERIFIED), $K_{p,i} \propto 1/V_{in}$ measured and
+$K_v \propto C_{out}(V_{set})$ (D-08), plus the spec §8.1 feed-forward, current clamp and
+anti-windup. Assumptions: $I_{set}$ = 5 A, ideal load edges, 100 µs
+input rise time. Switching ripple, dead time, ADC noise and INL are not modelled, so the
+steady-state error shows only quantisation, not accuracy (see D.6). Settling is to ±1 %.
+
+| Event | Overshoot | Undershoot | Settling | Steady-state error | Limit cycle p-p |
+|---|---|---|---|---|---|
+| soft start to 12 V (after the ramp) | 71 mV | 1 mV | in band | -0.2 mV | 1.5 mV |
+| 12 V, 1 → 4 A | 1 mV | 410 mV | 0.62 ms | -0.2 mV | 1.6 mV |
+| 12 V, 4 → 1 A | 411 mV | 1 mV | 0.62 ms | -0.2 mV | 1.6 mV |
+| 20 V, 1 → 4 A | 0 mV | 417 mV | 0.46 ms | -0.4 mV | 1.5 mV |
+| 20 V, 4 → 1 A | 417 mV | 1 mV | 0.46 ms | -0.3 mV | 1.6 mV |
+| 12 V, 2 A, Vin 24 → 30 V | 101 mV | 104 mV | in band | -0.2 mV | 1.6 mV |
+
+Against the linear model (12 V): `loops.py` gives PM 59.9°, GM 12.2 dB at
+2.20 kHz.
+
+| Check | Simulation | `loops.py` model |
+|---|---|---|
+| 100 mV reference-step overshoot, 5 Ω | 12.6 % | 11.0 % |
+| 1 → 4 A dip | 410 mV | 435 mV |
+| Gain margin | 16.1 dB | 12.2 dB |
+
+The overshoot is what ≈ 60° of phase margin with a PI zero at $f_c/5$ gives. The
+simulated gain margin is higher because `loops.voltage_loop` adds a second 1.5 $T_s$
+delay to the outer loop, while here both PIs share one ISR.
+
+**Finding (current limit):** with $I_{set}$ equal to the 4 A load, the clamp leaves no
+current to recharge the output after a step, and $V_{out}$ stays 360 mV low
+until the load drops. This is normal CC behaviour, but a load-step test needs
+$I_{set}$ above the peak load.
+
+![Soft start](../results/phase1/12_sim_startup.svg)
+
+![Load steps](../results/phase1/13_sim_load_step.svg)
+
+![Line step](../results/phase1/14_sim_line_step.svg)
+
+![Simulation against the linear model](../results/phase1/15_sim_vs_linear.svg)
+
 ---
 
 ## 7. Findings

@@ -142,6 +142,12 @@ class Design:
     v_loop_decimation: int = 1        # spec 13: voltage PI every 4th ISR -> 4
     r_load_nom: float = 5.0
 
+    # --- time-domain simulation (sim.py) ---
+    t_pwm_res: float = 184e-12        # HRTIM high-resolution step, as quoted in calculations.md; DS page UNVERIFIED
+    t_softstart: float = 10e-3        # spec: soft start default 10 ms (1-50 ms)
+    i_set_sim: float = 5.0            # ASSUMPTION: current limit above the 4 A load step, below the 6 A trip
+    t_vin_step: float = 100e-6        # ASSUMPTION: rise time of a bench-supply line step
+
     # --- energy return (D.1) ---
     v_fold_start: float = 29.0
     v_fold_end: float = 30.0

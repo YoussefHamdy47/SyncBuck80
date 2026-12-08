@@ -580,3 +580,21 @@ calibration, so quote efficiency from bench meters, not from this reading.
 **Limits:** the measured Pin is taken at VIN, so it excludes F1, Q3 and R53 losses.
 Reverse current is blocked by Q3, so the negative range is unused. Hot-plug inrush flows
 through R53; its pulse rating is **UNVERIFIED**.
+
+### D-31 Time-domain simulation of the control loop (`syncbuck.sim`)
+**Decision:** simulate the controller that `loops.py` models, which is cascaded average
+current mode (spec 8.1), not voltage mode. Gain scheduling is $K_{p,i} \propto 1/V_{in}$
+measured (the D-08 option `loops.py` assumes by default) and $K_v \propto C_{out}(V_{set})$.
+Spec 8.1 supplies the feed-forward, the current clamp and anti-windup.
+
+**Result:** at 12 V the reference-step overshoot and the load-step dip agree with the
+`loops.py` linear model. The simulated gain margin is higher, because `loops.py` counts
+the 1.5 $T_s$ delay twice in the outer loop; its margins are therefore conservative.
+Numbers are in `docs/calculations.md`.
+
+**Assumptions:** $I_{set}$ = 5 A for the load steps (`i_set_sim`); 100 µs input rise
+(`t_vin_step`); HRTIM step 184 ps (datasheet page **UNVERIFIED**).
+
+**Reverse if:** the firmware runs the voltage PI decimated (D-07), uses a fixed
+$K_{p,i}$ (D-08), or bench load steps disagree. **review**
+

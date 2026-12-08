@@ -1,5 +1,20 @@
 # Hand-off note
 
+## 2026-12-08 — D-31: time-domain control simulation (done)
+
+**What changed**
+- `calculations/syncbuck/sim.py`, `tests/test_sim.py`, figures 12-15, a simulation part in
+  the loop section of `calculations.md`; four `sim.py` parameters in `Design`.
+- The controller is **cascaded current mode**, not voltage mode.
+- 12/20 V load steps (1-4-1 A) deviate about 0.41 V and settle within 1 % in under 1 ms;
+  startup and the 24 -> 30 V line step stay within 1 %. Overshoot and dip match the
+  `loops.py` model. The notebook was not rebuilt.
+
+**Next:** PCB layout setup, as below.
+
+**Open:** firmware must allow I_set above the peak load for load-step tests; HRTIM 184 ps
+datasheet page UNVERIFIED; I_set 5 A and 100 µs line rise are assumptions.
+
 ## 2026-12-08 — D-30: input current sensing (done)
 
 **What changed**

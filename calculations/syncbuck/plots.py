@@ -16,6 +16,7 @@ import numpy as np  # noqa: E402
 
 from . import loops as lp  # noqa: E402
 from . import review as rv  # noqa: E402
+from . import sim  # noqa: E402
 from .losses import loss_breakdown, spec_loss_table  # noqa: E402
 from .params import Design  # noqa: E402
 from .sweep import sweep  # noqa: E402
@@ -320,6 +321,57 @@ def plot_loops(d: Design, out):
     return p1, p2
 
 
+def plot_sim(d: Design, res, out):
+    """Startup, load steps and line step (syncbuck.sim)."""
+    fig, ax = plt.subplots(2, 1, figsize=(8, 5.2), sharex=True)
+    tr = res["startup"][0]
+    ax[0].plot(tr.t * 1e3, tr.vref, color=INK2, lw=1, ls="--", label="V_ref")
+    ax[0].plot(tr.t * 1e3, tr.vout, color=C[0], label="V_out")
+    ax[1].plot(tr.t * 1e3, tr.il, color=C[1])
+    ax[0].set(ylabel="V", title="Soft start to 12 V, 12 Ohm, Vin 24 V")
+    ax[1].set(xlabel="t (ms)", ylabel="i_L (A)")
+    ax[0].legend()
+    p1 = _save(fig, "12_sim_startup", out)
+
+    fig, ax = plt.subplots(3, 1, figsize=(8, 7), sharex=True)
+    for k, v in enumerate((12, 20)):
+        tr = res[f"up{v}"][0]
+        ax[0].plot(tr.t * 1e3, (tr.vout - v) * 1e3, color=C[k], lw=1.4, label=f"{v} V")
+        ax[1].plot(tr.t * 1e3, tr.il, color=C[k], lw=1.4)
+        ax[2].plot(tr.t * 1e3, tr.duty, color=C[k], lw=1.4)
+    ax[0].set(ylabel="V_out error (mV)", title="Load step 1 -> 4 -> 1 A, Vin 24 V")
+    ax[1].set(ylabel="i_L (A)")
+    ax[2].set(xlabel="t (ms)", ylabel="duty")
+    ax[0].legend()
+    p2 = _save(fig, "13_sim_load_step", out)
+
+    fig, ax = plt.subplots(3, 1, figsize=(8, 7), sharex=True)
+    tr = res["line"][0]
+    for a, y, lab, k in ((ax[0], tr.vin, "Vin (V)", 3), (ax[1], (tr.vout - 12) * 1e3, "V_out error (mV)", 0),
+                         (ax[2], tr.duty, "duty", 1)):
+        a.plot(tr.t * 1e3, y, color=C[k], lw=1.4)
+        a.set(ylabel=lab)
+    ax[0].set(title="Line step 24 -> 30 V, 12 V, 2 A")
+    ax[2].set(xlabel="t (ms)")
+    p3 = _save(fig, "14_sim_line_step", out)
+
+    fig, ax = plt.subplots(2, 1, figsize=(8, 5.6))
+    tr = sim.ref_step(d)
+    t_l, y_l = sim.linear_step(d, "ref", r_load=5.0)
+    base = tr.vout[(tr.t > sim.T_REF - 0.5e-3) & (tr.t < sim.T_REF)].mean()
+    ax[0].plot((tr.t - sim.T_REF) * 1e3, (tr.vout - base) * 10, color=C[0], label="simulation")
+    ax[0].plot(t_l * 1e3, y_l, color=C[1], ls="--", label="loops.py linear model")
+    ax[0].set(xlim=(-0.1, 1.5), ylabel="per unit", title="Reference step 12 -> 12.1 V, 5 Ohm")
+    tr = res["up12"][0]
+    t_l, y_l = sim.linear_step(d, "load")
+    ax[1].plot((tr.t - sim.T_UP) * 1e3, (tr.vout - 12) * 1e3, color=C[0])
+    ax[1].plot(t_l * 1e3, 3e3 * y_l, color=C[1], ls="--")
+    ax[1].set(xlim=(-0.1, 1.5), xlabel="t after step (ms)", ylabel="mV", title="Load step 1 -> 4 A, 12 V")
+    ax[0].legend()
+    p4 = _save(fig, "15_sim_vs_linear", out)
+    return [p1, p2, p3, p4]
+
+
 def make_all(d: Design, d_primary: Design | None = None, out=None):
     out = outdir(out)
     s = sweep(d)
@@ -338,4 +390,5 @@ def make_all(d: Design, d_primary: Design | None = None, out=None):
         sp = sweep(d_primary)
         files.append(plot_loss_breakdown(d_primary, out))
         files.append(plot_efficiency_map(d_primary, sp, out))
+        files.extend(plot_sim(d_primary, sim.summary(d_primary), out))
     return [os.fspath(f) for f in files]
