@@ -263,7 +263,7 @@ CN7 = {28: "VOUT_SNS", 30: "ISNS", 32: "NTC_L", 35: "NTC_HS", 37: "NTC_LS", 16: 
 CN10 = {2: "LATCH_CLR_N", 7: "VREF_EXT", 12: "FAULT_NUC", 15: "VOUT_OVP", 21: "PWM_L", 23: "PWM_H",
         28: "VIN_SNS", 9: "GND", 20: "GND", 32: "GND"}
 
-nucleo = Sheet("Nucleo interface", "nucleo.kicad_sch", "§6 Nucleo-G474RE Morpho connectors and reference", [
+nucleo = Sheet("Nucleo interface", "nucleo.kicad_sch", "§6 Nucleo-G474RE Morpho and reference", [
     Part("J3", "Connector_Generic:Conn_02x19_Odd_Even", "Morpho CN7", MORPHO,
          {str(i): CN7.get(i) for i in range(1, 39)}, status="part UNVERIFIED (2x19 female)"),
     Part("J4", "Connector_Generic:Conn_02x19_Odd_Even", "Morpho CN10", MORPHO,

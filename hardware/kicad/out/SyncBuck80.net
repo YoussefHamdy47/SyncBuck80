@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-08T12:51:20")
+		(date "2026-12-08T16:49:31")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -393,7 +393,7 @@
 			(name "/Nucleo interface/")
 			(tstamps "/002dc0c3-f865-55fc-b9d9-6e265985dd1f/")
 			(title_block
-				(title "SyncBuck-80 Rev A: §6 Nucleo-G474RE Morpho connectors and reference")
+				(title "SyncBuck-80 Rev A: §6 Nucleo-G474RE Morpho and reference")
 				(company)
 				(rev "A")
 				(date "2026-12-08")
@@ -2782,22 +2782,27 @@
 				(names "/Power stage/")
 				(tstamps "/f50a1c73-110c-5ac0-b995-fe4794641749/")
 			)
-			(tstamps "dcf0370e-a9ec-5615-9110-e5227f2b3ad2")
+			(tstamps "dcf0370e-a9ec-5615-9110-e5227f2b3ad2" "c7a8d08b-96d7-5272-9e90-fc70664f233f")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "4")
 						)
 						(pin
-							(num "5")
+							(num "3")
 						)
 						(pin
 							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
 						)
 						(pin
 							(num "2")
@@ -3941,12 +3946,6 @@
 					(name "A")
 					(pins
 						(pin
-							(num "1")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
 							(num "7")
 						)
 						(pin
@@ -3956,19 +3955,25 @@
 							(num "2")
 						)
 						(pin
+							(num "6")
+						)
+						(pin
 							(num "9")
 						)
 						(pin
 							(num "11")
 						)
 						(pin
+							(num "1")
+						)
+						(pin
 							(num "3")
 						)
 						(pin
-							(num "4")
+							(num "5")
 						)
 						(pin
-							(num "5")
+							(num "4")
 						)
 						(pin
 							(num "10")
@@ -5019,16 +5024,16 @@
 							(num "3")
 						)
 						(pin
-							(num "4")
-						)
-						(pin
 							(num "6")
 						)
 						(pin
-							(num "5")
+							(num "4")
 						)
 						(pin
 							(num "2")
+						)
+						(pin
+							(num "5")
 						)
 					)
 				)
@@ -5078,22 +5083,27 @@
 				(names "/Current sense and OCP/")
 				(tstamps "/7df23980-372b-5b94-9fed-d74922949a92/")
 			)
-			(tstamps "a1188cf0-85f9-540a-ade2-20e9350d7da5")
+			(tstamps "a1188cf0-85f9-540a-ade2-20e9350d7da5" "8af7dece-c7d4-5245-98da-e3e635f97da2")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "4")
 						)
 						(pin
-							(num "5")
+							(num "3")
 						)
 						(pin
 							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
 						)
 						(pin
 							(num "2")
@@ -5161,10 +5171,10 @@
 							(num "5")
 						)
 						(pin
-							(num "1")
+							(num "2")
 						)
 						(pin
-							(num "2")
+							(num "1")
 						)
 					)
 				)
@@ -5969,7 +5979,7 @@
 				(names "/Fault logic/")
 				(tstamps "/56d94799-43ac-516f-9b56-67b9780df8fa/")
 			)
-			(tstamps "596663d0-5d50-5453-9e3c-ff7e74b41207" "e02f9888-a3b9-5ed2-89ca-ecf0ebb6de5c"
+			(tstamps "e02f9888-a3b9-5ed2-89ca-ecf0ebb6de5c" "596663d0-5d50-5453-9e3c-ff7e74b41207"
 				"25183aff-29e9-5887-93cc-0d0692a533c0"
 			)
 			(units
@@ -6079,13 +6089,13 @@
 							(num "8")
 						)
 						(pin
+							(num "4")
+						)
+						(pin
 							(num "5")
 						)
 						(pin
 							(num "3")
-						)
-						(pin
-							(num "4")
 						)
 					)
 				)
@@ -6989,10 +6999,10 @@
 							(num "5")
 						)
 						(pin
-							(num "1")
+							(num "2")
 						)
 						(pin
-							(num "2")
+							(num "1")
 						)
 					)
 				)
@@ -9155,13 +9165,13 @@
 							(num "6")
 						)
 						(pin
+							(num "4")
+						)
+						(pin
 							(num "12")
 						)
 						(pin
 							(num "3")
-						)
-						(pin
-							(num "4")
 						)
 						(pin
 							(num "7")

@@ -24,6 +24,8 @@ import design as D                                   # noqa: E402
 from kicadlib import KICAD_CLI, footprint_exists, footprint_pads, library_symbol, pins, units  # noqa: E402
 from sexpr import Sym, dumps, find, find_all          # noqa: E402
 from symbols import PROJECT_SYMBOLS, library_tree, symbol_tree  # noqa: E402
+from layout import G, lib_sym, rot, screen, unit_pins  # noqa: E402
+from sheet_layouts import LAYOUTS                     # noqa: E402
 
 OUT = HERE.parent
 PROJECT = "SyncBuck80"
@@ -50,26 +52,6 @@ def font(size=1.27, hide=False, justify=None):
     if hide:
         e.append([Sym("hide"), Y])
     return e
-
-
-# ------------------------------------------------------------------ symbols
-_PROJ_LIB = {}
-
-
-def lib_sym(lib_id):
-    lib, name = lib_id.split(":")
-    if lib == D.PROJ:
-        ref, descr, pl = PROJECT_SYMBOLS[name]
-        return symbol_tree(name, ref, descr, pl, lib_prefix=f"{D.PROJ}:")
-    return library_symbol(lib_id)
-
-
-def rot(x, y, r):
-    """Library (y up) offset -> screen (y down) offset for a symbol rotated r degrees CCW."""
-    sx, sy = x, -y
-    for _ in range((r // 90) % 4):
-        sx, sy = sy, -sx
-    return sx, sy
 
 
 def label_len(text):
@@ -144,6 +126,8 @@ def net_sheets():
 
 
 def build_sheet(sh, root_uuid, sheet_uuid, where, flags_here):
+    if sh.file in LAYOUTS:
+        return build_laid_sheet(sh, LAYOUTS[sh.file](sh), root_uuid, sheet_uuid, flags_here)
     path = f"/{root_uuid}/{sheet_uuid}"
     lib_syms, items, used = {}, [], set()
     blocks = []
@@ -184,6 +168,139 @@ def build_sheet(sh, root_uuid, sheet_uuid, where, flags_here):
             title_block(sh.title),
             [Sym("lib_symbols")] + list(lib_syms.values())] + items + [[Sym("embedded_fonts"), N]]
     return tree
+
+
+def mm(v):
+    return r4(v * G)
+
+
+def build_laid_sheet(sh, L, root_uuid, sheet_uuid, flags_here):
+    """Draw a sheet from its hand layout, after proving the drawing makes design.py's nets."""
+    path = f"/{root_uuid}/{sheet_uuid}"
+    parts = {p.ref: p for p in sh.parts}
+    want = {(p.ref, u) for p in sh.parts for u in units(lib_sym(p.symbol))}
+    if want != set(L.places):
+        raise SystemExit(f"{sh.file}: placed units differ from design.py: {sorted(want ^ set(L.places))}")
+    if sorted(flags_here) != sorted(n for n, *_ in L.flags):
+        raise SystemExit(f"{sh.file}: PWR_FLAGs drawn {sorted(n for n, *_ in L.flags)}, needed {sorted(flags_here)}")
+    lib_syms, items, pin_pts = {}, [], {}
+    for (ref, unit), pl in L.places.items():
+        sym = lib_sym(parts[ref].symbol)
+        lib_syms[parts[ref].symbol] = sym
+        for p in unit_pins(sym, unit):
+            dx, dy = screen(p, pl.rot, pl.mirror)
+            gx, gy = pl.x + dx / G, pl.y + dy / G
+            if abs(gx - round(gx)) > 1e-6 or abs(gy - round(gy)) > 1e-6:
+                raise SystemExit(f"{ref} pin {p.number} off the 50 mil grid")
+            pin_pts[(ref, p.number)] = (round(gx), round(gy))
+    try:
+        nets, junctions, wired = L.connectivity(pin_pts)
+    except ValueError as e:
+        raise SystemExit(f"{sh.file}: {e}")
+    bad = [f"{r}.{n}: drawn {nets[(r, n)]}, design {parts[r].pins[n]}" for r, n in pin_pts
+           if nets[(r, n)] != parts[r].pins[n]]
+    if bad:
+        raise SystemExit(f"{sh.file}: drawing does not match design.py:\n  " + "\n  ".join(sorted(bad)))
+
+    for (ref, unit), pl in L.places.items():
+        items.append(laid_symbol(parts[ref], lib_syms[parts[ref].symbol], pl, path, sh.file))
+    for (ref, num), (x, y) in sorted(pin_pts.items()):
+        if parts[ref].pins[num] is None:
+            items.append([Sym("no_connect"), [Sym("at"), mm(x), mm(y)], [Sym("uuid"), uid(sh.file, "nc", ref, num)]])
+    for i, pl in enumerate(L.wires):
+        for j, (a, b) in enumerate(zip(pl, pl[1:])):
+            items.append([Sym("wire"), [Sym("pts"), [Sym("xy"), mm(a[0]), mm(a[1])], [Sym("xy"), mm(b[0]), mm(b[1])]],
+                          [Sym("stroke"), [Sym("width"), 0], [Sym("type"), Sym("default")]],
+                          [Sym("uuid"), uid(sh.file, "w", i, j)]])
+    for x, y in sorted(junctions):
+        items.append([Sym("junction"), [Sym("at"), mm(x), mm(y)], [Sym("diameter"), 0],
+                      [Sym("color"), 0, 0, 0, 0], [Sym("uuid"), uid(sh.file, "j", x, y)]])
+    sheet_no = D.SHEETS.index(sh) + 1
+    for k, (net, x, y) in enumerate(L.powers):
+        lid = POWER_SYMBOL.get(net, "power:VCC")
+        lib_syms[lid] = library_symbol(lid)
+        down = net == "GND"
+        items.append(power_symbol(lid, f"#PWR{sheet_no}{k + 1:02d}", net, x, y, mm(y + 3) if down else mm(y - 3.2),
+                                  uid(sh.file, "pwr", k), path, hide_value=False))
+    for k, (net, x, y) in enumerate(L.flags):
+        lib_syms["power:PWR_FLAG"] = library_symbol("power:PWR_FLAG")
+        ref = f"#FLG0{sorted(D.PWR_FLAG_NETS).index(net) + 1}"
+        items.append(power_symbol("power:PWR_FLAG", ref, "PWR_FLAG", x, y, mm(y - 3.2), uid(sh.file, "flg", k),
+                                  path, hide_value=False))
+    where = net_sheets()
+    for net, *_, kind in L.labels:
+        if (kind == "local") == (len(where[net]) > 1):
+            raise SystemExit(f"{sh.file}: {net} needs a {'global' if kind == 'local' else 'local'} label")
+    for k, (net, x, y, a, kind) in enumerate(L.labels):
+        if kind == "local":
+            items.append([Sym("label"), net, [Sym("at"), mm(x), mm(y), a],
+                          font(justify=["left" if a in (0, 90) else "right", "bottom"]),
+                          [Sym("uuid"), uid(sh.file, "l", k)]])
+        else:
+            items.append([Sym("global_label"), net, [Sym("shape"), Sym(kind)], [Sym("at"), mm(x), mm(y), a],
+                          [Sym("fields_autoplaced"), Y], font(justify=["left" if a in (0, 90) else "right"]),
+                          [Sym("uuid"), uid(sh.file, "gl", k)],
+                          [Sym("property"), "Intersheetrefs", "${INTERSHEET_REFS}", [Sym("at"), mm(x), mm(y), 0],
+                           font(hide=True)]])
+    for k, (text, x, y) in enumerate(L.notes):
+        items.append([Sym("text"), text, [Sym("exclude_from_sim"), N], [Sym("at"), mm(x), mm(y), 0],
+                      font(justify=["left", "top"]), [Sym("uuid"), uid(sh.file, "t", k)]])
+    return [Sym("kicad_sch"), [Sym("version"), VERSION], [Sym("generator"), "syncbuck_gen"],
+            [Sym("generator_version"), "1.0"], [Sym("uuid"), sheet_uuid], [Sym("paper"), L.paper],
+            title_block(sh.title), [Sym("lib_symbols")] + list(lib_syms.values())] + items + [[Sym("embedded_fonts"), N]]
+
+
+POWER_SYMBOL = {"GND": "power:GND"}
+
+
+def power_symbol(lid, ref, value, x, y, vy, sid, path, hide_value):
+    return [Sym("symbol"), [Sym("lib_id"), lid], [Sym("at"), mm(x), mm(y), 0], [Sym("unit"), 1],
+            [Sym("exclude_from_sim"), N], [Sym("in_bom"), N], [Sym("on_board"), N], [Sym("dnp"), N],
+            [Sym("uuid"), sid],
+            [Sym("property"), "Reference", ref, [Sym("at"), mm(x), mm(y), 0], font(hide=True)],
+            [Sym("property"), "Value", value, [Sym("at"), mm(x), vy, 0], font(hide=hide_value)],
+            [Sym("property"), "Footprint", "", [Sym("at"), mm(x), mm(y), 0], font(hide=True)],
+            [Sym("property"), "Datasheet", "", [Sym("at"), mm(x), mm(y), 0], font(hide=True)],
+            [Sym("property"), "Description", "", [Sym("at"), mm(x), mm(y), 0], font(hide=True)],
+            [Sym("pin"), "1", [Sym("uuid"), uid(sid, "pin", 1)]],
+            [Sym("instances"), [Sym("project"), PROJECT,
+                                [Sym("path"), path, [Sym("reference"), ref], [Sym("unit"), 1]]]]]
+
+
+def laid_symbol(part, sym, pl, path, sheet_file):
+    sid = uid(sheet_file, part.ref, pl.unit)
+    x, y = pl.x, pl.y
+    if pl.lab in ("R", "L"):                     # vertical part: ref above value, beside the body
+        sx, j = (x + 2, ["left"]) if pl.lab == "R" else (x - 2, ["right"])
+        rp, vp = (sx, y - 0.6), (sx, y + 1.0)
+    elif pl.lab == "T":                          # horizontal part: ref above, value below
+        rp, vp, j = (x + pl.dx, y - 2.2), (x + pl.dx, y + 2.6), None
+    elif pl.lab == "A":                          # horizontal part: both above (a wire runs below)
+        rp, vp, j = (x + pl.dx, y - 3.6), (x + pl.dx, y - 2.2), None
+    elif pl.lab == "B":                          # horizontal part: both below (a wire runs above)
+        rp, vp, j = (x + pl.dx, y + 2.6), (x + pl.dx, y + 4.0), None
+    else:                                        # IC: two lines at (dx, dy) from its origin
+        j = ["right"] if pl.lab == "IL" else ["left"]
+        rp, vp = (x + pl.dx, y + pl.dy), (x + pl.dx, y + pl.dy + 1.4)
+    ang = pl.rot % 180                           # KiCad adds the symbol rotation: keep text horizontal
+    if j and not pl.mirror and (pl.rot + ang) % 360 == 180:
+        j = ["left" if j == ["right"] else "right"]  # KiCad turns upside-down text and swaps its justification
+    props = [[Sym("property"), "Reference", part.ref, [Sym("at"), mm(rp[0]), mm(rp[1]), ang], font(justify=j)],
+             [Sym("property"), "Value", part.value, [Sym("at"), mm(vp[0]), mm(vp[1]), ang],
+              font(justify=j, hide=pl.unit > 1)]]
+    for k, v in (("Footprint", part.footprint), ("Datasheet", ""), ("Description", ""),
+                 ("MPN", part.mpn), ("Status", part.status)):
+        props.append([Sym("property"), k, v, [Sym("at"), mm(x), mm(y), 0], font(hide=True)])
+    node = [Sym("symbol"), [Sym("lib_id"), part.symbol], [Sym("at"), mm(x), mm(y), pl.rot]]
+    if pl.mirror:
+        node.append([Sym("mirror"), Sym(pl.mirror)])
+    node += [[Sym("unit"), pl.unit], [Sym("exclude_from_sim"), N], [Sym("in_bom"), Y], [Sym("on_board"), Y],
+            [Sym("dnp"), Y if part.dnp else N], [Sym("uuid"), sid]] + props
+    for p in unit_pins(sym, pl.unit):
+        node.append([Sym("pin"), p.number, [Sym("uuid"), uid(sid, "pin", p.number)]])
+    node.append([Sym("instances"), [Sym("project"), PROJECT,
+                                    [Sym("path"), path, [Sym("reference"), part.ref], [Sym("unit"), pl.unit]]]])
+    return node
 
 
 def title_block(title):
@@ -289,8 +406,12 @@ def generate():
     sheet_uuids = [uid("sheet", s.file) for s in D.SHEETS]
     where = net_sheets()
     flags = defaultdict(list)
+    drawn = {s.file: [n for n, *_ in LAYOUTS[s.file](s).flags] for s in D.SHEETS if s.file in LAYOUTS}
     for net in D.PWR_FLAG_NETS:
-        first = next(s.file for s in D.SHEETS if s.file in where[net])
+        at = [f for f, ns in drawn.items() for n in ns if n == net]
+        if len(at) > 1:
+            raise SystemExit(f"PWR_FLAG {net} drawn on {at}")
+        first = at[0] if at else next(s.file for s in D.SHEETS if s.file in where[net])
         flags[first].append(net)
     for sh, su in zip(D.SHEETS, sheet_uuids):
         write(OUT / sh.file, build_sheet(sh, root_uuid, su, where, flags[sh.file]))

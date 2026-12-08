@@ -89,6 +89,8 @@ def layout(pins):
 
 
 def symbol_tree(name, ref, descr, pins, lib_prefix=""):
+    if name in GEOMETRY:
+        return drawn_symbol(name, ref, descr, pins, lib_prefix)
     placed, hw, ytop, ybot = layout(pins)
     full = f"{lib_prefix}{name}"
     body = [Sym("symbol"), f"{name}_0_1",
@@ -112,6 +114,116 @@ def symbol_tree(name, ref, descr, pins, lib_prefix=""):
             _prop("Datasheet", "", 0, 0, True),
             _prop("Description", descr, 0, 0, True),
             body, unit]
+
+
+# Hand-drawn bodies, so schematics read like a textbook: inputs on the left, outputs on
+# the right, supply on top, ground at the bottom.  Pin numbers, names and types are those
+# of PROJECT_SYMBOLS; only the geometry differs.  Library coordinates (y up).
+#   name: dict(names=show pin names, numbers=show pin numbers,
+#              units=[(shape, {pin: (x, y, angle, length)}), ...])
+_TRI = {"3": (-7.62, 2.54, 0, 2.54), "4": (-7.62, -2.54, 0, 2.54), "1": (7.62, 0, 180, 2.54),
+        "5": (-2.54, 7.62, 270, 3.81), "2": (-2.54, -7.62, 90, 3.81)}
+GEOMETRY = {
+    # OPA320 is only used as a unity-gain follower: -IN on top so the feedback runs tight
+    # over the amplifier; the supply pins are a separate unit placed at the decoupling cap.
+    "OPA320xDBV": dict(names=False, numbers=True, units=[
+        ("triangle_inv", {"4": (-7.62, 2.54, 0, 2.54), "3": (-7.62, -2.54, 0, 2.54), "1": (7.62, 0, 180, 2.54)}),
+        ("supply", {"5": (0, 5.08, 270, 2.54), "2": (0, -5.08, 90, 2.54)})]),
+    "TLV3201xDBV": dict(names=False, numbers=True, units=[("triangle", _TRI)]),
+    "LMV7235xDBV": dict(names=False, numbers=True, units=[("triangle", _TRI)]),
+    "INA296A3_DDF": dict(names=True, numbers=True, units=[((-7.62, 7.62, 7.62, -10.16), {
+        "8": (-10.16, 2.54, 0, 2.54), "1": (-10.16, -2.54, 0, 2.54), "5": (10.16, 0, 180, 2.54),
+        "6": (0, 10.16, 270, 2.54), "7": (-5.08, -12.7, 90, 2.54), "3": (-2.54, -12.7, 90, 2.54),
+        "4": (2.54, -12.7, 90, 2.54), "2": (5.08, -12.7, 90, 2.54)})]),
+    "UCC27282_DRC": dict(names=True, numbers=True, units=[((-7.62, 7.62, 7.62, -7.62), {
+        "6": (-5.08, 10.16, 270, 2.54), "1": (2.54, 10.16, 270, 2.54),
+        "7": (-10.16, 0, 0, 2.54), "8": (-10.16, -2.54, 0, 2.54), "2": (-10.16, -5.08, 0, 2.54),
+        "3": (10.16, 5.08, 180, 2.54), "5": (10.16, 2.54, 180, 2.54), "4": (10.16, 0, 180, 2.54),
+        "10": (10.16, -5.08, 180, 2.54),
+        "9": (-2.54, -10.16, 90, 2.54), "11": (0, -10.16, 90, 2.54)})]),
+    "SN74LVC1G74_DCU": dict(names=True, numbers=True, units=[((-7.62, 7.62, 7.62, -7.62), {
+        "2": (-10.16, 2.54, 0, 2.54), "1": (-10.16, -2.54, 0, 2.54),
+        "7": (0, 10.16, 270, 2.54), "6": (0, -10.16, 90, 2.54),
+        "5": (10.16, 2.54, 180, 2.54), "3": (10.16, -2.54, 180, 2.54),
+        "8": (5.08, 10.16, 270, 2.54), "4": (5.08, -10.16, 90, 2.54)})]),
+    "LMR36015_RNX": dict(names=True, numbers=True, units=[((-7.62, 7.62, 7.62, -7.62), {
+        "2": (-10.16, 5.08, 0, 2.54), "10": (-10.16, 5.08, 0, 2.54), "9": (-10.16, 2.54, 0, 2.54),
+        "5": (-10.16, -2.54, 0, 2.54),
+        "1": (-2.54, -10.16, 90, 2.54), "11": (-2.54, -10.16, 90, 2.54), "6": (2.54, -10.16, 90, 2.54),
+        "4": (10.16, 5.08, 180, 2.54), "12": (10.16, 2.54, 180, 2.54), "3": (10.16, 0, 180, 2.54),
+        "7": (10.16, -2.54, 180, 2.54), "8": (10.16, -5.08, 180, 2.54)})]),
+    "ISC060N06NM6": dict(names=False, numbers=False, units=[("nmos", {
+        "4": (-5.08, 0, 0, 3.81), "5": (2.54, 5.08, 270, 3.302),
+        "1": (2.54, -5.08, 90, 3.302), "2": (2.54, -5.08, 90, 3.302), "3": (2.54, -5.08, 90, 3.302)})]),
+}
+
+
+def _stroke(w=0.254):
+    return [Sym("stroke"), [Sym("width"), w], [Sym("type"), Sym("default")]]
+
+
+def _poly(*pts, fill="none", w=0.254):
+    return [Sym("polyline"), [Sym("pts")] + [[Sym("xy"), x, y] for x, y in pts], _stroke(w),
+            [Sym("fill"), [Sym("type"), Sym(fill)]]]
+
+
+def _text(t, x, y):
+    return [Sym("text"), t, [Sym("at"), x, y, 0], [Sym("effects"), [Sym("font"), [Sym("size"), 1.27, 1.27]]]]
+
+
+def _graphics(shape):
+    if shape in ("triangle", "triangle_inv"):
+        top, bot = ("+", "−") if shape == "triangle" else ("−", "+")
+        return [_poly((-5.08, 5.08), (5.08, 0), (-5.08, -5.08), (-5.08, 5.08), fill="background"),
+                _text(top, -3.81, 2.54), _text(bot, -3.81, -2.54)], 5.08, -5.08
+    if shape == "supply":
+        return [[Sym("rectangle"), [Sym("start"), -1.905, 2.54], [Sym("end"), 1.905, -2.54], _stroke(),
+                 [Sym("fill"), [Sym("type"), Sym("background")]]],
+                _text("V+", 0, 1.27), _text("V−", 0, -1.27)], 2.54, -2.54
+    if shape == "nmos":
+        return [_poly((-1.27, 1.905), (-1.27, -1.905)),
+                _poly((-0.508, 2.286), (-0.508, 1.27), w=0.3), _poly((-0.508, 0.508), (-0.508, -0.508), w=0.3),
+                _poly((-0.508, -1.27), (-0.508, -2.286), w=0.3),
+                _poly((-0.508, 1.778), (2.54, 1.778)), _poly((-0.508, -1.778), (2.54, -1.778)),
+                _poly((-0.508, 0), (2.54, 0), (2.54, -1.778)),
+                _poly((-0.254, 0), (0.762, 0.508), (0.762, -0.508), (-0.254, 0), fill="outline"),
+                [Sym("circle"), [Sym("center"), 0.635, 0], [Sym("radius"), 2.794], _stroke(),
+                 [Sym("fill"), [Sym("type"), Sym("none")]]]], 2.794, -2.794
+    x0, y0, x1, y1 = shape
+    return [[Sym("rectangle"), [Sym("start"), x0, y0], [Sym("end"), x1, y1], _stroke(),
+             [Sym("fill"), [Sym("type"), Sym("background")]]]], y0, y1
+
+
+def drawn_symbol(name, ref, descr, pins, lib_prefix=""):
+    g = GEOMETRY[name]
+    full = f"{lib_prefix}{name}"
+    byname = {p[0]: p for p in pins}
+    subs, ytop, ybot = [], 0, 0
+    for u, (shape, geo) in enumerate(g["units"], 1):
+        gr, t, b = _graphics(shape)
+        ytop, ybot = max(ytop, t), min(ybot, b)
+        sub = [Sym("symbol"), f"{name}_{u}_1"] + gr
+        placed = set()
+        for num, (x, y, a, ln) in geo.items():
+            p = byname[num]
+            stacked = (x, y) in placed
+            placed.add((x, y))
+            pin = [Sym("pin"), Sym("passive" if stacked else p[2]), Sym("line"), [Sym("at"), x, y, a],
+                   [Sym("length"), ln]]
+            if stacked:
+                pin.append([Sym("hide"), Y])
+            sub.append(pin + [[Sym("name"), p[1], _font()], [Sym("number"), num, _font()]])
+        subs.append(sub)
+    if set(byname) != {n for _, geo in g["units"] for n in geo}:
+        raise ValueError(f"{name}: GEOMETRY pins differ from PROJECT_SYMBOLS")
+    head = [Sym("symbol"), full]
+    if not g["numbers"]:
+        head.append([Sym("pin_numbers"), [Sym("hide"), Y]])
+    head.append([Sym("pin_names"), [Sym("offset"), 0.762]] + ([] if g["names"] else [[Sym("hide"), Y]]))
+    return head + [[Sym("exclude_from_sim"), N], [Sym("in_bom"), Y], [Sym("on_board"), Y],
+                   _prop("Reference", ref, 0, ytop + 1.27), _prop("Value", name, 0, ybot - 1.27),
+                   _prop("Footprint", "", 0, 0, True), _prop("Datasheet", "", 0, 0, True),
+                   _prop("Description", descr, 0, 0, True)] + subs
 
 
 def library_tree():

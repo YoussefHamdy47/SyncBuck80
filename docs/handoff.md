@@ -1,5 +1,46 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 2d: readable KiCad schematic (done)
+
+**What changed**
+- All 8 sheets are now drawn by hand-placed layouts in `gen/sheet_layouts.py`, using the
+  helpers in `gen/layout.py`.
+  - The drawing style: real wires inside a block, and labels only between blocks.
+    Signal flow runs left to right, with power at the top and GND at the bottom.
+  - Decaps sit at their supply pins, and dividers stand vertical.
+  - The power stage is drawn as the textbook buck: VIN → Q1 → SW → L1 → R10 → VOUT,
+    with Q2 to GND.
+- Each layout is checked against `design.py` before anything is written:
+  - every unit is placed;
+  - every pin is on the 50 mil grid;
+  - the drawn connectivity equals the pin tables;
+  - the PWR_FLAGs match;
+  - local and global labels are used correctly;
+  - no pin lands mid-wire.
+- **Symbols:**
+  - The OPA320 now has a separate supply unit (U5B, U13B), so the follower loops can be
+    drawn tight above the amplifier.
+  - The ISC060N06NM6 is drawn as an NMOS.
+  - Fields are placed so text stays horizontal, including on rotated parts.
+- **Block notes:** every number is computed from `calculations/syncbuck` when the sheets
+  are built, so none is typed by hand. The trip note cites D-19/D-21 and gives 6.13 A
+  worst case, matching D-26.
+- The §6 sheet title is shortened to fit the title block.
+- **Checks:** the netlist is identical to the Phase 2c netlist (same net partition, same
+  names, same parts). ERC reports 0 violations, and 117 tests pass.
+
+**Next**
+- The `.kicad_sch` files are still generated, and title-block comment 2 still says not to
+  hand-edit them. Decide whether to keep generating them or to freeze them and edit in
+  KiCad. If you freeze them, keep the netlist test.
+- S-10 land patterns; S-2 ISC060N06NM6 pin-out; S-6, S-11, S-12, S-19, S-20 unchanged.
+
+**Open questions for you**
+- D-28 (OVP_THR divider on VREF_TH) is not in `decisions.md` or the design, so it was
+  not implemented. R30 still hangs on +3V3A. Please give the decision if it exists.
+- `decisions.md` D-21 still says 6.12 A worst case. That was the value at the time, and
+  D-26 superseded it with 6.13 A, so the record was left as written.
+
 ## 2026-12-08 — D-27 NTC isolation, then Phase 2c KiCad schematic (done)
 
 **What changed**
