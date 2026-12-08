@@ -145,7 +145,9 @@ class Design:
     # --- time-domain simulation (sim.py) ---
     t_pwm_res: float = 184e-12        # HRTIM high-resolution step, as quoted in calculations.md; DS page UNVERIFIED
     t_softstart: float = 10e-3        # spec: soft start default 10 ms (1-50 ms)
-    i_set_sim: float = 5.0            # ASSUMPTION: current limit above the 4 A load step, below the 6 A trip
+    i_ref_max: float = 4.8            # D-32: fixed inner I_ref clamp, 20 % above iout_max, below the OCP trip
+    fc_cc: float = 200.0              # D-32: crossover of the outer CC loop (user I_set), 1/10 of fc_v
+    v_cc_track: float = 0.1           # D-32: in CC, V_ref is held this far above V_out
     t_vin_step: float = 100e-6        # ASSUMPTION: rise time of a bench-supply line step
 
     # --- energy return (D.1) ---
@@ -229,6 +231,7 @@ class Design:
     v_en_drv_on: float = 2.0          # UCC27282 EN enable threshold max (p5)
     cin_bulk_v_rated: float = 50.0    # C2 rated voltage (no surge rating used, D-25)
     c_aux_in_v_rated: float = 50.0    # C40/C41 rated voltage
+    n_aux_in_cer: int = 2             # C40/C41, same 4.7 uF part as cin_cer (D-25)
     # --- external ADC reference (D-26): REF35250 -> R46 -> Nucleo VREF+ ---
     adc_ref_external: bool = False    # D.6 uses ref_tc_ext / div_tc_ext when True
     i_vref_adc: float = 140e-6        # per ADC, VREF+ current at 4 Msps single-ended, max (DS12288 Table 66 p139)

@@ -73,7 +73,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
       <tr><td><b>Owner</b></td><td>Youssef Hamdy</td></tr>
       <tr><td><b>Purpose</b></td><td>Portfolio project for power-electronics / PCB internship applications</td></tr>
       <tr><td><b>Background used</b></td><td>Power Electronics 1 (diodes, transistors, thyristors, rectifiers, DC-DC converters); Microprocessors</td></tr>
-      <tr><td><b>Document status</b></td><td>Rev 1.2 · 8 December 2026 · Phase 1 datasheet check applied (see Revision history) · design targets, not measured results</td></tr>
+      <tr><td><b>Document status</b></td><td>Rev 1.3 · 8 December 2026 · Phase 2e control changes applied (see Revision history) · design targets, not measured results</td></tr>
     </table>
     <p class="small">All component values and part families are starting points derived from the calculations in this document. Before ordering, confirm every number against the exact datasheet, current stock, and the fabricator's capabilities. Values marked "target" are goals to be measured, not results.</p>
   </div>
@@ -82,7 +82,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <!-- ============================ TOC ============================ -->
 <h2 style="margin-top:0">Contents</h2>
 <div class="toc">
-  <div>Revision history (Rev 1.1 and 1.2 changes)</div>
+  <div>Revision history (Rev 1.1 to 1.3 changes)</div>
   <div>1. Project overview and goals</div>
   <div>2. Specification</div>
   <div>3. System architecture</div>
@@ -118,6 +118,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>1.0</td><td>7 Dec 2026</td><td>First release.</td></tr>
   <tr><td>1.1</td><td>7 Dec 2026</td><td>Design review. Changes C-1 to C-10 below; the calculations behind them are in Appendix D.</td></tr>
   <tr><td>1.2</td><td>8 Dec 2026</td><td>Phase 1 check. "Verify" values replaced by datasheet figures and verified errors corrected: E-1 to E-9 below. Derivations: docs/calculations.md.</td></tr>
+  <tr><td>1.3</td><td>8 Dec 2026</td><td>Phase 2e. Current limiting restructured and a loop-model error corrected: E-10 and E-11 below (D-32). Derivations: docs/calculations.md §6 (time-domain simulation).</td></tr>
 </table>
 <table>
   <tr><th>#</th><th>Change in Rev 1.1</th><th>Why</th><th>Sections</th></tr>
@@ -143,6 +144,11 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
   <tr><td>E-7</td><td>Nucleo VREF+: by default (JP8 [1-2]) it comes from an on-board TL1431 shunt reference (2.5 V with SB14 fitted, 3.25 V without), not from the 3.3 V regulator; JP8 [2-3] selects VDD. Measure it on the board.</td><td>UM2505 Rev 7, §7.6.3 p24 and Table 4 p7</td><td>14 (R-21), 11, D.6</td></tr>
   <tr><td>E-8</td><td>Voltage PI runs every ISR call. Running it every 4th call multiplies its delay by four and lowers the voltage-loop phase margin to ≈ 42° (&lt; 45°).</td><td>Calculation, docs/calculations.md §6</td><td>13</td></tr>
   <tr><td>E-9</td><td>MCU fault-path figures for reference: HRTIM fault input to output 9 ns typ / 20 ns max (digital), 16 / 31 ns (internal comparator); comparator propagation 16.7 ns typ / 31 ns max.</td><td>DS12288 Table 60 p135, Table 79 p163</td><td>9.2</td></tr>
+</table>
+<table>
+  <tr><th>#</th><th>Change in Rev 1.3</th><th>Source</th><th>Sections</th></tr>
+  <tr><td>E-10</td><td>The user limit I<sub>set</sub> is no longer the I<sub>ref</sub> clamp. I<sub>ref</sub> has a fixed inner clamp I<sub>ref,max</sub> = 4.8 A (rated 4 A + 20 %), and I<sub>set</sub> is a separate, slower outer CC loop (integrator, ≈ 200 Hz crossover) that lowers the clamp. With the clamp at I<sub>set</sub>, a 4 A load at I<sub>set</sub> = 4 A left no current to recharge C<sub>out</sub> after a step and V<sub>out</sub> stayed ≈ 360 mV low; now it recovers within 1 ms. The clamp plus worst-case ripple stays ≈ 0.4 A below the lowest OCP trip.</td><td>Simulation, docs/calculations.md §6; D-32</td><td>8.1, 13</td></tr>
+  <tr><td>E-11</td><td>E-8 corrected. The voltage-loop model counted the 1.5 T<sub>s</sub> sample-compute-PWM delay twice (it is already inside the closed current loop). Corrected margins at 12 V, 5 Ω: PM ≈ 66°, GM ≈ 15.6 dB (simulation 16.1 dB). Running the voltage PI every 4th call adds only the 1.5 T<sub>s</sub> hold of I<sub>ref</sub>: PM ≈ 60°, not 42°. Running it every call stays the choice; it is not required.</td><td>Calculation and simulation, docs/calculations.md §6; D-32</td><td>8.2, 13</td></tr>
 </table>
 <p class="small">Values marked "verify" depend on datasheet figures that must be confirmed for the part actually chosen (for example the amplifier bandwidth and the driver's enable-to-output delay).</p>
 
@@ -500,12 +506,17 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <!-- ============================ 8 ============================ -->
 <h2>8. Control system</h2>
 <h3>8.1 Structure</h3>
-<div class="eq">V<sub>set</sub> → [voltage PI] → I<sub>ref</sub> (clamped to I<sub>set</sub>) → [current PI] → duty → PWM → power stage → (I<sub>L</sub>, V<sub>out</sub>) measured</div>
+<div class="eq">V<sub>set</sub> → [voltage PI] → I<sub>ref</sub> (clamped to [I<sub>neg</sub>, min(I<sub>cc</sub>, I<sub>ref,max</sub>)]) → [current PI] → duty → PWM → power stage → (I<sub>L</sub>, V<sub>out</sub>) measured</div>
 <ul>
   <li><b>Inner current loop</b> (fast): controls average inductor current. Its plant is approximately V<sub>in</sub> / (s L), an integrator, which is easy to control with a PI. Target crossover <b>≈ 10 kHz</b>.</li>
   <li><b>Outer voltage loop</b> (slower): its output is the current reference. With the current loop closed, the inductor looks like a current source, so the plant is the output capacitor in parallel with the load: a single pole at 1 / (2π R C) (≈ 69 Hz at 5 Ω). Target crossover <b>≈ 2 kHz</b>.</li>
-  <li><b>Constant-current mode comes free:</b> clamp I<sub>ref</sub> at the user's I<sub>set</sub>. When the load demands more, the voltage loop saturates the clamp and the converter becomes a current source. Use <b>anti-windup</b> on the voltage integrator so it recovers cleanly when the load is removed.</li>
-  <li><b>Lower current limit (energy-return limit):</b> clamp I<sub>ref</sub> to [I<sub>neg</sub>, I<sub>set</sub>], with I<sub>neg</sub> = −1.0 A while V<sub>in</sub> &lt; 29 V, folding back linearly to 0 A at 30 V. In forced CCM the converter can run backwards: without this clamp, lowering the setpoint pumps the output capacitors' energy into the input capacitors and can lift V<sub>in</sub> to ≈ 36–39 V (risk R-19, Appendix D.1). With the clamp, the excess energy stays in C<sub>out</sub> and drains through the load or the auxiliary supply.</li>
+  <li><b>Current limiting (Rev 1.3, E-10):</b> two separate limits.
+    <ul>
+      <li><b>Inner clamp</b> I<sub>ref,max</sub> = 4.8 A, fixed: 20 % above the rated 4 A, so the voltage loop always has current to recharge C<sub>out</sub> after a step at full load. Peak average current in a hard CV→CC transient ≈ 4.85 A; plus half the worst ripple (28 V, D = 0.5, L −20 %) ≈ 5.5 A, ≈ 0.4 A under the lowest OCP trip (6.00 A − 2.1 %).</li>
+      <li><b>Constant current: outer CC loop.</b> The user's I<sub>set</sub> drives an integrator on (I<sub>set</sub> − I<sub>L</sub> measured) whose output I<sub>cc</sub> is the I<sub>ref</sub> ceiling, held between 0 and I<sub>ref,max</sub>. Crossover ≈ 200 Hz (f<sub>cv</sub>/10); with the current loop closed its plant is ≈ 1, so the CC dynamics do not depend on the load. In CV the integrator sits at I<sub>ref,max</sub>; the brief recharge current after a step pulls it down only slightly (to ≈ 4.56 A after a 1 → 4 A step at I<sub>set</sub> = 4 A).</li>
+      <li><b>Smooth handover.</b> Anti-windup: conditional integration, and the voltage integrator is held at or below I<sub>cc</sub>. While I<sub>ref</sub> is limited, V<sub>ref</sub> is held 0.1 V above V<sub>out</sub>; when the overload ends, V<sub>ref</sub> ramps back to V<sub>set</sub> at the soft-start slew. Simulated 12 V, 6 Ω → 2 Ω → 6 Ω at I<sub>set</sub> = 4 A: CC at 4.00 A / 8.0 V, return to 12 V with ≈ 0.5 % overshoot.</li>
+    </ul></li>
+  <li><b>Lower current limit (energy-return limit):</b> the lower end of the I<sub>ref</sub> clamp is I<sub>neg</sub>, with I<sub>neg</sub> = −1.0 A while V<sub>in</sub> &lt; 29 V, folding back linearly to 0 A at 30 V. In forced CCM the converter can run backwards: without this clamp, lowering the setpoint pumps the output capacitors' energy into the input capacitors and can lift V<sub>in</sub> to ≈ 36–39 V (risk R-19, Appendix D.1). With the clamp, the excess energy stays in C<sub>out</sub> and drains through the load or the auxiliary supply.</li>
   <li><b>Input feed-forward:</b> add D<sub>ff</sub> = V<sub>out</sub>/V<sub>in</sub> (measured) to the current-loop output so the loop only corrects the error. This improves line-transient rejection.</li>
 </ul>
 
@@ -688,7 +699,7 @@ figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; }
 <h2>13. Firmware architecture</h2>
 <table>
   <tr><th>Context</th><th>Rate</th><th>Work</th><th>Budget</th></tr>
-  <tr><td>Control ISR (triggered by ADC end of conversion)</td><td>200 kHz</td><td>Read I<sub>L</sub>, V<sub>out</sub>, V<sub>in</sub>; run current PI; update duty; run voltage PI (every call: every 4th call lowers its phase margin to ≈ 42°)</td><td>≤ 2 µs of the 5 µs period</td></tr>
+  <tr><td>Control ISR (triggered by ADC end of conversion)</td><td>200 kHz</td><td>Read I<sub>L</sub>, V<sub>out</sub>, V<sub>in</sub>; run current PI; update duty; run voltage PI and the CC integrator (every call; every 4th call would also work, PM ≈ 60°, E-11)</td><td>≤ 2 µs of the 5 µs period</td></tr>
   <tr><td>Fault ISR</td><td>event</td><td>Record fault type and measured values; start hiccup timer</td><td>short</td></tr>
   <tr><td>Supervisor task</td><td>1 kHz</td><td>Temperatures, derating, UVLO/OVP, mode logic, soft start, watchdog refresh</td><td></td></tr>
   <tr><td>UI task</td><td>10–50 Hz</td><td>Encoder, buttons, OLED, LEDs</td><td></td></tr>

@@ -263,10 +263,12 @@ def test_voltage_loop_margins(d, r, vout):
 
 
 def test_voltage_loop_decimation_finding(d):
-    # running the voltage PI every 4th ISR (spec 13) quadruples its delay: PM < 45 deg
+    # D-32: every 4th ISR adds only the 1.5 Ts hold of I_ref, not 4 x 1.5 Ts:
+    # PM ~60 deg, so finding F2 (and D-07's reason) no longer holds
     f = lp.freq_axis()
     m = lp.margins(f, lp.voltage_loop(d, f, 5.0, 12.0, decimation=4))
-    assert m.pm < 45
+    assert 55 < m.pm < 65
+    assert m.gm_db > 10
 
 
 def test_current_loop_gain_spread_finding(d):

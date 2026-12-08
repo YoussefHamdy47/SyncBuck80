@@ -1,5 +1,44 @@
 # Hand-off note
 
+## 2026-12-08 — Phase 2e: D-32 current limiting and loop-delay fix (parts 1-2 done, part 3 blocked)
+
+**What changed**
+- **D-32 current limit:** fixed inner $I_{ref}$ clamp 4.8 A (`i_ref_max`); the user's
+  $I_{set}$ is an outer CC integrator at 200 Hz (`fc_cc`) that sets the ceiling, with
+  $V_{ref}$ held 0.1 V above $V_{out}$ while limited and ramped back afterwards.
+  `i_set_sim` is gone (default $I_{set}$ = `iout_max`).
+  - 4 A load at $I_{set}$ = 4 A: settles in 0.62 ms, < 1 mV error (was 360 mV low).
+  - CV → CC → CV (6 Ω → 2 Ω → 6 Ω): 4.00 A / 8.0 V, back to 12 V with 65 mV overshoot.
+  - Clamp + worst ripple 5.51 A against the lowest trip 5.87 A (0.36 A margin).
+- **loops.py delay:** the outer loop adds $(N-1)T_s/2$, not $1.5NT_s$. 12 V 5 Ω:
+  PM 65.9°, GM 15.6 dB (15.8 dB without the trigger shift) against 16.1 dB simulated.
+  Every 4th ISR: PM 59.9° (not 42°), so F2 / E-8 / D-07's reason are corrected.
+- Spec Rev 1.3: E-10, E-11, §8.1, §13. New tests: 4 A at the CC limit, CC handover,
+  clamp-vs-trip budget, decimated GM. 135 pass. Report rebuilt; the notebook was not.
+- `schematic.inrush(d, slew)` (physics only): at 1 V/ms into 258 µF, 0.26 A peak,
+  I²t 1.7 mA²s, 8 µJ in R53. It applies no limit, because the ratings are not on file.
+- No schematic change, so the generator was not run. The netlist test passes in pytest.
+
+**Blocked (part 3, ideal-diode controller with inrush and 32 V OV cutoff):**
+- The TI datasheet could not be fetched here: the TI link returned an HTML page, and a
+  retry was refused by the permission check. Put `lm74800-q1.pdf` (or the part you
+  prefer) in `docs/datasheets/`. LM74800-Q1 is the candidate: it drives a back-to-back
+  FET with HGATE dV/dt control and has an OV pin. Its pins and thresholds are UNVERIFIED
+  until the PDF is read.
+- Also needed: the F1 part number with its I²t (F1 is still UNVERIFIED), and the CSS2H
+  pulse/energy curve (Bourns, REV 01/26).
+- Then: add Q4 + the controller + Cdvdt + OV divider to `gen/design.py`, set the slew
+  with `inrush()`, regenerate, run ERC and the netlist test, and log D-33.
+
+**Deferred to Rev B:** remote sense (VOUT sense at the load). Rev A senses at J2
+(VOUT_KS, D-29).
+
+**Next:** part 3 as above. **Model: Opus 5.5 · Effort: high · New chat: yes**, because it is
+a new circuit in the input path.
+
+**Open:** firmware CC comparison against $I_{set}$ needs the D.4 accuracy (corner case
+in D-32); the CC → CV row of the report table lists the 8 V start as "undershoot".
+
 ## 2026-12-08 — D-31: time-domain control simulation (done)
 
 **What changed**

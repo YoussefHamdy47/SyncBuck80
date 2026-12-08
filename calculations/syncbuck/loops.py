@@ -7,6 +7,10 @@ Voltage loop:  T_v(s) = C_v(s) * T_icl(s) * Z_o(s) * 1/(1 + s/w_fb) * exp(-s t_d
 * the optional exp(-s tau_a) is the extra ADC-trigger delay that compensates
   the amplifier lag (D.5);
 * T_icl = T_i / (1 + T_i) is the closed current loop seen by the voltage loop;
+* t_dv = (N - 1) T_s / 2: both PIs run in the same ISR, so the sample-compute-PWM
+  delay is already inside T_icl; a voltage PI run every N-th ISR adds only the
+  hold of its I_ref over N periods (D-32; before, t_dv = 1.5 N T_s counted the
+  1.5 T_s twice);
 * Z_o = R || (ESR + 1/(s C_bulk)) || 1/(s C_cer)   with derated ceramics;
 * PI controllers C(s) = Kp (1 + w_z / s), w_z = w_c / zfac, Kp chosen so that
   |T(j w_c)| = 1 for the delay-free plant at the target crossover.
@@ -73,7 +77,7 @@ def voltage_loop(d: Design, f, r_load=5.0, vout=12.0, vin=24.0, zfac=5.0,
     ratio, _, f_fb = feedback_divider(d)
     wc = TWO_PI * d.fc_v
     kv = wc * cout_eff(d, vout) / ratio      # firmware gain per volt at the ADC pin (D-24)
-    tdv = d.delay_periods * decimation / d.fs
+    tdv = (decimation - 1) / 2 / d.fs       # I_ref hold only; 1.5 Ts is in T_icl (D-32)
     return pi_ctrl(s, kv, wc / zfac) * ticl * zout(d, f, r_load, vout) * ratio \
         / (1 + s / (TWO_PI * f_fb)) * np.exp(-s * tdv)
 

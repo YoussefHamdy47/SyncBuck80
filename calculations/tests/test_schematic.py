@@ -198,6 +198,14 @@ def test_voltage_loop_after_rescale(p, r, vout):
     assert m.gm_db >= 6
 
 
+def test_inrush_scales_with_slew(p):
+    a, b = sc.inrush(p, 1e3), sc.inrush(p, 2e3)
+    assert b["i_peak"] == pytest.approx(2 * a["i_peak"])            # I = C dV/dt
+    assert b["i2t"] == pytest.approx(2 * a["i2t"], rel=1e-6)        # I^2 t = slew * int C^2 dv
+    assert a["e_r53"] == pytest.approx(a["i2t"] * p.r_shunt_in)
+    assert p.cin_bulk < a["c_max"] < p.cin_bulk + 50e-6
+
+
 def test_vin_ratings_d25(p):
     r = sc.input_ratings(p)
     assert r["min_margin"] > 0                                       # all >= 53.3 V clamp, no surge rating

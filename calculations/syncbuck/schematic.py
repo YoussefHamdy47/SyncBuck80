@@ -310,6 +310,27 @@ def input_ratings(d: Design) -> dict:
     return dict(ratings=r, clamp=d.v_tvs_clamp, min_margin=min(r.values()) - d.v_tvs_clamp)
 
 
+def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400) -> dict:
+    """Controlled inrush (Phase 2e, open): the input FET ramps VIN at ``slew`` (V/s)
+    into every VIN capacitor (bulk, power-stage and aux ceramics at their DC-bias
+    capacitance), with the converter off.  I(v) = C(v) * slew.
+
+    Returns the peak current, ramp time, I^2 t through F1 and the energy in R53
+    (r_shunt_in).  The F1 melting I^2 t and the R53 pulse rating are not on file
+    (F1 part UNVERIFIED, CSS2H pulse curve UNVERIFIED), so no limit is applied here.
+    """
+    from .caps import ceramic_ceff
+    vin = d.vin_max if vin is None else vin
+    v = np.linspace(0.0, vin, n)
+    c = d.cin_bulk + (d.n_cin_cer + d.n_aux_in_cer) * np.asarray(
+        [float(ceramic_ceff(d.cin_cer, x)) for x in v])
+    i = c * slew
+    i2t = float(np.trapezoid(i ** 2, v / slew))
+    return dict(slew=slew, c_max=float(c.max()), i_peak=float(i.max()), t_ramp=vin / slew,
+                charge=float(np.trapezoid(c, v)), i2t=i2t, e_r53=i2t * d.r_shunt_in,
+                p_r53_peak=float(i.max()) ** 2 * d.r_shunt_in)
+
+
 # ------------------------------------------------------------ aux supplies
 def aux12(d: Design) -> dict:
     vout = d.aux12_v_fb * (1 + d.aux12_r_fb_top / d.aux12_r_fb_bot)

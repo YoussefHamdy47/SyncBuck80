@@ -360,7 +360,9 @@ def compute():
     for key, name in (("startup", "soft start to 12 V (after the ramp)"),
                       ("up12", "12 V, 1 → 4 A"), ("down12", "12 V, 4 → 1 A"),
                       ("up20", "20 V, 1 → 4 A"), ("down20", "20 V, 4 → 1 A"),
-                      ("line", "12 V, 2 A, Vin 24 → 30 V")):
+                      ("line", "12 V, 2 A, Vin 24 → 30 V"),
+                      ("cc_on", "CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after)"),
+                      ("cc_off", "CC → CV: 2 Ω → 6 Ω (to 12 V)")):
         m = res[key][1]
         st = "in band" if m.t_settle == 0 else f"{m.t_settle * 1e3:.2f} ms"
         rows.append(f"| {name} | {m.over_mv:.0f} mV | {m.under_mv:.0f} mV | {st} | "
@@ -376,10 +378,23 @@ def compute():
     v["sim_dip"] = f"{c['dip_sim'] * 1e3:.0f}"
     v["sim_dip_lin"] = f"{c['dip_lin'] * 1e3:.0f}"
     tr = sim.load_step(p, i_set=p.iout_max)
-    v["sim_iset4"] = f"{-sim.metrics(tr, 12.0, sim.T_UP, sim.T_DOWN).ss_err_mv:.0f}"
+    m = sim.metrics(tr, 12.0, sim.T_UP, sim.T_DOWN)
+    v["sim_iset4_err"] = f"{m.ss_err_mv:+.1f}"
+    v["sim_iset4_ts"] = f"{m.t_settle * 1e3:.2f}"
+    v["sim_icc_min"] = f"{tr.icc.min():.2f}"
+    b = sim.current_limit_budget(p, res["cc_on"][0])
+    v["sim_irefmax"] = f"{p.i_ref_max:g}"
+    v["sim_fcc"] = f"{p.fc_cc:g}"
+    v["sim_vtrack"] = f"{p.v_cc_track:g}"
+    v["sim_il_pk"] = f"{b['il_avg_pk']:.2f}"
+    v["sim_rip2"] = f"{b['ripple_half']:.2f}"
+    v["sim_ipk"] = f"{b['i_peak']:.2f}"
+    v["sim_trip_min"] = f"{b['trip_min']:.2f}"
+    v["sim_clamp_margin"] = f"{b['margin']:.2f}"
+    v["sim_gm_nc"] = f"{c['gm_nc_db']:.1f}"
     v["sim_adc"] = f"{p.adc_bits} bit, {p.v_adc_fs:g} V"
     v["sim_pwm"] = f"{p.t_pwm_res * 1e12:.0f}"
-    v["sim_iset"] = f"{p.i_set_sim:g}"
+    v["sim_iset"] = f"{p.iout_max:g}"
     v["sim_tvin"] = f"{p.t_vin_step * 1e6:.0f}"
 
     # ---------------------------------------------------------- loops
@@ -472,8 +487,9 @@ is **not** in the fast path (see D.2).
 ![Input network](figures/input_network.svg)
 
 **Cascaded control (§8).** Outer voltage PI sets the inductor-current reference,
-clamped between the foldback limit $I_{neg}(V_{in})$ and $I_{set}$; inner current PI
-drives the duty.
+clamped between the foldback limit $I_{neg}(V_{in})$ and the ceiling
+$\min(I_{cc}, I_{ref,max})$, where $I_{cc}$ comes from the slower CC loop on the user's
+$I_{set}$ (D-32); inner current PI drives the duty.
 
 ![Control loops](figures/control_loops.svg)
 
@@ -654,7 +670,7 @@ Buffer energy between $V_0$ and 29 V: $\tfrac12 C_{in}(29^2 - V_0^2)$ = «d1_b24
 (LSODA), with these assumptions:
 
 * ideal current loop, $I_L = I_{ref}$;
-* $I_{ref} = C\,\dot V_{ref} + K_v (V_{ref} - V_o)$, clamped to $[I_{neg}(V_{in}), I_{set}]$;
+* $I_{ref} = C\,\dot V_{ref} + K_v (V_{ref} - V_o)$, clamped to $[I_{neg}(V_{in}), I_{out,max}]$;
 * 10 ms reference ramp;
 * the bench supply sources but cannot sink;
 * aux load 0.6 W plus the converter's own losses;
@@ -915,11 +931,14 @@ $K_p = \omega_c L / V_{in}$ = «kp_i» (duty/A) for $f_c$ = 10 kHz, $\omega_z = 
 **Voltage loop.** The closed current loop drives the output impedance:
 
 $$T_v(s) = K_v\left(1 + \frac{\omega_{zv}}{s}\right)\cdot \frac{T_i}{1 + T_i}\cdot Z_o(s)\cdot
-\frac{1}{1 + s/\omega_{fb}}\cdot e^{-s\,1.5T_s N}$$
+\frac{1}{1 + s/\omega_{fb}}\cdot e^{-s\,(N-1)T_s/2}$$
 
 Here $Z_o = R \parallel (ESR + 1/sC_b) \parallel 1/(sC_{cer})$ and
 $K_v = \omega_{cv} C_{out}$ = «kv» A/V for $f_{cv}$ = 2 kHz, with $\omega_{zv} = \omega_{cv}/5$.
-$N$ is the decimation (1 = the voltage PI runs every ISR). Margins are found
+$N$ is the decimation (1 = the voltage PI runs every ISR). Both PIs run in the same
+ISR, so the 1.5 $T_s$ sample-compute-PWM delay is already inside $T_i$; decimation adds
+only the hold of $I_{ref}$ over $N$ periods (D-32; the model used to add 1.5 $N T_s$).
+Margins are found
 numerically (`loops.margins`, first unity crossing, first −180° crossing above it):
 
 | Loop | $f_c$ | PM | GM |
@@ -933,10 +952,10 @@ with $L$ at −20 % the crossover moves to «mi_lo_fc» kHz and the PM falls to
 «mi_lo_pm»° (< 45°). Fix: design $K_p$ at $V_{in,max}$, $L_{min}$, or scale $K_p$ by
 $1/V_{in}$ measured (gain scheduling, one multiply per ISR).
 
-**Finding (voltage loop):** §13 runs the voltage PI every 4th ISR. That multiplies its delay by four,
-and the phase margin falls to «m4_pm»° (< 45°). Either run it every ISR (it is a few
-multiply-adds), lower $f_{cv}$ to about 1.2 kHz, or include the extra delay in the
-design.
+**Finding (voltage loop), corrected by D-32:** running the voltage PI every 4th ISR (as
+spec Rev 1.0 §13 did) adds only the 1.5 $T_s$ hold of $I_{ref}$: PM «m4_pm»°, not
+42°. The PI still runs every ISR (a few multiply-adds); the decimated option is
+acceptable.
 
 ![Current loop Bode](../results/phase1/10_bode_current_loop.svg)
 
@@ -949,7 +968,9 @@ design.
 computation plus the PWM hold, ADC quantisation («sim_adc»), PWM resolution
 «sim_pwm» ps (HRTIM; datasheet page UNVERIFIED), $K_{p,i} \propto 1/V_{in}$ measured and
 $K_v \propto C_{out}(V_{set})$ (D-08), plus the spec §8.1 feed-forward, current clamp and
-anti-windup. Assumptions: $I_{set}$ = «sim_iset» A, ideal load edges, «sim_tvin» µs
+anti-windup, and the D-32 current limiting (inner clamp «sim_irefmax» A, CC loop at
+«sim_fcc» Hz, $V_{ref}$ held «sim_vtrack» V above $V_{out}$ while limited, then ramped
+back at the soft-start slew). Assumptions: $I_{set}$ = «sim_iset» A, ideal load edges, «sim_tvin» µs
 input rise time. Switching ripple, dead time, ADC noise and INL are not modelled, so the
 steady-state error shows only quantisation, not accuracy (see D.6). Settling is to ±1 %.
 
@@ -964,16 +985,21 @@ Against the linear model (12 V): `loops.py` gives PM «sim_pm»°, GM «sim_gm»
 |---|---|---|
 | 100 mV reference-step overshoot, 5 Ω | «sim_os» % | «sim_os_lin» % |
 | 1 → 4 A dip | «sim_dip» mV | «sim_dip_lin» mV |
-| Gain margin | «sim_gm_sim» dB | «sim_gm» dB |
+| Gain margin | «sim_gm_sim» dB | «sim_gm» dB («sim_gm_nc» dB without the trigger shift, which the simulation does not model) |
 
-The overshoot is what ≈ 60° of phase margin with a PI zero at $f_c/5$ gives. The
-simulated gain margin is higher because `loops.voltage_loop` adds a second 1.5 $T_s$
-delay to the outer loop, while here both PIs share one ISR.
+The overshoot (unquantised; 0.1 V is only 12 ADC LSBs) is what ≈ 66° of phase margin
+with a PI zero at $f_c/5$ gives. Before D-32 `loops.voltage_loop` added a second 1.5 $T_s$
+delay to the outer loop and gave 12.2 dB; with it removed the two agree within 0.5 dB,
+also with the voltage PI every 4th ISR.
 
-**Finding (current limit):** with $I_{set}$ equal to the 4 A load, the clamp leaves no
-current to recharge the output after a step, and $V_{out}$ stays «sim_iset4» mV low
-until the load drops. This is normal CC behaviour, but a load-step test needs
-$I_{set}$ above the peak load.
+**Current limit (D-32).** Before D-32 the $I_{ref}$ clamp was $I_{set}$ itself: with
+$I_{set}$ = 4 A and a 4 A load, no current was left to recharge $C_{out}$ after a step
+and $V_{out}$ stayed ≈ 360 mV low. Now the clamp is fixed at «sim_irefmax» A and
+$I_{set}$ acts through the CC loop: the same 1 → 4 A step at $I_{set}$ = 4 A settles in
+«sim_iset4_ts» ms with «sim_iset4_err» mV steady-state error, and the CC ceiling dips
+only to «sim_icc_min» A. Clamp against the OCP trip: peak average $I_L$ in the CV → CC
+transient «sim_il_pk» A + half the worst ripple «sim_rip2» A (28 V, D = 0.5, L −20 %)
+= «sim_ipk» A, against the lowest trip «sim_trip_min» A: margin «sim_clamp_margin» A.
 
 ![Soft start](../results/phase1/12_sim_startup.svg)
 
@@ -990,7 +1016,7 @@ $I_{set}$ above the peak load.
 | # | Item | Spec says | Independent result | Severity |
 |---|---|---|---|---|
 | F1 | D.2 driver EN delay | 0.05 µs | 1.5 µs typ (UCC27282 p5) → «d2_pk_en» A > 8 A | **major**, fixed by gating HI/LI |
-| F2 | §13 voltage-PI decimation | every 4th ISR | PM «m4_pm»° < 45° | medium |
+| F2 | §13 voltage-PI decimation | every 4th ISR | PM «m4_pm»° (corrected by D-32; was 42.4°) | none |
 | F3 | §7.1 uncompensated sampling error | ≈0.23 A | ≈«d5_max_fo» mA (Rev 1.1 rule) | wording |
 | F4 | D.6 internal reference | fails the target | misses only at 20 V by ~1 mV; VREFINT 50 ppm max → «d6_e20p» mV | low, keeps C-7 |
 | F5 | D.6 divider term | 0.20 % | «d6_div_exact» % exact | low |

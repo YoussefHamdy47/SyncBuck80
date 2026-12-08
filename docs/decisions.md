@@ -598,3 +598,35 @@ Numbers are in `docs/calculations.md`.
 **Reverse if:** the firmware runs the voltage PI decimated (D-07), uses a fixed
 $K_{p,i}$ (D-08), or bench load steps disagree. **review**
 
+
+### D-32 Current limiting: fixed inner clamp plus an outer CC loop; outer-loop delay counted once
+**Decision:**
+1. The $I_{ref}$ clamp is no longer the user's $I_{set}$. It is a fixed inner clamp
+   $I_{ref,max}$ = 4.8 A (`i_ref_max`, rated 4 A + 20 %).
+2. $I_{set}$ is a separate outer CC loop: an integrator at 200 Hz (`fc_cc`, $f_{cv}$/10)
+   on ($I_{set}$ − $I_L$ measured), whose output $I_{cc}$ ∈ [0, $I_{ref,max}$] is the
+   $I_{ref}$ ceiling. With the current loop closed its plant is ≈ 1, independent of load.
+3. Handover: conditional integration, voltage integrator held ≤ $I_{cc}$; while $I_{ref}$
+   is limited, $V_{ref}$ is held 0.1 V (`v_cc_track`) above $V_{out}$, then ramps back to
+   $V_{set}$ at the soft-start slew.
+4. `loops.voltage_loop`: the outer delay is $(N-1)T_s/2$ (the $I_{ref}$ hold), not
+   $1.5\,N\,T_s$; the 1.5 $T_s$ is already inside the closed current loop.
+
+**Why:** with the clamp at $I_{set}$ = 4 A, a 4 A load left no recharge current and
+$V_{out}$ stayed ≈ 360 mV low (D-31). `loops.py` counted the 1.5 $T_s$ twice.
+
+**Checks (`sim.py`, `tests/test_sim.py`):** 1 → 4 A at $I_{set}$ = 4 A settles in 0.62 ms,
+steady-state error < 1 mV, ceiling dips to 4.56 A. 12 V, 6 Ω → 2 Ω → 6 Ω: CC at
+4.00 A / 8.0 V, back to 12 V with 65 mV overshoot. Peak average $I_L$ 4.85 A + half the
+worst ripple (28 V, D = 0.5, L −20 %) 0.66 A = 5.51 A against the lowest trip 5.87 A
+(6.00 A − 2.1 %): 0.36 A margin. GM at 12 V, 5 Ω: `loops.py` 15.6 dB (15.8 dB without
+the trigger shift) against 16.1 dB simulated; PM 65.9°. Every 4th ISR: PM 59.9°,
+GM 12.2 dB, simulated 12.7 dB.
+
+**Consequences:** spec Rev 1.3 (E-10, E-11). D-07's reason (PM 42° at decimation 4) was
+this modelling error; running the voltage PI every ISR stays, but is no longer required.
+A load at exactly $I_{set}$ sits on the CV/CC corner: the CC integrator only moves on
+the measurement error, so firmware should compare against $I_{set}$ with the D.4
+accuracy in mind.
+
+**Reverse if:** bench CC transitions ring or overshoot, or the OCP trips at the clamp.

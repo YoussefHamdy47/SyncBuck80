@@ -52,8 +52,9 @@ is **not** in the fast path (see D.2).
 ![Input network](figures/input_network.svg)
 
 **Cascaded control (§8).** Outer voltage PI sets the inductor-current reference,
-clamped between the foldback limit $I_{neg}(V_{in})$ and $I_{set}$; inner current PI
-drives the duty.
+clamped between the foldback limit $I_{neg}(V_{in})$ and the ceiling
+$\min(I_{cc}, I_{ref,max})$, where $I_{cc}$ comes from the slower CC loop on the user's
+$I_{set}$ (D-32); inner current PI drives the duty.
 
 ![Control loops](figures/control_loops.svg)
 
@@ -251,7 +252,7 @@ Buffer energy between $V_0$ and 29 V: $\tfrac12 C_{in}(29^2 - V_0^2)$ = 30.7 mJ 
 (LSODA), with these assumptions:
 
 * ideal current loop, $I_L = I_{ref}$;
-* $I_{ref} = C\,\dot V_{ref} + K_v (V_{ref} - V_o)$, clamped to $[I_{neg}(V_{in}), I_{set}]$;
+* $I_{ref} = C\,\dot V_{ref} + K_v (V_{ref} - V_o)$, clamped to $[I_{neg}(V_{in}), I_{out,max}]$;
 * 10 ms reference ramp;
 * the bench supply sources but cannot sink;
 * aux load 0.6 W plus the converter's own losses;
@@ -542,11 +543,14 @@ $K_p = \omega_c L / V_{in}$ = 0.0864 (duty/A) for $f_c$ = 10 kHz, $\omega_z = \o
 **Voltage loop.** The closed current loop drives the output impedance:
 
 $$T_v(s) = K_v\left(1 + \frac{\omega_{zv}}{s}\right)\cdot \frac{T_i}{1 + T_i}\cdot Z_o(s)\cdot
-\frac{1}{1 + s/\omega_{fb}}\cdot e^{-s\,1.5T_s N}$$
+\frac{1}{1 + s/\omega_{fb}}\cdot e^{-s\,(N-1)T_s/2}$$
 
 Here $Z_o = R \parallel (ESR + 1/sC_b) \parallel 1/(sC_{cer})$ and
 $K_v = \omega_{cv} C_{out}$ = 5.87 A/V for $f_{cv}$ = 2 kHz, with $\omega_{zv} = \omega_{cv}/5$.
-$N$ is the decimation (1 = the voltage PI runs every ISR). Margins are found
+$N$ is the decimation (1 = the voltage PI runs every ISR). Both PIs run in the same
+ISR, so the 1.5 $T_s$ sample-compute-PWM delay is already inside $T_i$; decimation adds
+only the hold of $I_{ref}$ over $N$ periods (D-32; the model used to add 1.5 $N T_s$).
+Margins are found
 numerically (`loops.margins`, first unity crossing, first −180° crossing above it):
 
 | Loop | $f_c$ | PM | GM |
@@ -555,10 +559,10 @@ numerically (`loops.margins`, first unity crossing, first −180° crossing abov
 | current, no trigger compensation | 10.05 kHz | 55.8° | 9.8 dB |
 | current, L −20 %, Vin 28 V (Kp designed at 24 V, nominal L) | 14.61 kHz | 42.5° | 6.1 dB |
 | current, primary parts (INA296) | 10.05 kHz | 56.1° | 9.9 dB |
-| voltage, 12 V, 5 Ω | 2.21 kHz | 60.3° | 12.0 dB |
-| voltage, 20 V, no load | 2.21 kHz | 58.6° | 12.0 dB |
-| voltage, 1 V, 0.25 Ω | 1.73 kHz | 98.0° | 13.2 dB |
-| voltage, 12 V, 5 Ω, PI every 4th ISR (spec §13) | 2.21 kHz | **42.4°** | 6.6 dB |
+| voltage, 12 V, 5 Ω | 2.21 kHz | 66.3° | 15.2 dB |
+| voltage, 20 V, no load | 2.21 kHz | 64.5° | 15.2 dB |
+| voltage, 1 V, 0.25 Ω | 1.73 kHz | 102.7° | 16.2 dB |
+| voltage, 12 V, 5 Ω, PI every 4th ISR (spec §13) | 2.21 kHz | **60.3°** | 12.0 dB |
 
 **Finding (current loop):** the §8.2 feed-forward is *additive*
 ($D_{ff} = V_o/V_{in}$); it does not normalise the loop gain. The loop gain therefore
@@ -567,10 +571,10 @@ with $L$ at −20 % the crossover moves to 14.6 kHz and the PM falls to
 42.5° (< 45°). Fix: design $K_p$ at $V_{in,max}$, $L_{min}$, or scale $K_p$ by
 $1/V_{in}$ measured (gain scheduling, one multiply per ISR).
 
-**Finding (voltage loop):** §13 runs the voltage PI every 4th ISR. That multiplies its delay by four,
-and the phase margin falls to 42.4° (< 45°). Either run it every ISR (it is a few
-multiply-adds), lower $f_{cv}$ to about 1.2 kHz, or include the extra delay in the
-design.
+**Finding (voltage loop), corrected by D-32:** running the voltage PI every 4th ISR (as
+spec Rev 1.0 §13 did) adds only the 1.5 $T_s$ hold of $I_{ref}$: PM 60.3°, not
+42°. The PI still runs every ISR (a few multiply-adds); the decimated option is
+acceptable.
 
 ![Current loop Bode](../results/phase1/10_bode_current_loop.svg)
 
@@ -583,7 +587,9 @@ design.
 computation plus the PWM hold, ADC quantisation (12 bit, 2.5 V), PWM resolution
 184 ps (HRTIM; datasheet page UNVERIFIED), $K_{p,i} \propto 1/V_{in}$ measured and
 $K_v \propto C_{out}(V_{set})$ (D-08), plus the spec §8.1 feed-forward, current clamp and
-anti-windup. Assumptions: $I_{set}$ = 5 A, ideal load edges, 100 µs
+anti-windup, and the D-32 current limiting (inner clamp 4.8 A, CC loop at
+200 Hz, $V_{ref}$ held 0.1 V above $V_{out}$ while limited, then ramped
+back at the soft-start slew). Assumptions: $I_{set}$ = 4 A, ideal load edges, 100 µs
 input rise time. Switching ripple, dead time, ADC noise and INL are not modelled, so the
 steady-state error shows only quantisation, not accuracy (see D.6). Settling is to ±1 %.
 
@@ -595,24 +601,31 @@ steady-state error shows only quantisation, not accuracy (see D.6). Settling is 
 | 20 V, 1 → 4 A | 0 mV | 417 mV | 0.46 ms | -0.4 mV | 1.5 mV |
 | 20 V, 4 → 1 A | 417 mV | 1 mV | 0.46 ms | -0.3 mV | 1.6 mV |
 | 12 V, 2 A, Vin 24 → 30 V | 101 mV | 104 mV | in band | -0.2 mV | 1.6 mV |
+| CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after) | 60 mV | 0 mV | in band | +1.3 mV | 0.3 mV |
+| CC → CV: 2 Ω → 6 Ω (to 12 V) | 65 mV | 3999 mV | 3.15 ms | -0.2 mV | 1.7 mV |
 
-Against the linear model (12 V): `loops.py` gives PM 59.9°, GM 12.2 dB at
+Against the linear model (12 V): `loops.py` gives PM 65.9°, GM 15.6 dB at
 2.20 kHz.
 
 | Check | Simulation | `loops.py` model |
 |---|---|---|
-| 100 mV reference-step overshoot, 5 Ω | 12.6 % | 11.0 % |
-| 1 → 4 A dip | 410 mV | 435 mV |
-| Gain margin | 16.1 dB | 12.2 dB |
+| 100 mV reference-step overshoot, 5 Ω | 10.0 % | 9.3 % |
+| 1 → 4 A dip | 410 mV | 410 mV |
+| Gain margin | 16.1 dB | 15.6 dB (15.8 dB without the trigger shift, which the simulation does not model) |
 
-The overshoot is what ≈ 60° of phase margin with a PI zero at $f_c/5$ gives. The
-simulated gain margin is higher because `loops.voltage_loop` adds a second 1.5 $T_s$
-delay to the outer loop, while here both PIs share one ISR.
+The overshoot (unquantised; 0.1 V is only 12 ADC LSBs) is what ≈ 66° of phase margin
+with a PI zero at $f_c/5$ gives. Before D-32 `loops.voltage_loop` added a second 1.5 $T_s$
+delay to the outer loop and gave 12.2 dB; with it removed the two agree within 0.5 dB,
+also with the voltage PI every 4th ISR.
 
-**Finding (current limit):** with $I_{set}$ equal to the 4 A load, the clamp leaves no
-current to recharge the output after a step, and $V_{out}$ stays 360 mV low
-until the load drops. This is normal CC behaviour, but a load-step test needs
-$I_{set}$ above the peak load.
+**Current limit (D-32).** Before D-32 the $I_{ref}$ clamp was $I_{set}$ itself: with
+$I_{set}$ = 4 A and a 4 A load, no current was left to recharge $C_{out}$ after a step
+and $V_{out}$ stayed ≈ 360 mV low. Now the clamp is fixed at 4.8 A and
+$I_{set}$ acts through the CC loop: the same 1 → 4 A step at $I_{set}$ = 4 A settles in
+0.62 ms with -0.2 mV steady-state error, and the CC ceiling dips
+only to 4.56 A. Clamp against the OCP trip: peak average $I_L$ in the CV → CC
+transient 4.85 A + half the worst ripple 0.66 A (28 V, D = 0.5, L −20 %)
+= 5.51 A, against the lowest trip 5.87 A: margin 0.36 A.
 
 ![Soft start](../results/phase1/12_sim_startup.svg)
 
@@ -629,7 +642,7 @@ $I_{set}$ above the peak load.
 | # | Item | Spec says | Independent result | Severity |
 |---|---|---|---|---|
 | F1 | D.2 driver EN delay | 0.05 µs | 1.5 µs typ (UCC27282 p5) → 8.48 A > 8 A | **major**, fixed by gating HI/LI |
-| F2 | §13 voltage-PI decimation | every 4th ISR | PM 42.4° < 45° | medium |
+| F2 | §13 voltage-PI decimation | every 4th ISR | PM 60.3° (corrected by D-32; was 42.4°) | none |
 | F3 | §7.1 uncompensated sampling error | ≈0.23 A | ≈169 mA (Rev 1.1 rule) | wording |
 | F4 | D.6 internal reference | fails the target | misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 68.9 mV | low, keeps C-7 |
 | F5 | D.6 divider term | 0.20 % | 0.17 % exact | low |
