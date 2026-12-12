@@ -1,30 +1,28 @@
 # Hand-off note
 
-## 2026-12-12 - H1 placement review gate (done, no routing)
+## 2026-12-12 - R10/R53 replacement (D-39, done, no routing)
 
 **What changed**
-- Review findings with numbers: `layout-plan.md` section 8 (table); decision D-38.
-- Hot loop: C3-C8 upright in one row across the VIN/PGND line (C3-C5 loop 14.5 x 9.4 mm).
-- U2 moved below the SW band (it blocked Q1/Q2 -> L1); gate network re-placed; HO 9.2 mm,
-  LO 7.3 mm; L1 +1.2 mm right. `KEEPOUT` in `board.py` keeps the SW band and Q1's L1 VIN
-  area free of packed parts.
-- Aux U10/L2/U11/L3 moved to x 68-75, y 66-77 (L2 was 4.7 mm from CN7-38 ISNS_IN, now 16.8).
-  VOUT_SNS RC chain moved into the analog island (C55 at CN7-28).
-- C15/C16 = KEMET A785MN227M1VLAS023 (23 mOhm, 10 x 10.2): datasheet
-  `c15-kemet-a785.pdf`, footprint `KEMET_A785_MN_10x10.2`, schematic fields, BOM, netlist,
-  `Design.cout_bulk_esr` = 23 mOhm. S-11 closed.
-- J1/J2 wire entry verified from p6: the 5.3 mm face, facing the right board edge.
-- DRC 0 errors (330 unconnected, no tracks), ERC 0, pytest 147 passed.
+- R10/R53 = Isabellenhütte BVT-I-R005-1.0 (5 mOhm 1 %, 2.5 W at 70 C, 0 +-50 ppm/K 20-60 C);
+  CSS2H-2512K-5L00F was out of stock. Datasheet `r10-isa-bvt.pdf` (land p2, ratings p3).
+- BVT land = CSS2H land (1.8 x 3.4 pads, 3.4 gap): footprint and placement unchanged,
+  U4:2 -> R10:1 4.97 mm before and after.
+- MPN/Status fields edited in `input_protection` / `power_stage` .kicad_sch (build.py is
+  frozen), netlist and BOM re-exported, board fields refreshed by `board.py`.
+- `Design` comments updated; `shunt_tc` kept at 75 ppm/K (BVT TCR only specified 20-60 C).
+- `calculations.md` regenerated: also picks up D-38's 23 mOhm ESR numbers (first rebuild since).
+- ERC 0, DRC 0 errors (330 unconnected, no tracks), parity 0, pytest 147 passed.
 
 ## Open items (running list)
 
-- R10/R53 CSS2H-2512K-5L00F: Digi-Key out of stock, no backorders (2026-12-12). Pick a stocked 5 mOhm
-  Kelvin 2512 (Digi-Key suggests BVT-I-R005-1.0, UNVERIFIED) and check its land before routing.
-- Routing rules from H1: ISNS_IN passes left of C8 (x < 46) on L4; L3 VIN pour >= 5 cm2 with thermal
-  vias at Q1 and kept to x >= 47; HO/HS pair crosses the SW band.
+- Confirm BVT-I-R005-1.0 stock at order (counts from search snapshots; Digi-Key/Mouser block
+  automated access). Alternate: Thin Film Tech D1MPAC2512QR005FA-T4 (not checked).
+- H2 routing: ISNS_IN routed at x < 46, left of C8 (L4).
+- H2 routing: Q1 needs >= 5 cm2 VIN copper on the third layer (L3), thermal vias at Q1, kept
+  to x >= 47. HO/HS pair crosses the SW band.
+- Report text bug: D.7 line prints "15 mOhm / 2 = 11.5 mOhm" (label hard-coded to the spec's 15).
 - U4 is 5.6 mm from L1's body edge (kept at R10 for Kelvin): watch INA296 drift at the bench.
-- VREF+ before first power-up / S-20: `mb1367-schematic.pdf` is now on file; check total cap on VREF+/AVDD (≤ 9 uF beside C53).
+- VREF+ before first power-up / S-20: check total cap on VREF+/AVDD (<= 9 uF beside C53).
 - C63 MPN; fab rules and stackup thicknesses (no fab page on file).
-- Firmware fault routing settled with no pin change (e3907dc, D-37).
 
 Older entries: `docs/archive/handoff-hardware-2026.md`.

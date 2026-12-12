@@ -274,7 +274,7 @@ class Design:
     c_lm_cap: float = 220e-9                  # C1, CAP to VS
     vin_uvlo_rise: float = 20.5               # spec 2.1 input UVLO rising / falling
     vin_uvlo_fall: float = 19.5
-    r53_p_rated: float = 2.5                  # CSS2H continuous power, REV 01/26 p1 (no pulse curve on file)
+    r53_p_rated: float = 2.5                  # BVT-I-R005 P70 (1.5 W at 100 C), Nov-2025 p3; p5 pulse curve has no R005 line (D-39)
     # --- external ADC reference (D-26): REF35250 -> R46 -> Nucleo VREF+ ---
     adc_ref_external: bool = False    # D.6 uses ref_tc_ext / div_tc_ext when True
     i_vref_adc: float = 140e-6        # per ADC, VREF+ current at 4 Msps single-ended, max (DS12288 Table 66 p139)
@@ -303,7 +303,7 @@ class Design:
     cmp_hyst: float = 1.2e-3          # TLV3201 input hysteresis typ (SBOS561C p5)
     buf_vos: float = 150e-6           # OPA320 VOS max (SBOS513F p7)
     csa_gain_err: float = 0.00015     # INA296 gain error max (SBOSA04D p5-6)
-    shunt_tol: float = 0.01           # UNVERIFIED: CSS2H-2512K-5L00F 'F' suffix = 1 %
+    shunt_tol: float = 0.01           # BVT-I-R005-1.0: '-1.0' = 1 % (ordering code p1, D-39)
     aux12_v: float = 12.0
     aux12_fsw: float = 2.1e6          # LMR36015FSCQRNXRQ1 (SNVSAY8D p4), D-17
     aux12_fsw_max: float = 2.35e6     # FOSC max, SNVSAY8D p8
@@ -351,7 +351,8 @@ def primary_parts() -> Design:
         "qrr": "45 nC typ at 1000 A/us used (hard-switched turn-on is fast)",
         "inductor": "Coilcraft XAL1510-333, Doc 947 rev 05/04/26 p1: 33 uH +-20 %, "
                     "DCR 18.7/20.0 mOhm, Isat 16.7 A, Irms 8.6 A (20 C rise) / 12 A (40 C)",
-        "shunt": "Bourns CSS2H-2512K-5L00F, REV 01/26 p1: 5 mOhm, 2.5 W, +-75 ppm/C incl. terminals",
+        "shunt": "Isabellenhuette BVT-I-R005-1.0, Nov-2025 p1/p3: 5 mOhm 1 %, 2.5 W (P70), "
+                 "0 +-50 ppm/K (20-60 C only); 75 ppm/K kept as envelope (D-39)",
         "csa": "TI INA296A3, SBOSA04D p5-6: 50 V/V, BW 1.1 MHz, Vos +-3/+-10 uV, "
                "gain error +-0.015 % max, swing to VS VS-0.07/VS-0.2 V",
         "comparator": "TI TLV3201, SBOS561C: tPD 40 typ / 50 max ns at 20 mV overdrive",
@@ -395,7 +396,7 @@ def primary_parts() -> Design:
         # D-27: each NTC divider top fed from VREF_TH through 1.5 kOhm, 1 uF to GND
         r_ntc_iso=1.5e3, c_ntc_iso=1e-6,
         ocp_chain=chain,
-        shunt_tc=75e-6,
+        shunt_tc=75e-6,                   # D-39: BVT 0+-50 ppm/K is 20-60 C only; 75 kept as envelope
         r_shunt_in=5e-3,                  # D-30: same part as R10
         ref_tc_int=50e-6,
         notes=notes,

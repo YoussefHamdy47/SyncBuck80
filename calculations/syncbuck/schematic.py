@@ -318,7 +318,7 @@ def inrush(d: Design, slew: float, vin: float | None = None, n: int = 400,
 
     ``worst_c`` takes every capacitor at its upper tolerance with no DC-bias loss.
     Returns the peak current, ramp time, I^2 t through F1 and the energy in R53
-    (r_shunt_in).  The CSS2H pulse curve is UNVERIFIED, so no limit is applied here.
+    (r_shunt_in).  The BVT-I-R005 pulse limit is not on file (p5 has no R005 line), so no limit is applied here.
     """
     from .caps import ceramic_ceff
     vin = d.vin_max if vin is None else vin

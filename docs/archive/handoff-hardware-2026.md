@@ -583,3 +583,19 @@ shared. The options are a dedicated ADC, a bigger C, or a buffer.
 - Earlier opens unchanged (VREF+ before first power-up, C63 MPN, fab rules, S-20).
 
 **Next:** add the KEMET datasheet and close S-11, review the placement, then route.
+
+## 2026-12-12 - H1 placement review gate (done, no routing)
+
+**What changed**
+- Review findings with numbers: `layout-plan.md` section 8 (table); decision D-38.
+- Hot loop: C3-C8 upright in one row across the VIN/PGND line (C3-C5 loop 14.5 x 9.4 mm).
+- U2 moved below the SW band (it blocked Q1/Q2 -> L1); gate network re-placed; HO 9.2 mm,
+  LO 7.3 mm; L1 +1.2 mm right. `KEEPOUT` in `board.py` keeps the SW band and Q1's L1 VIN
+  area free of packed parts.
+- Aux U10/L2/U11/L3 moved to x 68-75, y 66-77 (L2 was 4.7 mm from CN7-38 ISNS_IN, now 16.8).
+  VOUT_SNS RC chain moved into the analog island (C55 at CN7-28).
+- C15/C16 = KEMET A785MN227M1VLAS023 (23 mOhm, 10 x 10.2): datasheet
+  `c15-kemet-a785.pdf`, footprint `KEMET_A785_MN_10x10.2`, schematic fields, BOM, netlist,
+  `Design.cout_bulk_esr` = 23 mOhm. S-11 closed.
+- J1/J2 wire entry verified from p6: the 5.3 mm face, facing the right board edge.
+- DRC 0 errors (330 unconnected, no tracks), ERC 0, pytest 147 passed.

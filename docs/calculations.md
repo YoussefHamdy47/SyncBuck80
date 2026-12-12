@@ -125,11 +125,11 @@ Primary XAL1510-333: $I_{sat}$ = 16.7 A, DCR 18.7/20.0 mΩ typ/max (Coilcraft Do
 $$\Delta V_C = \frac{\Delta I_L}{8 f_s C_{out}}, \qquad \Delta V_{ESR} = \Delta I_L\,ESR_\parallel,
 \qquad f_{LC} = \frac{1}{2\pi\sqrt{L C_{out}}}, \qquad f_{ESR} = \frac{1}{2\pi\,ESR\,C}$$
 
-* $ESR_\parallel$ = 15 mΩ / 2 = 7.5 mΩ (two 220 µF polymers).
-* At 28 → 14 V with 460 µF: $\Delta V_C$ = 1.44 mV (1.4 mV), $\Delta V_{ESR}$ = 7.95 mV (8 mV).
+* $ESR_\parallel$ = 15 mΩ / 2 = 11.5 mΩ (two 220 µF polymers).
+* At 28 → 14 V with 460 µF: $\Delta V_C$ = 1.44 mV (1.4 mV), $\Delta V_{ESR}$ = 12.2 mV (8 mV).
   With the derated value at 14 V (465 µF): 1.42 mV. ESR dominates.
 * $f_{LC}$ = 1.29e+03 Hz (1.3 kHz) at 460 µF; 1.27e+03 Hz at 1 V (more ceramic capacitance).
-* $f_{ESR}$ = 48.2 kHz (48 kHz), above the 2 kHz voltage-loop crossover.
+* $f_{ESR}$ = 31.5 kHz (48 kHz), above the 2 kHz voltage-loop crossover.
 * Load step 2.5 A with the voltage loop at $f_c$ = 2 kHz:
   $\Delta V \approx \Delta I / (2\pi f_c C)$ = 0.432 V (0.43 V).
 * Stored energy at 20 V: $\tfrac12 C V^2$ = 92 mJ (92 mJ).
@@ -445,9 +445,9 @@ $\Delta T$ = 40 °C, INL 2 LSB, $k_{div}$ = 0.1515.
    full scale. ADC term 12.3 mV; total 17 mV at 5 V (vs 30) and 31 mV
    at 20 V (vs 60). The external reference is fitted, not optional.
 
-Shunt drift: 0.3 % at 50 ppm/°C and 60 °C rise (spec). The primary CSS2H has
-±75 ppm/°C including terminals → 0.45 %, so calibrate hot or use a 4-terminal
-part.
+Shunt drift: 0.3 % at 50 ppm/°C and 60 °C rise (spec). The fitted BVT-I-R005-1.0
+(D-39) is 0 ± 50 ppm/K but only over 20–60 °C, so the model keeps ±75 ppm/°C →
+0.45 %; calibrate hot.
 
 ### D.7 Input-filter stability (Middlebrook)
 
@@ -575,10 +575,10 @@ numerically (`loops.margins`, first unity crossing, first −180° crossing abov
 | current, no trigger compensation | 10.05 kHz | 55.8° | 9.8 dB |
 | current, L −20 %, Vin 28 V (Kp designed at 24 V, nominal L) | 14.61 kHz | 42.5° | 6.1 dB |
 | current, primary parts (INA296) | 10.05 kHz | 56.1° | 9.9 dB |
-| voltage, 12 V, 5 Ω | 2.21 kHz | 66.3° | 15.2 dB |
-| voltage, 20 V, no load | 2.21 kHz | 64.5° | 15.2 dB |
-| voltage, 1 V, 0.25 Ω | 1.73 kHz | 102.7° | 16.2 dB |
-| voltage, 12 V, 5 Ω, PI every 4th ISR (spec §13) | 2.21 kHz | **60.3°** | 12.0 dB |
+| voltage, 12 V, 5 Ω | 2.21 kHz | 67.6° | 15.7 dB |
+| voltage, 20 V, no load | 2.22 kHz | 65.9° | 15.7 dB |
+| voltage, 1 V, 0.25 Ω | 1.71 kHz | 103.6° | 16.8 dB |
+| voltage, 12 V, 5 Ω, PI every 4th ISR (spec §13) | 2.21 kHz | **61.6°** | 12.4 dB |
 
 **Finding (current loop):** the §8.2 feed-forward is *additive*
 ($D_{ff} = V_o/V_{in}$); it does not normalise the loop gain. The loop gain therefore
@@ -588,7 +588,7 @@ with $L$ at −20 % the crossover moves to 14.6 kHz and the PM falls to
 $1/V_{in}$ measured (gain scheduling, one multiply per ISR).
 
 **Finding (voltage loop), corrected by D-32:** running the voltage PI every 4th ISR (as
-spec Rev 1.0 §13 did) adds only the 1.5 $T_s$ hold of $I_{ref}$: PM 60.3°, not
+spec Rev 1.0 §13 did) adds only the 1.5 $T_s$ hold of $I_{ref}$: PM 61.6°, not
 42°. The PI still runs every ISR (a few multiply-adds); the decimated option is
 acceptable.
 
@@ -612,22 +612,22 @@ steady-state error shows only quantisation, not accuracy (see D.6). Settling is 
 | Event | Overshoot | Undershoot | Settling | Steady-state error | Limit cycle p-p |
 |---|---|---|---|---|---|
 | soft start to 12 V (after the ramp) | 71 mV | 1 mV | in band | -0.2 mV | 1.5 mV |
-| 12 V, 1 → 4 A | 1 mV | 410 mV | 0.62 ms | -0.2 mV | 1.6 mV |
-| 12 V, 4 → 1 A | 411 mV | 1 mV | 0.62 ms | -0.2 mV | 1.6 mV |
-| 20 V, 1 → 4 A | 0 mV | 417 mV | 0.46 ms | -0.4 mV | 1.5 mV |
-| 20 V, 4 → 1 A | 417 mV | 1 mV | 0.46 ms | -0.3 mV | 1.6 mV |
-| 12 V, 2 A, Vin 24 → 30 V | 101 mV | 104 mV | in band | -0.2 mV | 1.6 mV |
-| CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after) | 60 mV | 0 mV | in band | +1.3 mV | 0.3 mV |
-| CC → CV: 2 Ω → 6 Ω, V_ref ramps 8 → 12 V (settling = ramp) | 65 mV | — (ramp start) | 3.15 ms | -0.2 mV | 1.7 mV |
+| 12 V, 1 → 4 A | 1 mV | 407 mV | 0.62 ms | -0.2 mV | 1.6 mV |
+| 12 V, 4 → 1 A | 407 mV | 1 mV | 0.63 ms | -0.2 mV | 1.5 mV |
+| 20 V, 1 → 4 A | 0 mV | 413 mV | 0.46 ms | -0.3 mV | 1.5 mV |
+| 20 V, 4 → 1 A | 413 mV | 1 mV | 0.46 ms | -0.4 mV | 1.5 mV |
+| 12 V, 2 A, Vin 24 → 30 V | 100 mV | 102 mV | in band | -0.2 mV | 1.6 mV |
+| CV → CC: 6 Ω → 2 Ω at I_set 4 A (to 8 V, from 5 ms after) | 60 mV | 0 mV | in band | +1.2 mV | 0.3 mV |
+| CC → CV: 2 Ω → 6 Ω, V_ref ramps 8 → 12 V (settling = ramp) | 64 mV | — (ramp start) | 3.15 ms | -0.2 mV | 1.6 mV |
 
-Against the linear model (12 V): `loops.py` gives PM 65.9°, GM 15.6 dB at
-2.20 kHz.
+Against the linear model (12 V): `loops.py` gives PM 67.2°, GM 16.2 dB at
+2.21 kHz.
 
 | Check | Simulation | `loops.py` model |
 |---|---|---|
-| 100 mV reference-step overshoot, 5 Ω | 10.0 % | 9.3 % |
-| 1 → 4 A dip | 410 mV | 410 mV |
-| Gain margin | 16.1 dB | 15.6 dB (15.8 dB without the trigger shift, which the simulation does not model) |
+| 100 mV reference-step overshoot, 5 Ω | 9.8 % | 9.1 % |
+| 1 → 4 A dip | 407 mV | 405 mV |
+| Gain margin | 16.7 dB | 16.2 dB (16.4 dB without the trigger shift, which the simulation does not model) |
 
 The overshoot (unquantised; 0.1 V is only 12 ADC LSBs) is what ≈ 66° of phase margin
 with a PI zero at $f_c/5$ gives. Before D-32 `loops.voltage_loop` added a second 1.5 $T_s$
@@ -641,7 +641,7 @@ $I_{set}$ acts through the CC loop: the same 1 → 4 A step at $I_{set}$ = 4 A s
 0.62 ms with -0.2 mV steady-state error, and the CC ceiling dips
 only to 4.56 A. Clamp against the OCP trip: peak average $I_L$ in the CV → CC
 transient 4.85 A + half the worst ripple 0.66 A (28 V, D = 0.5, L −20 %)
-= 5.51 A, against the lowest trip 5.87 A: margin 0.36 A.
+= 5.52 A, against the lowest trip 5.87 A: margin 0.36 A.
 
 ![Soft start](../results/phase1/12_sim_startup.svg)
 
@@ -658,7 +658,7 @@ transient 4.85 A + half the worst ripple 0.66 A (28 V, D = 0.5, L −20 %)
 | # | Item | Spec says | Independent result | Severity |
 |---|---|---|---|---|
 | F1 | D.2 driver EN delay | 0.05 µs | 1.5 µs typ (UCC27282 p5) → 8.48 A > 8 A | **major**, fixed by gating HI/LI |
-| F2 | §13 voltage-PI decimation | every 4th ISR | PM 60.3° (corrected by D-32; was 42.4°) | none |
+| F2 | §13 voltage-PI decimation | every 4th ISR | PM 61.6° (corrected by D-32; was 42.4°) | none |
 | F3 | §7.1 uncompensated sampling error | ≈0.23 A | ≈169 mA (Rev 1.1 rule) | wording |
 | F4 | D.6 internal reference | fails the target | misses only at 20 V by ~1 mV; VREFINT 50 ppm max → 68.9 mV | low, keeps C-7 |
 | F5 | D.6 divider term | 0.20 % | 0.17 % exact | low |
@@ -669,7 +669,7 @@ transient 4.85 A + half the worst ripple 0.66 A (28 V, D = 0.5, L −20 %)
 | F10 | Nucleo VREF+ | 3.3 V regulator | JP8 default: TL1431 shunt reference (UM2505 §7.6.3 p24) | medium |
 | F11 | Bulk cap ESR window | 0.1–0.5 Ω needed | any ESR from 10 mΩ to ≈ 1.6 Ω keeps ≥ 15 dB (model); window not required, $R_d$ optional | low |
 | F13 | §8.2 current-loop gain vs $V_{in}$, $L$ tolerance | PM ≥ 45° | 42.5° at 28 V, $L$ −20 % (designed at 24 V) | medium |
-| F12 | Shunt TC | ≤ 50 ppm/°C | CSS2H 75 ppm, WSL2512 5 mΩ 110 ppm | low |
+| F12 | Shunt TC | ≤ 50 ppm/°C | BVT-I-R005 0 ± 50 ppm/K (20–60 °C only), 75 ppm modelled (D-39) | low |
 
 ---
 

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-12T23:21:42")
+		(date "2026-12-12T23:40:14")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -1318,9 +1318,9 @@
 			(footprint "SyncBuck80:R_2512_6332Metric_Kelvin")
 			(fields
 				(field
-					(name "MPN") "Bourns CSS2H-2512K-5L00F")
+					(name "MPN") "Isabellenhuette BVT-I-R005-1.0")
 				(field
-					(name "Status") "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
+					(name "Status") "D-30 input shunt; D-39: BVT land p2 = CSS2H land (1.8 x 3.4 pads, 3.4 gap)")
 				(field
 					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
@@ -1337,11 +1337,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Bourns CSS2H-2512K-5L00F")
+				(value "Isabellenhuette BVT-I-R005-1.0")
 			)
 			(property
 				(name "Status")
-				(value "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
+				(value "D-30 input shunt; D-39: BVT land p2 = CSS2H land (1.8 x 3.4 pads, 3.4 gap)")
 			)
 			(property
 				(name "Sheetname")
@@ -3435,9 +3435,9 @@
 			(footprint "SyncBuck80:R_2512_6332Metric_Kelvin")
 			(fields
 				(field
-					(name "MPN") "Bourns CSS2H-2512K-5L00F")
+					(name "MPN") "Isabellenhuette BVT-I-R005-1.0")
 				(field
-					(name "Status") "Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
+					(name "Status") "D-39: BVT land p2 = CSS2H land (1.8 x 3.4 pads, 3.4 gap)")
 				(field
 					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
@@ -3454,11 +3454,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Bourns CSS2H-2512K-5L00F")
+				(value "Isabellenhuette BVT-I-R005-1.0")
 			)
 			(property
 				(name "Status")
-				(value "Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
+				(value "D-39: BVT land p2 = CSS2H land (1.8 x 3.4 pads, 3.4 gap)")
 			)
 			(property
 				(name "Sheetname")

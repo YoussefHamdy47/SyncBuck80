@@ -772,3 +772,27 @@ second slot.
   HO/HS pair crosses the band (9.2 mm). L1 moved 1.2 mm right.
 - **Aux supplies moved to x 68-75, y 66-77**, ≥ 15 mm from the CN7 ADC pins; the VOUT_SNS
   RC chain (C21, R47, C55) packed in the analog island, C55 at CN7-28.
+
+## D-39: R10/R53 = Isabellenhütte BVT-I-R005-1.0 (2026-12-12)
+
+**Why:** the CSS2H-2512K-5L00F (D-12, D-30) is out of stock at Digi-Key with no backorders.
+
+| Candidate | R, tol | Power | TCR | Stock (search snapshot 2026-12-12) | Verdict |
+|---|---|---|---|---|---|
+| **Isabellenhütte BVT-I-R005-1.0** (ISAOHM, AEC-Q200) | 5 mΩ, 1 % (p1) | 2.5 W at 70 °C, 1.5 W at 100 °C terminal (p3) | 0 ± 50 ppm/K, 20–60 °C (p3) | Digi-Key ~9.6k | **Chosen** |
+| Thin Film Tech D1MPAC2512QR005FA-T4 | 5 mΩ, 1 % | 3 W | ±50 ppm/°C (code, UNVERIFIED) | Digi-Key ~11k | Alternate; land and datasheet not checked |
+| Bourns CSS2H-2512K-5L00F | 5 mΩ, 1 % | 2.5 W | ±75 ppm/°C | 0, no backorder | Dropped |
+
+- **Land:** BVT p2 pcb-layout proposal: l 7.0, w 3.4, a 1.8 mm → 1.8 × 3.4 pads, 3.4 mm
+  inner gap, with a sense tab per pad turning toward one long side. Same power pads as the
+  CSS2H land, so `R_2512_6332Metric_Kelvin` and both placements stay (U4:2 → R10:1
+  4.97 mm before and after). The BVT drawing does not dimension the sense tabs; the CSS2H
+  strips are kept.
+- **Design:** dissipation is 0.08 W (R10, 4 A) and 0.06 W (R53), far below 1.5 W at 100 °C.
+  `r53_p_rated` = 2.5 W (P70) unchanged. `shunt_tc` stays 75 ppm/K as an envelope: the
+  BVT's ±50 ppm/K is specified for 20–60 °C only and the model assumes a 60 °C rise.
+  `shunt_tol` 1 % now verified (ordering code "-1.0").
+- **Not verified:** stock counts come from search snapshots (Digi-Key and Mouser block
+  automated access); confirm at order. The p5 pulse curve has no R005 line (R53 inrush
+  peak 0.84 mW, D-34, so not limiting).
+- Datasheet: `docs/datasheets/r10-isa-bvt.pdf` (issue 06-Nov-2025).

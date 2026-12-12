@@ -200,8 +200,8 @@ unless stated.
 - J1/J2 wire entry: data sheet p6 side view is open (unhatched) at the clamp on the 5.3 mm
   face and walled on the 5.9 mm face, so the entry is the 5.3 mm side, as the footprint
   draws it (-y): at rot 270 both open to the right board edge (face at x 99.5). Verified (I).
-- R10/R53 CSS2H-2512K-5L00F: Digi-Key out of stock, no backorders; "F" tolerance is on
-  request (data sheet p1). **Open**: pick a stocked 5 mΩ Kelvin 2512 before ordering.
+- R10/R53 = Isabellenhütte BVT-I-R005-1.0 (D-39): same land as the CSS2H, no placement
+  change. Closed.
 - Small passives are packed by the script near their nets and not individually reviewed.
   About 28 references are on F.Fab only (no silkscreen room).
 - Open: fab capability pages, stack thicknesses, 1 oz/2 oz quote.

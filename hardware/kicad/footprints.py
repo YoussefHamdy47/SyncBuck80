@@ -120,7 +120,10 @@ def mfu1206():
 
 
 def r2512_kelvin():
-    """Bourns CSS2H-2512 (R10, R53: CSS2H-2512K-5L00F), data sheet p2 "Recommended Pad Layout".
+    """Bourns CSS2H-2512 data sheet p2 "Recommended Pad Layout"; R10/R53 are now Isabellenhuette
+    BVT-I-R005-1.0 (D-39), whose land (r10-isa-bvt.pdf p2: l 7.0, w 3.4, a 1.8, sense tabs
+    turning toward one long side, not dimensioned) gives the same power pads.
+
 
     Each power pad is 1.80 x 3.40 mm, the two pads 3.40 mm apart (inner edges). From each pad a
     0.46 mm tab runs 1.41 mm toward the centre and turns into a 0.41 mm sense strip that ends

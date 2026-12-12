@@ -3739,7 +3739,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "Bourns CSS2H-2512K-5L00F"
+		(property "MPN" "Isabellenhuette BVT-I-R005-1.0"
 			(at 125.73 63.5 0)
 			(effects
 				(font
@@ -3748,7 +3748,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock"
+		(property "Status" "D-30 input shunt; D-39: BVT land p2 = CSS2H land (1.8 x 3.4 pads, 3.4 gap)"
 			(at 125.73 63.5 0)
 			(effects
 				(font

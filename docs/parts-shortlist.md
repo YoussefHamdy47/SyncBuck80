@@ -60,7 +60,9 @@ package scales the spec's 0.15 W (**ASSUMPTION**).
 
 | Part | Power | TCR | Notes | Source | Verdict |
 |---|---|---|---|---|---|
-| **Bourns CSS2H-2512K-5L00F** | 2.5 W | ±75 ppm/°C incl. terminals | < 5 nH | REV 01/26 p1 | **Primary** (exceeds 50 ppm target) |
+| **Isabellenhütte BVT-I-R005-1.0** | 2.5 W at 70 °C, 1.5 W at 100 °C | 0 ± 50 ppm/K (20–60 °C) | < 2 nH, ISAOHM, AEC-Q200; land = CSS2H land | Nov-2025 p1, p3 (ratings), p2 (land), p5 (pulse) | **Primary** (D-39; Digi-Key ~9.6k in stock per search snapshot 2026-12-12, confirm at order) |
+| Thin Film Tech D1MPAC2512QR005FA-T4 | 3 W | ±50 ppm/°C (code 'Q', UNVERIFIED) | 2-terminal metal strip; land not checked | not on file | Alternate (Digi-Key ~11k per search snapshot) |
+| Bourns CSS2H-2512K-5L00F | 2.5 W | ±75 ppm/°C incl. terminals | < 5 nH | REV 01/26 p1 | Was primary: Digi-Key out of stock, no backorders (2026-12-12) |
 | Vishay WSL2512 5 mΩ | 1 W | ±110 ppm/°C component (5–6.9 mΩ); element < 20 ppm/°C | 2-terminal; element TC only with Kelvin pads | doc 30100 | Alternate |
 | Vishay WSK2512 (4-terminal) | — | — | — | **UNVERIFIED** | Candidate to read |
 
@@ -156,7 +158,7 @@ Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 throu
 | FETs | ISC060N06NM6 (80 V fallback BSC072N08NS5) |
 | Driver | UCC27282 DRC (stock risk) |
 | Inductor | XAL1510-333 |
-| Shunt | CSS2H-2512K-5L00F |
+| Shunt | BVT-I-R005-1.0 (D-39) |
 | CSA | INA296A3 |
 | REF buffer | OPA320 |
 | OCP comparator / OVP comparator | TLV3201 / LMV7235 |
@@ -209,6 +211,6 @@ LMR36015 BOOT 100 nF, VCC 1 µF (p4).
 | J1, J2 | Phoenix Contact 1711725 (MKDS 3/ 2-5,08), 24 A, 400 V | j-phoenix-mkds3.pdf | ratings p2, pins p4, drawing p6 (wire entry on the 5.3 mm face), drilling p7 |
 | L2 | Coilcraft XAL4030-682MEC, 6.8 uH, Isat 3.6 A | l2-xal4040.pdf (XAL40xx family) | table p1, land p4 |
 | L3 | Coilcraft XAL4020-222MEC, 2.2 uH, Isat 5.6 A | l3-xal4020.pdf (same file) | table p1, land p4 |
-| R10, R53 | Bourns CSS2H-2512K-5L00F (Digi-Key: out of stock, no backorders, 2026-12-12) | r10-css2h.pdf | ratings p1, dimensions and land p2 |
+| R10, R53 | Isabellenhütte BVT-I-R005-1.0 (D-39; CSS2H-2512K-5L00F out of stock) | r10-isa-bvt.pdf (CSS2H: r10-css2h.pdf) | ordering code and range p1, dimensions and land p2, TCR and P70/P100 p3, derating p4, pulse p5 |
 | C15, C16 | KEMET A785MN227M1VLAS023 | c15-kemet-a785.pdf (c15-polymer-220u35v.pdf is Rubycon THV: not used) | ratings p7, dimensions p3, land p11 |
 

@@ -134,7 +134,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | C64 | LM74800 A pin to GND, on VIN_FUSED | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | D-35: SNOSD95C p4 asks ≥ 0.1 µF from A to GND; 100 V for the 53.3 V clamp |
 | R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
-| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (Bourns CSS2H land, data sheet p2; sense strips join the pads, net tie at the strip tips) | D-30; same part as R10 |
+| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Isabellenhütte BVT-I-R005-1.0 (D-39) | SyncBuck80:R_2512_6332Metric_Kelvin (Bourns CSS2H land = BVT land, r10-isa-bvt.pdf p2; sense strips join the pads, net tie at the strip tips) | D-30; same part as R10 |
 | NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |
 | C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
@@ -171,7 +171,7 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 | Q1 | High-side FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 (DS Rev 2.1 p12; 80 V fallback BSC072N08NS5 shares the class) | D-05 |
 | Q2 | Low-side FET | same | ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 | D-05 |
 | L1 | Inductor | 33 µH ±20 %, Isat 16.7 A | Coilcraft XAL1510-333 | XAL1510 (15×15 mm), from Coilcraft | `L`, `isat` |
-| R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F (5L00F 'available upon request', p1: confirm stock) | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
+| R10 | Shunt | 5 mΩ 2.5 W | Isabellenhütte BVT-I-R005-1.0 (D-39; CSS2H out of stock) | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
 | C15, C16 | Output polymer | 2 × 220 µF 35 V, 23 mΩ, 3.0 A rms at 125 °C | KEMET A785MN227M1VLAS023 (S-11 closed, H1): `c15-kemet-a785.pdf` p7; A785MW227M1HLAS015 is 50 V, 10 × 16.5 mm | SyncBuck80:KEMET_A785_MN_10x10.2 (land p11) | `cout_bulk`, `cout_bulk_esr` |
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |

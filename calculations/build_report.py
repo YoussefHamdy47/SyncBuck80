@@ -850,9 +850,9 @@ $\Delta T$ = 40 °C, INL 2 LSB, $k_{div}$ = «k_div».
    full scale. ADC term «d6_adc_q» mV; total «d6_e5q» mV at 5 V (vs 30) and «d6_e20q» mV
    at 20 V (vs 60). The external reference is fitted, not optional.
 
-Shunt drift: «d6_shunt» % at 50 ppm/°C and 60 °C rise (spec). The primary CSS2H has
-±75 ppm/°C including terminals → «d6_shunt_p» %, so calibrate hot or use a 4-terminal
-part.
+Shunt drift: «d6_shunt» % at 50 ppm/°C and 60 °C rise (spec). The fitted BVT-I-R005-1.0
+(D-39) is 0 ± 50 ppm/K but only over 20–60 °C, so the model keeps ±75 ppm/°C →
+«d6_shunt_p» %; calibrate hot.
 
 ### D.7 Input-filter stability (Middlebrook)
 
@@ -1048,7 +1048,7 @@ transient «sim_il_pk» A + half the worst ripple «sim_rip2» A (28 V, D = 0.5,
 | F10 | Nucleo VREF+ | 3.3 V regulator | JP8 default: TL1431 shunt reference (UM2505 §7.6.3 p24) | medium |
 | F11 | Bulk cap ESR window | 0.1–0.5 Ω needed | any ESR from 10 mΩ to ≈ 1.6 Ω keeps ≥ 15 dB (model); window not required, $R_d$ optional | low |
 | F13 | §8.2 current-loop gain vs $V_{in}$, $L$ tolerance | PM ≥ 45° | «mi_lo_pm»° at 28 V, $L$ −20 % (designed at 24 V) | medium |
-| F12 | Shunt TC | ≤ 50 ppm/°C | CSS2H 75 ppm, WSL2512 5 mΩ 110 ppm | low |
+| F12 | Shunt TC | ≤ 50 ppm/°C | BVT-I-R005 0 ± 50 ppm/K (20–60 °C only), 75 ppm modelled (D-39) | low |
 
 ---
 
