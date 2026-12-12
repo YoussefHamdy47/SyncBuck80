@@ -20,7 +20,6 @@
 - H2 routing: ISNS_IN routed at x < 46, left of C8 (L4).
 - H2 routing: Q1 needs >= 5 cm2 VIN copper on the third layer (L3), thermal vias at Q1, kept
   to x >= 47. HO/HS pair crosses the SW band.
-- Report text bug: D.7 line prints "15 mOhm / 2 = 11.5 mOhm" (label hard-coded to the spec's 15).
 - U4 is 5.6 mm from L1's body edge (kept at R10 for Kelvin): watch INA296 drift at the bench.
 - VREF+ before first power-up / S-20: check total cap on VREF+/AVDD (<= 9 uF beside C53).
 - C63 MPN; fab rules and stackup thicknesses (no fab page on file).

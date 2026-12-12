@@ -92,6 +92,8 @@ def compute():
     v["dvc_der"] = u(dvc14, 1e3)
     v["cout14"] = u(cout_eff(d, 14), 1e6)
     v["esr_par"] = u(ps.cout_esr(d), 1e3)
+    v["esr_one"] = u(d.cout_bulk_esr, 1e3)
+    v["n_bulk"] = d.n_cout_bulk
     v["f_lc"] = g(ps.lc_pole(d, C=460e-6))
     v["f_lc1"] = g(ps.lc_pole(d, C=cout_eff(d, 1)))
     v["f_esr"] = u(ps.esr_zero(d), 1e-3)
@@ -565,7 +567,7 @@ Primary XAL1510-333: $I_{sat}$ = 16.7 A, DCR 18.7/20.0 mΩ typ/max (Coilcraft Do
 $$\Delta V_C = \frac{\Delta I_L}{8 f_s C_{out}}, \qquad \Delta V_{ESR} = \Delta I_L\,ESR_\parallel,
 \qquad f_{LC} = \frac{1}{2\pi\sqrt{L C_{out}}}, \qquad f_{ESR} = \frac{1}{2\pi\,ESR\,C}$$
 
-* $ESR_\parallel$ = 15 mΩ / 2 = «esr_par» mΩ (two 220 µF polymers).
+* $ESR_\parallel$ = «esr_one» mΩ / «n_bulk» = «esr_par» mΩ (two 220 µF polymers).
 * At 28 → 14 V with 460 µF: $\Delta V_C$ = «dvc» mV (1.4 mV), $\Delta V_{ESR}$ = «dvesr» mV (8 mV).
   With the derated value at 14 V («cout14» µF): «dvc_der» mV. ESR dominates.
 * $f_{LC}$ = «f_lc» Hz (1.3 kHz) at 460 µF; «f_lc1» Hz at 1 V (more ceramic capacitance).

@@ -125,7 +125,7 @@ Primary XAL1510-333: $I_{sat}$ = 16.7 A, DCR 18.7/20.0 mΩ typ/max (Coilcraft Do
 $$\Delta V_C = \frac{\Delta I_L}{8 f_s C_{out}}, \qquad \Delta V_{ESR} = \Delta I_L\,ESR_\parallel,
 \qquad f_{LC} = \frac{1}{2\pi\sqrt{L C_{out}}}, \qquad f_{ESR} = \frac{1}{2\pi\,ESR\,C}$$
 
-* $ESR_\parallel$ = 15 mΩ / 2 = 11.5 mΩ (two 220 µF polymers).
+* $ESR_\parallel$ = 23 mΩ / 2 = 11.5 mΩ (two 220 µF polymers).
 * At 28 → 14 V with 460 µF: $\Delta V_C$ = 1.44 mV (1.4 mV), $\Delta V_{ESR}$ = 12.2 mV (8 mV).
   With the derated value at 14 V (465 µF): 1.42 mV. ESR dominates.
 * $f_{LC}$ = 1.29e+03 Hz (1.3 kHz) at 460 µF; 1.27e+03 Hz at 1 V (more ceramic capacitance).
