@@ -731,3 +731,29 @@ left half, leaving a 45 × 80 mm power area on the right that overhangs the Nucl
 USB connector stays outside the shield. Aligned (unturned), only about 30 mm would remain
 beside CN10. Cost: the Nucleo's mounting holes fall on the shield's left edge (not used),
 and its two buttons are at that edge, partly under the shield.
+
+## D-37: HRTIM fault routing and firmware parameters FD-01 … FD-06 (2026-12-12)
+
+**Fault routing (RM0440 Rev 9 Table 228 p888, Table 83/84 p395, p964, p1120).** Each
+HRTIM fault channel takes one source: its pin, one fixed comparator, or EEVx_muxout.
+FLT1 is PA12 *or* COMP2, so COMP2 cannot use FLT1, and COMP7 has no fixed channel.
+Decision: FLT1 = PA12 pin (external latch), FLT4 = COMP1 (direct), FLT5 = EEV5_muxout
+with EE5SRC = 2 (COMP7, input OV), FLT6 = EEV6_muxout with EE6SRC = 1 (COMP2, tracking
+OVP). No pin change. The EEV-path latency is not in DS12288 Table 60: measured at B1.
+DAC mapping at INMSEL = 000: COMP1 DAC3_CH1, COMP2 DAC3_CH2, COMP7 DAC4_CH1 (Table 200
+p769).
+
+**Firmware parameters (now `Design` fields; firmware/ARCHITECTURE.md):**
+
+| ID | Field | Value | Why |
+|---|---|---|---|
+| FD-01 | `i_comp1_trip` | 6.4 A | above the external trip max 6.13 A, below the ISNS clip 6.62 A (shunt +1.45 %): a backup, not a racing primary |
+| FD-02 | `d_sample_on_enter` / `d_sample_on_exit` | 0.52 / 0.48 | sample-region hysteresis; both points ≥ T_s/4 from any edge |
+| FD-03 | `n_precharge_periods` | 1 | low-side-only bootstrap pre-charge at soft-start; length checked at B1 |
+| FD-04 | `vin_rise_slope_max` | 1 V/s (0.1 V between 100 ms averages) | input-stable "not rising"; the inrush ramp is ≥ 390 V/s |
+| FD-05 | `v_ovp_sns_disagree` | 1 V | VOUT_SNS vs VOUT_OVP plausibility → sensor fault |
+| FD-06 | `t_fw_vin_response_max` | 400 µs | firmware input UV/OV at the 5 kHz VIN rate (22 nF reservoir). **Accepted** instead of the spec's ~50 µs: COMP7 (OV) and the LM74800 (UV, 19.0 V) cover the fast cases |
+
+**Slow ADC rates:** the HRTIM ADC post-scaler divides by at most 32 (p975), so the 5 kHz
+VIN rate uses ÷20 (10 kHz) plus injected discontinuous mode (p624) with VIN in every
+second slot.

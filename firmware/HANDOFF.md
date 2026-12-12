@@ -1,51 +1,29 @@
 # Firmware track hand-off
 
 This file is the firmware track's hand-off. `docs/handoff.md` belongs to the hardware
-track. Never run two firmware sessions at once.
+track. Never run two firmware sessions at once. Earlier entries: `docs/archive/`.
 
-## F1: architecture (done, 2026-12-12)
+## F2a: RM0440 checks and FD-01 … FD-06 (done, 2026-12-12)
 
-**What changed:** added `firmware/ARCHITECTURE.md`. It covers:
+**What changed**
+* `firmware/ARCHITECTURE.md`: every RM0440 claim checked, with printed page numbers
+  (§8.1 table). §1.1 fault routing, §1.2/§1.3 ADC triggers and rates, §1.4 DAC mapping,
+  §1.5 VREFBUF reset now cite RM0440 Rev 9.
+* **Fault routing:** FLT1 = PA12 pin; FLT4 = COMP1; FLT5 = EEV5 (COMP7); FLT6 = EEV6
+  (COMP2). The claim "FLT1 takes PA12 or COMP2, not both" is confirmed. **No pin moves.**
+* **ADC:** regular trigger 1 on Timer A CMP3 (value moves with the sample region);
+  injected trigger 2 on CMP4. Post-scaler max ÷32, so VIN 5 kHz = ÷20 + injected
+  discontinuous mode.
+* `Design` gains FD-01 … FD-06 fields; `docs/decisions.md` D-37; tests in
+  `calculations/tests/test_firmware_params.py`.
+* FD-06 (400 µs firmware input UV/OV response) is accepted and logged.
 
-* the peripheral plan: HRTIM symmetric-pulse PWM, ADC trigger timing with the τ offset,
-  the COMP/DAC thresholds and codes, VREFBUF off;
-* the ISR budget: a 0.8–1.2 µs critical path, 1.0–1.5 µs in total, against the 2 µs
-  budget;
-* the state machine, including the 1 s input-stable rule and the latch-clear rule;
-* the three protection layers, with their thresholds;
-* the toolchain: gcc + CMake + LL, no HAL;
-* the host-test plan against `sim.py`.
-
-No code was written.
-
-**Key choices:**
-
-* **Symmetric pulse.** The on-time is centred on mid-period and the off-time on the
-  rollover, so the two sample points are fixed.
-* **Effective delay.** It is 1.0 T_s in the on-time region and 1.5 T_s in the off-time
-  region. If the critical path misses its deadline, the fallback is 2.0 T_s, where
-  `loops.py` gives a current-loop PM of 47.1° and a GM of 7.5 dB.
-* **ADC clock** is synchronous at HCLK/4 = 42.5 MHz. The ISR runs on ADC2 EOC.
-
-**New numbers, FD-01 … FD-06:** they are proposed in ARCHITECTURE.md §8. They are not yet
-in `Design` or in `docs/decisions.md`. I did not edit `decisions.md`, because a hardware
-session may be running.
-
-## Next: F2 (project skeleton)
-
-Before writing any code:
-
-1. **RM0440 is not in the repo.** Get it and check the items in ARCHITECTURE.md §8.1.
-   The most important one is whether COMP2 (tracking OVP) and COMP7 (input OV) can reach
-   an HRTIM fault channel while FLT1 is the PA12 pin. If they cannot, it may mean a pin
-   change, which the **hardware track** has to know about before H3 routes the analog
-   lines.
-2. Move FD-01 … FD-06 into `Design` and `decisions.md`, in a session that owns
-   `decisions.md`.
-
-## Open questions for you
-
-* Is there a host C compiler on this PC (MSYS2 MinGW-w64 gcc, or LLVM clang)? The host
-  tests (§7) need one.
-* Is it OK that the firmware input UV/OV response is 200–400 µs (5 kHz VIN rate) instead
-  of the spec's ~50 µs? COMP7 and the LM74800 cover the fast cases (FD-06).
+## Open items
+* B1: measure the EEV-sourced fault latency (COMP2/COMP7 → PWM_H low); DS12288 Table 60
+  has no figure for it.
+* B1: FD-03 pre-charge length and FD-01 COMP1 margin.
+* Host C compiler for the §7 host tests (MSYS2 MinGW-w64 gcc or LLVM clang): not yet
+  confirmed on this PC.
+* Spec §9.1 says ~50 µs input UV/OV; D-37 accepts 400 µs in firmware. A spec note is
+  the reviewer's call.
+* Next: F2 project skeleton (CMake + LL, register images generated from `primary_parts()`).

@@ -316,6 +316,14 @@ class Design:
     aux12_L: float = 6.8e-6
     aux12_i_rated: float = 1.5        # LMR36015 rated output current (shortlist)
     aux12_ripple_frac: float = 0.30   # inductor ripple target vs rated current
+    # --- firmware decisions FD-01 ... FD-06 (firmware/ARCHITECTURE.md, decisions.md D-37) ---
+    i_comp1_trip: float = 6.4         # FD-01: COMP1 second OCP, above external trip max, below ISNS clip
+    d_sample_on_enter: float = 0.52   # FD-02: on-time sampling above this duty
+    d_sample_on_exit: float = 0.48    # FD-02: back to off-time sampling below this duty
+    n_precharge_periods: int = 1      # FD-03: low-side-only bootstrap pre-charge periods at soft-start (B1)
+    vin_rise_slope_max: float = 1.0   # FD-04: V/s, input-stable "not rising" (0.1 V per 100 ms)
+    v_ovp_sns_disagree: float = 1.0   # FD-05: VOUT_SNS vs VOUT_OVP plausibility limit, V
+    t_fw_vin_response_max: float = 400e-6  # FD-06: firmware input UV/OV response, accepted (2 VIN samples)
 
     notes: Dict[str, str] = field(default_factory=dict)
 

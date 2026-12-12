@@ -12,10 +12,10 @@ it is marked **FD-xx** (firmware decision). F2 adds it to `Design` and logs it i
   (ADC clock), Table 67 p141 (R_AIN against sampling time, already in
   `schematic.ADC_RAIN_MAX_12B`), Table 79 p163 (COMP). The extracted text of Tables 60
   and 79 is jumbled. Only the values given below were read with confidence.
-* **RM0440 is not in the repository.** Every register-level statement below that cites
-  RM0440 is **UNVERIFIED**: HRTIM fault and comparator routing, ADC trigger sources and
-  post-scaler, DAC-to-COMP mapping, and the VREFBUF reset state. F2 must check these
-  first (§8, item 1).
+* **RM0440 Rev 9** (March 2025) is `docs/datasheets/rm0440.pdf`. Page numbers are the
+  printed ones (PDF page − 1). All register-level claims were checked in F2a (§8.1). One
+  change came out of it: COMP2 and COMP7 reach the HRTIM through EEV-sourced fault
+  channels (§1.1). No pin moves.
 
 ---
 
@@ -25,10 +25,10 @@ it is marked **FD-xx** (firmware decision). F2 adds it to `Design` and logs it i
 |---|---|---|---|
 | PWM_H / PWM_L | HRTIM1 Timer A, CHA1 / CHA2, complementary | PA8 / PA9 | 200 kHz, dead time in the HRTIM |
 | Timing reference for ADC triggers | HRTIM1 Timer A compares (CMP3, CMP4) | — | §1.2 |
-| External fault latch (OCP, fixed OVP, POR) | HRTIM1 FLT1, digital, active high | PA12 | FAULT = U8 Q |
-| Second OCP | COMP1 (INP = ISNS) with DAC3_CH1 → HRTIM fault | PA1 | FD-01 |
-| Tracking OVP | COMP2 (INP = VOUT_OVP) with DAC3_CH2 → HRTIM fault | PA7 | Vset + 1 V |
-| Input OV 32 V | COMP7 (INP = VIN_SNS) with DAC4_CHx → HRTIM fault | PB14 | |
+| External fault latch (OCP, fixed OVP, POR) | HRTIM1 FLT1 (FLT1SRC = pin), active high | PA12 | FAULT = U8 Q |
+| Second OCP | COMP1 (INP = ISNS) with DAC3_CH1 → FLT4 (FLT4SRC = COMP1) | PA1 | FD-01 |
+| Tracking OVP | COMP2 (INP = VOUT_OVP) with DAC3_CH2 → EEV6 → FLT6 | PA7 | Vset + 1 V |
+| Input OV 32 V | COMP7 (INP = VIN_SNS) with DAC4_CH1 → EEV5 → FLT5 | PB14 | |
 | Control samples | ADC1 (ISNS, IN2), ADC2 (VOUT_SNS, IN1), triggered together by HRTIM | PA1, PA0 | regular group |
 | Slow samples | ADC1/ADC2 injected group, HRTIM-triggered, half a period away from the control sample | PB14, PC0, PC2, PC3, PA4, PA7 | §1.3 |
 | LATCH_CLR_N | GPIO, open-drain, idle released (R24 10 k pull-up to the power board +3V3) | PC8 | §4.3 |
@@ -45,8 +45,9 @@ off.
 
 * f_HRTIM = 170 MHz. With the DLL (×32) the resolution is t_RES = 184 ps (DS12288
   Table 59 p134, `Design.t_pwm_res`). Period: 5 µs / 184 ps = **27 200 counts**. This
-  fits the 16-bit period register, with the prescaler set to the high-resolution
-  setting (RM0440, UNVERIFIED).
+  fits the 16-bit period register with CKPSC = 000 (×32, 184 ps, minimum PWM frequency
+  83.0 kHz; RM0440 Table 231 p889). Period and compare limits at CKPSC = 0 are
+  0x0060 … 0xFFDF (Table 232 p893); 27 200 = 0x6A40 is inside.
 * **Symmetric pulse in up-counting mode.** CHA1 is set on CMP1 = (1 − D)·PER/2 and reset
   on CMP2 = (1 + D)·PER/2. The on-time is then centred on PER/2 and the off-time on the
   period rollover, for any D. This needs only set/reset on compare, which every HRTIM
@@ -67,20 +68,29 @@ off.
   latch output is clean, and every filter step adds latency. Digital fault latency is
   9 ns typ / 20 ns max (Table 60 p135). The three comparators enter as internal fault
   sources, with analog fault latency 16 ns typ from COMPx_INP to the output (Table 60;
-  max not read cleanly). Fault lock bits are set after configuration.
-* **Open question (blocking for F2): fault-channel routing.** As far as I know RM0440 lets
-  each FLTx take *either* its pin *or* one fixed comparator. The FLT1 internal source may be
-  COMP2, which is also our tracking OVP. If that is right, COMP2 has to use another
-  channel, or reach the outputs through an external event set to "reset output". Expected
-  mapping (UNVERIFIED): FLT1 ↔ PA12/COMP2, FLT2 ↔ PA15/COMP4, FLT3 ↔ PB10/COMP6,
-  FLT4 ↔ PB11/COMP1, FLT5 ↔ PB0/COMP3, FLT6 ↔ PC10/COMP5. On that list COMP7 has no fault
-  channel. Before any code, F2 checks this in RM0440 and CubeMX. If COMP2 or COMP7 cannot
-  reach a fault channel, there are three options, in this order of preference:
-  1. A G4 fault source option that takes an external event, if RM0440 has one.
-  2. An external event (EEV, low-latency mode, 19 ns typ, Table 61 p135) that resets CHA1
-     and sets CHA2 inactive, plus an interrupt that sets the software fault.
-  3. Moving VIN_SNS or VOUT_OVP to a comparator that has a fault channel. That is a
-     **pin change**, so it goes to the hardware track before H3.
+  max not read cleanly). Fault lock bits (FLTxLCK) are set after configuration; they make
+  FLTxE, FLTxP, FLTxSRC and FLTxF read-only (RM0440 p967).
+* **Fault-channel routing (settled in F2a).** Each FLTx takes exactly one of three
+  sources, chosen by FLTxSRC[1:0]: 00 its pin, 01 one fixed comparator, 10 EEVx_muxout;
+  11 is reserved (RM0440 Table 228 p888, Table 84 p395, FLTxSRC description p1120).
+  Fixed pairs: FLT1 PA12/COMP2, FLT2 PA15/COMP4, FLT3 PB10/COMP6, FLT4 PB11/COMP1,
+  FLT5 PB0 (or PC7)/COMP3, FLT6 PC10/COMP5. So FLT1 cannot take PA12 *and* COMP2, and
+  COMP7 has no fixed fault channel. EEVx_muxout is taken right after the EExSRC input
+  multiplexer (p964), and the EEV multiplexer reaches comp2_out on EEV1 (EExSRC = 1) and
+  EEV6 (EExSRC = 1), comp7_out on EEV5 (EExSRC = 2) and EEV10 (Table 83 p395). Routing:
+
+  | Fault | FLTxSRC | Source | Signal |
+  |---|---|---|---|
+  | FLT1 | 00 | PA12 pin | external latch, U8 Q |
+  | FLT4 | 01 | COMP1 | second OCP (FD-01) |
+  | FLT5 | 10 | EEV5_muxout, EE5SRC = 2 → comp7_out | input OV 32 V |
+  | FLT6 | 10 | EEV6_muxout, EE6SRC = 1 → comp2_out | tracking OVP |
+
+  No pin change. EEV5 and EEV6 are used only as fault sources (their pins stay free).
+  All four: polarity high, FLTxF = 0000, so the fault acts asynchronously, without the
+  f_HRTIM clock (p964). DS12288 Table 60 gives no latency for the EEV-sourced fault
+  path; the expectation is the analog-fault figure plus the multiplexer. It is measured
+  at B1 (COMP7 and COMP2 trip to PWM_H low).
 
 ### 1.2 ADC trigger timing (spec §7.1, §13; D.5)
 
@@ -105,9 +115,13 @@ therefore fires at
 where t_samp(ISNS) = 12.5 cycles (`adc_min_cycles` for 100 Ω: 7.0 cycles → 12.5).
 At 42.5 MHz (below) that is 294 ns, so the trigger fires about 130 ns *before* the
 interval midpoint. The τ value is a `Design` parameter. It is re-measured at T-20 and
-updated there. Its sources are HRTIM Timer A CMP3 (on-time point) and CMP4 (off-time
-point). The ISR switches the source as the region changes. Which compares can be ADC
-trigger sources is RM0440, UNVERIFIED. The Master timer is the fallback.
+updated there. **Source: HRTIM ADC trigger 1 on Timer A CMP3** (ADC1TAC3, RM0440
+p1108), which ADC1 and ADC2 take as regular trigger hrtim_adc_trg1 (EXTSEL 10101, p618).
+CMP3 always marks the control sample; the ISR moves its *value* between the on-time and
+off-time point as the region changes, so the trigger source is never switched. The
+injected triggers (hrtim_adc_trg2/4, and the even triggers 6/8/10) offer Timer A CMP2,
+CMP4 or period but not CMP3 (p1111, p1115, p1125). So the slow samples use **trigger 2
+on Timer A CMP4** (ADC2TAC4), placed half a period from CMP3.
 
 **ADC clock: synchronous HCLK/4 = 42.5 MHz** (f_ADC max 60 MHz, Table 66 p138). We use the
 synchronous clock because it gives a fixed trigger-to-sample latency, with no ±1-cycle
@@ -133,9 +147,14 @@ data registers.
 | NTC_HS / NTC_LS / NTC_L | PC2, PC3 (ADC12), PA4 (ADC2 IN17) | 1 kHz, round robin | thermal derating |
 | VREFINT, die temperature | internal | 10 Hz | self-test of VREF+ (§3.1) |
 
-These run in the injected groups. Each conversion is triggered by HRTIM half a period
-away from the control sample (CMP3 and CMP4 swapped), with the HRTIM ADC post-scaler setting the rate
-(RM0440, UNVERIFIED). **Rule: an injected conversion must end before the next control
+These run in the injected groups, triggered by HRTIM trigger 2 (Timer A CMP4) half a
+period away from the control sample. **Rates:** the post-scaler ADCxPSC[4:0] divides by
+at most 32 (RM0440 p975, HRTIM_ADCPS1 p1128), so the slowest trigger is 6.25 kHz; it
+cannot give 5 kHz or 1 kHz alone. Plan: ADC2PSC = 19 (÷20, 10 kHz) and injected
+discontinuous mode (JDISCEN = 1: one channel of the JSQR sequence per trigger, p624).
+ADC1 JSQR = VIN, ISNS_IN, VIN, NTC_HS gives VIN exactly 5 kHz (`f_vin_sample_max`) and
+the others 2.5 kHz; the supervisor reads the latest value at 1 kHz. ADC2 does the same
+for VOUT_OVP, NTC_LS, NTC_L. **Rule: an injected conversion must end before the next control
 trigger.** If one is still running, the control conversion waits, and the sample
 moves. Each slow conversion is ≤ 47.5 + 12.5 cycles = 1.4 µs, which fits in the free half-period.
 Because of the pin reservoirs (22 nF on VIN_SNS, 100 nF at the NTC pins per
@@ -154,8 +173,10 @@ reference is VREF+ = 2.5 V, so a code is V / 2.5 × 4096.
 |---|---|---|---|---|---|---|
 | COMP1 | ISNS | DAC3_CH1 | **6.4 A** (FD-01) | 0.821 + 6.4 × 0.25 = 2.421 V | 3967 | see below |
 | COMP2 | VOUT_OVP | DAC3_CH2 | V_set + 1 V, held on downward steps | (V_set + 1) × 0.0909 | 298 … 3128 (2 … 21 V) | spec §9.1, §9.3 |
-| COMP7 | VIN_SNS | DAC4_CHx | 32 V (`v_ovp_hw`) | 1.882 V (`vin_sense`) | 3084 | spec §9.4 |
+| COMP7 | VIN_SNS | DAC4_CH1 | 32 V (`v_ovp_hw`) | 1.882 V (`vin_sense`) | 3084 | spec §9.4 |
 
+* **DAC → COMP mapping:** INMSEL = 000 selects DAC3_CH1 for COMP1, DAC3_CH2 for COMP2
+  and DAC4_CH1 for COMP7 (RM0440 Table 200 p769).
 * **FD-01, COMP1 = 6.4 A.** The external OCP trips at 6.00 A ± 2.1 % (`trip_tol`), so at
   most 6.13 A. The ISNS ADC clips at 6.62 A with the shunt 1.45 % high (`adc_ranges`). A
   COMP1 threshold of 6.4 A stays above the external trip, so the external path normally
@@ -176,7 +197,8 @@ reference is VREF+ = 2.5 V, so a code is V / 2.5 × 4096.
 
 VREF+ is the external REF35250 2.5 V through R46. JP8 must be removed (S-20). **VREFBUF
 stays off:** VREFBUF_CSR has ENVR = 0 and HIZ = 1, so the VREF+ pin is an input. This is
-written explicitly at boot, whatever the reset value (RM0440, UNVERIFIED). Nothing else
+written explicitly at boot. That is also the reset state: VREFBUF_CSR resets to
+0x0000 0002, HIZ = 1, ENVR = 0 (RM0440 §23.4.1 p766). Nothing else
 in the code may touch VREFBUF. A unit test checks the generated register image.
 
 ---
@@ -354,9 +376,9 @@ input-OV event.
 | Threat | Path | Threshold | Speed |
 |---|---|---|---|
 | External latch | FLT1 → HRTIM outputs off | — | 9 / 20 ns (Table 60) |
-| Second OCP | COMP1 + DAC3 → HRTIM fault | 6.4 A (FD-01) | ≈ 16 ns + COMP |
-| Tracking OVP | COMP2 + DAC3 → HRTIM fault | V_set + 1 V | < 1 µs |
-| Input OV | COMP7 + DAC4 → HRTIM fault | 32 V | < 1 µs, before the TVS at 36.7 V (D.3) |
+| Second OCP | COMP1 + DAC3 → FLT4 | 6.4 A (FD-01) | ≈ 16 ns + COMP |
+| Tracking OVP | COMP2 + DAC3 → EEV6 → FLT6 | V_set + 1 V | < 1 µs (B1 measures) |
+| Input OV | COMP7 + DAC4 → EEV5 → FLT5 | 32 V | < 1 µs, before the TVS at 36.7 V (D.3) |
 | Shoot-through | HRTIM dead time | 50 ns | — |
 | Hang | IWDG reset → pins high-Z → R16/R17 hold the FETs off | ≈ 10 ms | — |
 
@@ -482,19 +504,29 @@ The host tests need a host C compiler on Windows: MSYS2 MinGW-w64 gcc, or LLVM c
 
 ---
 
-## 8. Open items for F2
+## 8. RM0440 checks and open items
 
-1. **RM0440 checks** (download RM0440 into `docs/datasheets/`; record pages in
-   `parts-shortlist.md`):
-   * HRTIM fault-channel ↔ comparator mapping, and whether COMP2 and COMP7 can reach a
-     fault channel alongside PA12/FLT1 (§1.1). **Possibly a pin change for the hardware
-     track. Settle it before H3 routes the analog lines.**
-   * DAC3/DAC4 → COMP1/2/7 inverting-input mapping;
-   * HRTIM ADC trigger sources (CMP3/CMP4 of Timer A) and the post-scaler;
-   * VREFBUF reset state;
-   * the HRTIM period prescaler at 184 ps.
-2. Add FD-01 … FD-06 to `Design` and `docs/decisions.md`. They are: COMP1 6.4 A, sample
-   hysteresis 0.48/0.52, low-side pre-charge period, the not-rising slope of 1 V/s, the
-   divider-disagreement limit of 1 V, and the 5 kHz VIN rate against the spec's 50 µs.
+### 8.1 RM0440 checks (done, F2a, 2026-12-12)
+
+RM0440 Rev 9, printed page numbers. Nothing in this file is UNVERIFIED against RM0440
+any more.
+
+| Claim (F1) | Result | RM0440 |
+|---|---|---|
+| FLT1 takes PA12 *or* COMP2, not both | **Confirmed.** FLTxSRC: 00 pin, 01 comparator, 10 EEVx_muxout, 11 reserved | Table 228 p888, Table 84 p395, p1120 |
+| Fixed pairs FLT1…6 ↔ COMP2/4/6/1/3/5; COMP7 has none | **Confirmed** | Table 228 p888 |
+| Option 1 of F1 (fault from an external event) exists | **Yes:** FLTxSRC = 10 takes EEVx_muxout. COMP2 → EEV6 → FLT6, COMP7 → EEV5 → FLT5; no pin change | Table 83 p395, p964 |
+| DAC3/DAC4 → COMP1/2/7 inverting inputs | DAC3_CH1, DAC3_CH2, DAC4_CH1 at INMSEL = 000 | Table 200 p769 |
+| Timer A CMP3/CMP4 as ADC triggers | Trigger 1 (regular): TAC3, TAC4, TAPER. Triggers 2/4/6/8/10 (injected): TA CMP2/CMP4/period, not CMP3. Design: regular on CMP3, injected on CMP4 | p1108, p1111, p1115, p1125, p618–619 |
+| Post-scaler sets the slow rates | Only ÷1…÷32 (≥ 6.25 kHz at 200 kHz). Design: ÷20 plus injected discontinuous mode | p975, p1128, p624 |
+| VREFBUF reset state | 0x0000 0002: HIZ = 1, ENVR = 0 (off, pin high-Z) | §23.4.1 p766 |
+| HRTIM prescaler at 184 ps | CKPSC = 000; min PWM 83.0 kHz; PER 0x0060…0xFFDF | Table 231 p889, Table 232 p893 |
+
+### 8.2 Open items for F2
+
+1. **B1 measurement:** latency of the EEV-sourced faults (COMP2 → FLT6, COMP7 → FLT5)
+   to PWM_H low. DS12288 Table 60 does not give it.
+2. FD-01 … FD-06 are now `Design` fields and decision D-37. FD-03 (pre-charge length)
+   and FD-01 (COMP1 margin) are re-checked at B1.
 3. `Design.v_adc_fs` default is 3.3 V. `primary_parts()` overrides it to 2.5 V. The
    firmware generator must use `primary_parts()` only.
