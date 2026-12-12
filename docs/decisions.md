@@ -757,3 +757,18 @@ p769).
 **Slow ADC rates:** the HRTIM ADC post-scaler divides by at most 32 (p975), so the 5 kHz
 VIN rate uses ÷20 (10 kHz) plus injected discontinuous mode (p624) with VIN in every
 second slot.
+
+## D-38: H1 placement review fixes and C15/C16 part (2026-12-12)
+
+- **C15/C16 = KEMET A785MN227M1VLAS023** (A785 data sheet p7): 220 µF, 35 V, 23 mΩ,
+  3.0 A rms at 125 °C, 10 × 10.2 mm, land p11. The 15 mΩ parts of the series are 10 × 16.5 mm
+  tall (A785MW227M1HLAS015 is also 50 V). `Design.cout_bulk_esr` = 23 mΩ: ESR ripple
+  12.2 mV p-p at 28 → 14 V, ESR zero 31 kHz; ≥ 10 mΩ keeps the D.7 margin. The Appendix A
+  tests keep the spec's 15 mΩ numbers explicitly.
+- **Hot loop:** C3-C8 upright in one row across the Q1-tab / Q2-source line, so every
+  capacitor closes on L1 without vias; C3-C5 next to the FETs set the loop (14.5 × 9.4 mm).
+- **Gate driver below the SW band:** U2 had blocked the only SW path to L1. The SW band
+  (Q1 sources, Q2 tab → L1) is now a keep-out; LO runs under Q2 over PGND (7.3 mm), the
+  HO/HS pair crosses the band (9.2 mm). L1 moved 1.2 mm right.
+- **Aux supplies moved to x 68-75, y 66-77**, ≥ 15 mm from the CN7 ADC pins; the VOUT_SNS
+  RC chain (C21, R47, C55) packed in the analog island, C55 at CN7-28.

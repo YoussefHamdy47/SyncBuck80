@@ -61,7 +61,7 @@ class Design:
     # --- output capacitors (4.3) ---
     n_cout_bulk: int = 2
     cout_bulk: float = 220e-6         # polymer, no DC-bias derating
-    cout_bulk_esr: float = 15e-3
+    cout_bulk_esr: float = 23e-3     # KEMET A785MN227M1VLAS023, 100 kHz 20 C (A785 data sheet p7)
     n_cout_cer: int = 4
     cout_cer: CeramicCap = CeramicCap(10e-6, 50, v_half=20.0, part="10 uF 50 V X7R 1210")
 

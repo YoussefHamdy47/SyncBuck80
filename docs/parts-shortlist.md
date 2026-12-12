@@ -108,7 +108,7 @@ independent OCP path.
 | Input bulk 220 µF ≥ 35 V, ESR 0.1–0.5 Ω | Panasonic **EEU-FR1J221L (63 V)**, was EEU-FR1H221 (50 V) | Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf): no surge rating (p1); model page (industrial.panasonic.com/sa/products/pt/aluminum-cap-lead/models/EEUFR1J221L): 10 × 25 mm, 1.5 A @100 kHz, 33 mΩ (**UNVERIFIED**, from search summary) | — | D-25: rated ≥ 53.3 V clamp; fit an $R_d$ footprint (0 Ω default) |
 | Input ceramics 6 × 4.7 µF **100 V** X7S 1210 (also C40/C41) | TDK C3225X7S2A475K200AB (was Murata GRM32ER71H475KA88L, 50 V) | TDK product page (product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C3225X7S2A475K200AB): 4.7 µF ±10 %, 100 V, X7S, 3.2 × 2.5 × 2.0 mm, not AEC-Q200; DC-bias graph **not read**, model kept at 2 µF @24 V (ASSUMPTION, S-19) | — | D-25 |
 | Output ceramics 4 × 10 µF 50 V X7R 1210 | Murata GRM32ER71H106KA12L | derating curve **UNVERIFIED** (model: 5 µF @20 V) | — | Primary pending curve check |
-| Output polymer 2 × 220 µF 35 V, 15 mΩ | — | **UNVERIFIED**: no part number with these values was found | — | **Open** |
+| Output polymer 2 × 220 µF 35 V, 15 mΩ | KEMET **A785MN227M1VLAS023** | `c15-kemet-a785.pdf` p7: 220 µF, 35 V, 23 mΩ (100 kHz 20 °C), 3.0 A rms at 125 °C, 10 × 10.2 mm; land p11. A785MW227M1HLAS015 is 50 V, 10 × 16.5 mm | — | D-38 (H1) |
 
 ESR window check (D.7, 1 m and 2 m cable, 30 mΩ/m): every ESR from 10 mΩ to about
 1.6 Ω keeps ≥ 15 dB margin. Even with a 5 mΩ/m cable a 10 mΩ bulk part keeps ≈ 25 dB.
@@ -165,7 +165,7 @@ Note: on the Nucleo-G474RE, VREF+ comes by default from an on-board TL1431 throu
 | Aux | LMR36015 + TPS62160 |
 | Reference | REF35250 (D-21) |
 | Input bulk | 220 µF electrolytic (ESR ≤ ≈ 1 Ω), optional $R_d$ footprint |
-| Output polymer | **open** |
+| Output polymer | KEMET A785MN227M1VLAS023 (D-38) |
 
 ---
 
@@ -206,9 +206,9 @@ LMR36015 BOOT 100 nF, VCC 1 µF (p4).
 
 | Ref | Part | File in docs/datasheets | Pages |
 |---|---|---|---|
-| J1, J2 | Phoenix Contact 1711725 (MKDS 3/ 2-5,08), 24 A, 400 V | j-phoenix-mkds3.pdf | ratings p2, pins p4, drawing p6, drilling p7 |
+| J1, J2 | Phoenix Contact 1711725 (MKDS 3/ 2-5,08), 24 A, 400 V | j-phoenix-mkds3.pdf | ratings p2, pins p4, drawing p6 (wire entry on the 5.3 mm face), drilling p7 |
 | L2 | Coilcraft XAL4030-682MEC, 6.8 uH, Isat 3.6 A | l2-xal4040.pdf (XAL40xx family) | table p1, land p4 |
 | L3 | Coilcraft XAL4020-222MEC, 2.2 uH, Isat 5.6 A | l3-xal4020.pdf (same file) | table p1, land p4 |
-| R10, R53 | Bourns CSS2H-2512K-5L00F | r10-css2h.pdf | ratings p1, dimensions and land p2 |
-| C15, C16 | **open** | c15-polymer-220u35v.pdf is Rubycon THV: not used | p27 of the catalogue |
+| R10, R53 | Bourns CSS2H-2512K-5L00F (Digi-Key: out of stock, no backorders, 2026-12-12) | r10-css2h.pdf | ratings p1, dimensions and land p2 |
+| C15, C16 | KEMET A785MN227M1VLAS023 | c15-kemet-a785.pdf (c15-polymer-220u35v.pdf is Rubycon THV: not used) | ratings p7, dimensions p3, land p11 |
 

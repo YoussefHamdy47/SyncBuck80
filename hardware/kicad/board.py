@@ -46,22 +46,24 @@ CN10_PIN1 = nuc(70 - (70 - 63.5) / 2 - 2.54, PIN1_V)  # odd column, u = 64.21
 # Fixed placements: ref -> (x, y, angle), in the order of layout-plan.md section 3. Everything
 # else is packed near what it connects to.  Rotation is KiCad's (counter-clockwise on screen).
 ANCHORS = {
-    # 1. hot loop: Q1 (tab/VIN left, SW pins right) over Q2 (PGND pins left, SW tab right);
-    #    C3-C8 in two columns on the VIN/PGND side, 4 on Q1's tab side (VIN pad right), 2 on Q2's
+    # 1. hot loop: Q1 (tab/VIN left, SW pins right) over Q2 (PGND pins left, SW tab right).
+    #    VIN (Q1 tab) and PGND (Q2 sources) meet on the left edge at y ~31.4, so C3-C8 stand
+    #    upright across that line (VIN pad up, PGND pad down) on L1: C3-C5 next to the FETs
+    #    carry the HF loop (H1 review), C6-C8 continue the row to the left.
     "Q1": (69.5, 28.0, 180), "Q2": (69.5, 33.6, 0),
-    "C3": (58.1, 27.6, 0), "C4": (62.9, 27.6, 180),
-    "C5": (58.1, 30.8, 0), "C6": (62.9, 30.8, 180),
-    "C7": (58.1, 34.0, 180), "C8": (62.9, 34.0, 0),
-    # 2. gate driver beside the SW side of both FETs
-    "U2": (75.5, 30.8, 90),
-    # bootstrap (HB-HS) and VDD capacitors at U2, HO/LO turn-off diodes, DNP snubber at Q2
-    "C9": (76.6, 33.8, 0), "C10": (74.1, 35.0, 270), 
-    # gate loops: Q1 (gate top right) between U2 and its gate; Q2 (gate bottom left) below Q2
-    "R2": (75.0, 26.2, 180), "D2": (75.6, 24.2, 0), "R3": (75.6, 22.3, 180), "R6": (75.0, 28.0, 0),
+    "C3": (64.3, 31.4, 270), "C4": (61.05, 31.4, 270), "C5": (57.8, 31.4, 270),
+    "C6": (54.55, 31.4, 270), "C7": (51.3, 31.4, 270), "C8": (48.05, 31.4, 270),
+    # 2. gate driver below the SW band (Q1 sources / Q2 tab -> L1 at y 27-32.6 stays clear):
+    #    HS/HO/HB face up and right, LO bottom-left runs under Q2 to R4 over PGND
+    "U2": (75.4, 34.6, 180),
+    # bootstrap (HB-HS) right of U2, VDD capacitor below it; DNP snubber from L1's SW pad
+    "C9": (78.4, 34.3, 90), "C10": (75.4, 37.6, 180),
+    # gate loops: Q1 (gate top right) network above the SW band; Q2 (gate bottom left) below Q2
+    "R2": (74.7, 25.5, 180), "D2": (75.0, 23.0, 0), "R3": (75.0, 21.0, 0), "R6": (78.0, 25.6, 90),
     "R4": (65.2, 37.2, 0), "R5": (65.2, 38.9, 180), "D3": (65.2, 40.8, 0), "R7": (62.0, 37.2, 180),
-    "R9": (72.3, 39.0, 270), "C13": (72.3, 43.2, 270),
+    "R9": (77.0, 40.4, 180), "C13": (72.8, 40.4, 180),
     # 3. L1 -> R10 -> output caps -> J2 in one straight line down the right side
-    "L1": (86.1, 31.0, 0), "R10": (89.5, 45.0, 270),
+    "L1": (87.35, 31.0, 0), "R10": (89.5, 45.0, 270),
     "NT1": (93.3, 44.5, 0), "NT2": (93.3, 45.5, 0),
     "C17": (91.0, 52.5, 0), "C18": (95.8, 52.5, 0), "C19": (91.0, 56.0, 0), "C20": (95.8, 56.0, 0),
     "C15": (81.0, 56.5, 0), "C16": (81.0, 68.5, 0),
@@ -81,9 +83,13 @@ ANCHORS = {
     "U14": (15.0, 28.0, 0),
     # NTCs at what they sense
     "RT1": (69.5, 22.8, 0), "RT2": (69.5, 39.0, 0), "RT3": (96.8, 31.0, 90),
-    # aux supplies, bottom of the middle strip
-    "U10": (56.0, 63.0, 0), "L2": (56.0, 68.5, 0), "U11": (56.0, 74.5, 0), "L3": (63.0, 74.5, 0),
+    # aux supplies in their own corner between the Morpho CN7 end and C15/C16 (H1: L2 >= 15 mm
+    # from the CN7 ADC pins)
+    "U10": (68.0, 66.0, 0), "L2": (68.0, 71.5, 0), "U11": (68.0, 77.0, 0), "L3": (75.0, 77.0, 0),
 }
+# copper kept free of packed parts (H1): Q1's L1 VIN pour above the capacitor row (section 6:
+# 6 cm2 with L3), and the SW band from Q1/Q2 to L1
+KEEPOUT = [(46.4, 23.5, 66.0, 29.1), (72.9, 26.8, 80.8, 32.7)]
 # silk references placed by hand; the space is kept free of packed parts
 REFPOS = {"Q1": (69.5, 24.6), "Q2": (69.5, 37.1), "R10": (84.6, 45.0), "J2": (93.5, 71.8)}
 # search box (x1, y1, x2, y2) per sheet for the packed parts
@@ -97,12 +103,16 @@ REGION = {
     "/Aux supplies and NTCs/": (8, 40, 80, 78),
     "/Nucleo interface/": (6, 40, 24, 67),
 }
+# parts packed outside their sheet's box: the VOUT_SNS chain sits in the analog island
+REGION_REF = {r: (30, 55, 52, 68) for r in ("C21", "R47", "C55")}
 # targets for parts whose nets do not say where they belong
 TARGET = {
     "R1": (50.5, 56),                    # in series with C2
     "C40": (63, 54), "C41": (63, 58),
     "C49": (36, 65), "C50": (40, 65), "C51": (32, 65),
-    "C57": (68, 24), "C58": (66, 38), "C59": (97, 35),
+    "C57": (68, 24), "C58": (68, 42), "C59": (97, 35),
+    # VOUT_SNS chain (H1): follower RC at U13, ADC RC at its Morpho pin (CN7-28), away from U10
+    "C21": (46.0, 63.8), "R47": (41.0, 64.5), "C55": (37.1, 66.8),
 }
 
 NETCLASSES = {  # layout-plan.md section 7
@@ -365,6 +375,7 @@ def build(netlist):
         fps[ref].SetLocked(True)
 
     taken += [(x - 1.2, y - 0.7, x + 1.2, y + 0.7) for x, y in REFPOS.values()]
+    taken += KEEPOUT
     placed = set(ANCHORS) | {"J3", "J4"}
     rails = {n for n, nodes in nets.items() if len(nodes) > 8}
     rest = sorted((r for r in comps if r not in placed),
@@ -372,7 +383,7 @@ def build(netlist):
                                  -(box(fps[r])[2] - box(fps[r])[0]) * (box(fps[r])[3] - box(fps[r])[1])))
     unfit = []
     for ref in rest:
-        region = (0, 0, W, H) if ref == "R1" else REGION[comps[ref]["sheet"]]
+        region = (0, 0, W, H) if ref == "R1" else REGION_REF.get(ref, REGION[comps[ref]["sheet"]])
         target = TARGET.get(ref)
         if target is None:
             mine = {pin_net[k] for k in pin_net if k[0] == ref} - rails

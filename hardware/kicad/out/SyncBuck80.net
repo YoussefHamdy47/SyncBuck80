@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-09T15:29:59")
+		(date "2026-12-12T23:21:42")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -2280,14 +2280,14 @@
 		(comp
 			(ref "C15")
 			(value "220u 35V polymer")
-			(footprint "Capacitor_SMD:CP_Elec_10x10.5")
+			(footprint "SyncBuck80:KEMET_A785_MN_10x10.2")
 			(fields
 				(field
-					(name "MPN") "UNVERIFIED KEMET A785MW227M1HLAS015")
+					(name "MPN") "KEMET A785MN227M1VLAS023")
 				(field
-					(name "Status") "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
+					(name "Status") "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)")
 				(field
-					(name "Footprint") "Capacitor_SMD:CP_Elec_10x10.5")
+					(name "Footprint") "SyncBuck80:KEMET_A785_MN_10x10.2")
 				(field
 					(name "Datasheet")
 				)
@@ -2302,11 +2302,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "UNVERIFIED KEMET A785MW227M1HLAS015")
+				(value "KEMET A785MN227M1VLAS023")
 			)
 			(property
 				(name "Status")
-				(value "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
+				(value "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)")
 			)
 			(property
 				(name "Sheetname")
@@ -2346,14 +2346,14 @@
 		(comp
 			(ref "C16")
 			(value "220u 35V polymer")
-			(footprint "Capacitor_SMD:CP_Elec_10x10.5")
+			(footprint "SyncBuck80:KEMET_A785_MN_10x10.2")
 			(fields
 				(field
-					(name "MPN") "UNVERIFIED KEMET A785MW227M1HLAS015")
+					(name "MPN") "KEMET A785MN227M1VLAS023")
 				(field
-					(name "Status") "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
+					(name "Status") "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)")
 				(field
-					(name "Footprint") "Capacitor_SMD:CP_Elec_10x10.5")
+					(name "Footprint") "SyncBuck80:KEMET_A785_MN_10x10.2")
 				(field
 					(name "Datasheet")
 				)
@@ -2368,11 +2368,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "UNVERIFIED KEMET A785MW227M1HLAS015")
+				(value "KEMET A785MN227M1VLAS023")
 			)
 			(property
 				(name "Status")
-				(value "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
+				(value "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)")
 			)
 			(property
 				(name "Sheetname")

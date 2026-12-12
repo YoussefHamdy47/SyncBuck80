@@ -48,15 +48,24 @@ def test_worst_ripple_and_peak(d):
     assert ps.peak_current(d, 22, 20, 4) == approx(4.14, abs=0.005)
 
 
+def _spec_esr(d):
+    """The spec's Appendix A numbers assume 15 mOhm per polymer; the fitted KEMET
+    A785MN227M1VLAS023 has 23 mOhm (H1, A785 data sheet p7)."""
+    import dataclasses
+    return dataclasses.replace(d, cout_bulk_esr=15e-3)
+
+
 def test_output_ripple(d):
-    dvc, dvesr = ps.output_ripple(d, 28, 14, C=460e-6)
+    dvc, dvesr = ps.output_ripple(_spec_esr(d), 28, 14, C=460e-6)
     assert dvc == approx(1.4e-3, abs=0.05e-3)
     assert dvesr == approx(8e-3, abs=0.1e-3)
+    assert ps.output_ripple(d, 28, 14, C=460e-6)[1] == approx(12.2e-3, abs=0.1e-3)   # 23 mOhm part
 
 
 def test_lc_pole_and_esr_zero(d):
     assert ps.lc_pole(d, C=460e-6) == approx(1.3e3, abs=20)
-    assert ps.esr_zero(d) == approx(48e3, abs=0.5e3)
+    assert ps.esr_zero(_spec_esr(d)) == approx(48e3, abs=0.5e3)
+    assert ps.esr_zero(d) == approx(31.5e3, abs=0.5e3)                                # 23 mOhm part
 
 
 def test_load_step(d):

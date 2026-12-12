@@ -2438,7 +2438,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:CP_Elec_10x10.5"
+		(property "Footprint" "SyncBuck80:KEMET_A785_MN_10x10.2"
 			(at 121.92 64.77 0)
 			(effects
 				(font
@@ -2465,7 +2465,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "UNVERIFIED KEMET A785MW227M1HLAS015"
+		(property "MPN" "KEMET A785MN227M1VLAS023"
 			(at 121.92 64.77 0)
 			(effects
 				(font
@@ -2474,7 +2474,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)"
+		(property "Status" "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)"
 			(at 121.92 64.77 0)
 			(effects
 				(font
@@ -2525,7 +2525,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:CP_Elec_10x10.5"
+		(property "Footprint" "SyncBuck80:KEMET_A785_MN_10x10.2"
 			(at 147.32 64.77 0)
 			(effects
 				(font
@@ -2552,7 +2552,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "UNVERIFIED KEMET A785MW227M1HLAS015"
+		(property "MPN" "KEMET A785MN227M1VLAS023"
 			(at 147.32 64.77 0)
 			(effects
 				(font
@@ -2561,7 +2561,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)"
+		(property "Status" "S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)"
 			(at 147.32 64.77 0)
 			(effects
 				(font

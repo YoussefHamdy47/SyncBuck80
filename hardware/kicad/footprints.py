@@ -174,7 +174,18 @@ def xal40xx():
                      p, body=(2.0, 2.0), court=(3.0, 2.0))
 
 
-FOOTPRINTS = (lfpak56e, pg_tdson8, wson12_drr, mfu1206, r2512_kelvin, mkds3_2, xal40xx)
+def kemet_a785_mn():
+    """KEMET A785 V-chip, case MN (C15, C16: A785MN227M1VLAS023), docs/datasheets/c15-kemet-a785.pdf
+    p3 "Dimensions" (D 10.0, L 10.2, W = H 10.3 mm base plate) and p11 "Landing Pad" for 10 mm:
+    A 4.5 (gap), B 4.4 (pad length), C 2.2 (pad width). Pad 1 = + (chamfered side).
+    """
+    x = (4.5 + 4.4) / 2
+    p = [pad("1", -x, 0, 4.4, 2.2), pad("2", x, 0, 4.4, 2.2)]
+    return footprint("KEMET_A785_MN_10x10.2", "KEMET A785 hybrid polymer V-chip, case MN 10 x 10.2 mm, data sheet p3, p11",
+                     p, body=(5.15, 5.15), court=(6.9, 5.4))
+
+
+FOOTPRINTS = (lfpak56e, pg_tdson8, wson12_drr, mfu1206, r2512_kelvin, mkds3_2, xal40xx, kemet_a785_mn)
 
 if __name__ == "__main__":
     LIB.mkdir(exist_ok=True)

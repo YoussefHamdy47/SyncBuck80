@@ -172,7 +172,7 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 | Q2 | Low-side FET | same | ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 | D-05 |
 | L1 | Inductor | 33 µH ±20 %, Isat 16.7 A | Coilcraft XAL1510-333 | XAL1510 (15×15 mm), from Coilcraft | `L`, `isat` |
 | R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F (5L00F 'available upon request', p1: confirm stock) | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
-| C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open (S-11)**: KEMET A785MW227M1HLAS015 named in a note, no KEMET datasheet on file | Capacitor_SMD:CP_Elec_10x10.5 (**PLACEHOLDER**; land to be checked against the chosen part) | `cout_bulk` |
+| C15, C16 | Output polymer | 2 × 220 µF 35 V, 23 mΩ, 3.0 A rms at 125 °C | KEMET A785MN227M1VLAS023 (S-11 closed, H1): `c15-kemet-a785.pdf` p7; A785MW227M1HLAS015 is 50 V, 10 × 16.5 mm | SyncBuck80:KEMET_A785_MN_10x10.2 (land p11) | `cout_bulk`, `cout_bulk_esr` |
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
 | J2 | Output connector | 2-pin, ≥ 10 A | Phoenix Contact 1711725, MKDS 3/ 2-5,08 (24 A, 400 V) | SyncBuck80:Phoenix_MKDS3-2-5.08 (data sheet p4-p6; pad 2.6 mm is a choice; wire-entry side UNVERIFIED) | — |

@@ -174,20 +174,36 @@ Net classes for Part 3 (widths from §5):
 | Gate | HO, HS, LO, HB, Q3/Q4 gates | 0.4 mm | 0.2 mm | 0.3/0.6 |
 | Kelvin | ISNS_P/N, ISNS_IN_P/N, VOUT_KS | 0.2 mm, pair gap 0.2 mm | 0.2 mm | 0.3/0.6 |
 
-## 8. Placement result and open items (Phase 3b)
+## 8. Placement result and open items (Phase 3b, H1 review)
 
-Placed by `hardware/kicad/board.py` (positions in its `ANCHORS`), DRC 0 errors, no tracks.
+Placed by `hardware/kicad/board.py` (positions in its `ANCHORS`, copper keep-outs in
+`KEEPOUT`), DRC 0 errors, no tracks. H1 placement review 2026-12-12 (pcb-design-review,
+evidence I = inspection with `kq`, C = calculation). Distances are pad centre to pad centre
+unless stated.
 
-- Hot loop: C3-C8 in two columns left of Q1/Q2, outline about **17 x 10 mm** (target 15 x 10).
-  C7/C8 face Q2's source; C3-C6 face Q1's tab. VIN and GND pads need vias to L3 and L2.
-- U2 is right of Q1/Q2: about 5 mm to Q1's gate, 10 mm to Q2's gate (LO is the long run).
-  C9 (HB-HS) pads are within 2 mm; U1's capacitors within 2-3.5 mm of its pins.
-- L1 -> R10 -> C17-C20, C15/C16 -> J2 down the right side; J1/J2 entry faces the right edge.
-- R10/R53 net ties sit on the sense-strip tips; U4 beside R10, U15 beside R53.
-- Gate loops and power parts are placed by hand; small passives are packed by the script
-  near their nets and not individually reviewed.
-- About 40 references are on F.Fab only (no silkscreen room), including U2 and U5.
-- Open: J1/J2 wire-entry side, C15/C16 part, fab capability pages, stack thicknesses,
-  1 oz/2 oz quote.
+| Check | Criterion | Before H1 | Result | |
+|---|---|---|---|---|
+| Hot loop | C3-C8 across Q1 drain / Q2 source on L1, outline ≤ 15 × 10 mm (§3.2) | two columns; C3/C5/C7 VIN or GND pads faced the wrong way and needed vias; ~17 × 10 | C3-C8 upright in one row on the VIN/PGND line (y 31.4), VIN pad up, PGND pad down, all on L1. C3 loop 8.0 × 9.4 mm; C3-C5 group 14.5 × 9.4 mm (C5 VIN pad to Q1/Q2 pins). C6-C8 extend the row to x 48 | **fix** (I) |
+| SW path | Q1 sources / Q2 tab to L1 pad 1 on L1, ≥ 2.7 mm (§7 Power) | **U2 sat between the FETs and L1**: no SW path | U2 moved below the band; band x 72.9-80.8, y 26.8-32.7 kept free (`KEEPOUT`), 5.9 mm wide, 8 mm long. L1 moved 1.2 mm right | **fix** (I) |
+| Gate drive | U2 ≤ 10 mm from both gates; boot and VDD caps < 3 mm (§3.3) | HO 7.2, LO 9.9 (LO had to cross the SW copper) | HO 9.2 mm (HO/HS pair crosses the SW band on L4 or along its edge; HS 7.7 mm to Q1 source), LO 7.3 mm on L1 under Q2 over PGND. C9 1.6/1.7 mm, C10 2.1/2.5 mm | **fix** (I) |
+| Aux vs ADC | LMR36015 SW_12 (2.1 MHz) and L2 ≥ 15 mm from ADC pins and RCs (§3.6) | L2 4.7 mm from CN7-38 (ISNS_IN); C21/C55 (VOUT_SNS RC) 3-5 mm from U10 | U10/L2/U11/L3 at x 68-75, y 66-77: L2 16.8 mm, U10 SW 18.7 mm from CN7-38; C55 at CN7-28 (2.8 mm), C21 at U13 (2.1 mm), 22-32 mm from SW_12 | **fix** (I) |
+| Analog island | ≥ 15 mm from SW copper and L1 (§3.6); ≥ 10 mm from L1/Q1 (§6, PLC-7) | — | U5 36 mm from Q2 SW; U15 16.7 mm from Q1; C2 26-33 mm. U4 13.5 mm from L1 pad 2 but 5.6 mm from L1's body edge: kept at R10 for the Kelvin pair (§4), L1 rise 14.7 K | **pass** (I), U4 accepted |
+| Analog corridors | ADC lines on L4 under L3 GND (§4) | — | ISNS_IN (U15 → CN7-38) must pass left of C8 (x < 46): the row covers x 46.4-66, y 29-34. ISNS (U4 → CN7-30) along y 46-48, then down at x ≈ 40: ≥ 20 mm from L2. Keep L3 VIN pour to x ≥ 47 | **pass**, routing rule (I) |
+| Thermal copper | §6: Q1 6 cm² VIN, Q2 2 cm² SW | — | Q1: L1 VIN area kept free above the row (`KEEPOUT` 19.6 × 5.6 mm ≈ 1.1 cm² plus the cap pads): needs ≥ 5 cm² on L3 VIN with thermal vias at routing. Q2: SW band + tab ≈ 0.7 cm² on L1: R_th,JA 50 · (6/0.7)^0.5 ≈ 146 K/W, 0.19 W → T_j ≈ 68 °C at 40 °C | **pass** (C), L3 area at routing |
+
+- C15/C16 = KEMET A785MN227M1VLAS023 (220 µF 35 V, 23 mΩ, 3.0 A rms at 125 °C each,
+  10 × 10.2 mm; `c15-kemet-a785.pdf` p7, land p11 → `KEMET_A785_MN_10x10.2`). The part
+  named earlier, A785MW227M1HLAS015, is 50 V and 10 × 16.5 mm tall. Ripple 0.31 A rms
+  needed vs 6 A for the pair; ESR 23 mΩ ≥ 10 mΩ keeps the D.7 margin
+  (`parts-shortlist.md`). Effect: ESR ripple 12.2 mV p-p (spec 8 mV at 15 mΩ), ESR zero
+  31 kHz (spec 48 kHz); loop tests pass. D-38.
+- J1/J2 wire entry: data sheet p6 side view is open (unhatched) at the clamp on the 5.3 mm
+  face and walled on the 5.9 mm face, so the entry is the 5.3 mm side, as the footprint
+  draws it (-y): at rot 270 both open to the right board edge (face at x 99.5). Verified (I).
+- R10/R53 CSS2H-2512K-5L00F: Digi-Key out of stock, no backorders; "F" tolerance is on
+  request (data sheet p1). **Open**: pick a stocked 5 mΩ Kelvin 2512 before ordering.
+- Small passives are packed by the script near their nets and not individually reviewed.
+  About 28 references are on F.Fab only (no silkscreen room).
+- Open: fab capability pages, stack thicknesses, 1 oz/2 oz quote.
 - Bench (M): switch-node ringing, Kelvin offset at 0 A, Q1/L1 temperature at 20 V/4 A
   (spec acceptance: 25 C ambient, 30 min).

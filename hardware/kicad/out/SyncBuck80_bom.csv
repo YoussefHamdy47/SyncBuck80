@@ -6,7 +6,7 @@
 "C10","2.2u 25V X7R","Capacitor_SMD:C_0805_2012Metric","","","1",""
 "C12","1n","Capacitor_SMD:C_0603_1608Metric","","","1",""
 "C13","1.2n 100V C0G","Capacitor_SMD:C_0805_2012Metric","","","1","DNP"
-"C15,C16","220u 35V polymer","Capacitor_SMD:CP_Elec_10x10.5","UNVERIFIED KEMET A785MW227M1HLAS015","S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)","2",""
+"C15,C16","220u 35V polymer","SyncBuck80:KEMET_A785_MN_10x10.2","KEMET A785MN227M1VLAS023","S-11: 220 uF 35 V, 23 mOhm, 3.0 A rms at 125 C, 10 x 10.2 (c15-kemet-a785.pdf p7, land p11)","2",""
 "C17-C20","10u 50V X7R","Capacitor_SMD:C_1210_3225Metric","Murata GRM32ER71H106KA12L","","4",""
 "C21","1n C0G","Capacitor_SMD:C_0603_1608Metric","","","1",""
 "C22,C23,C52,C61","100n X7R","Capacitor_SMD:C_0402_1005Metric","","","4",""
