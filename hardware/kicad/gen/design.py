@@ -21,7 +21,7 @@ VSSOP8 = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 TDSON8 = "Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm"
 WSON12 = "Package_SON:WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm"
 LED0603 = "LED_SMD:LED_0603_1608Metric"
-TERM2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
+TERM2 = "SyncBuck80:Phoenix_MKDS3-2-5.08"
 MORPHO = "Connector_PinSocket_2.54mm:PinSocket_2x19_P2.54mm_Vertical"
 
 PROJ = "SyncBuck80"   # project symbol library
@@ -96,7 +96,7 @@ def OPA320(ref, out, inp, inn, vp="+3V3A", **kw):
 # ======================================================================= sheets
 input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 Input protection", [
     Part("J1", "Connector_Generic:Conn_01x02", "VIN 22-28 V", TERM2, {"1": "VIN_CONN", "2": "GND"},
-         status="PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)"),
+         mpn="Phoenix Contact 1711725 (MKDS 3/ 2-5,08)", status="24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)"),
     Part("F1", "Device:Fuse", "6.3A FF 63V", "Fuse:Fuse_1206_3216Metric",
          {"1": "VIN_CONN", "2": "VIN_FUSED"}, rot=90, mpn="Vishay MFU1206FF06300P500",
          status="D-34; land pattern to MFU p3 (G 1.5, Y 1.15, X 1.75, Z 3.8), S-10"),
@@ -127,7 +127,7 @@ input_protection = Sheet("Input protection", "input_protection.kicad_sch", "§1 
     R("R57", "100k 1%", R0603, "VIN_CD", "LM_EN", status="D-33: UVLO ladder top (VS node)"),
     R("R58", "6.34k 1%", R0603, "LM_EN", "GND", status="D-33: UVLO ladder bottom, on 20.6 V / off 19.0 V"),
     R("R53", "5m 2.5W 1%", R2512, "VIN_RP", "VIN", mpn="Bourns CSS2H-2512K-5L00F",
-      status="D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"),
+      status="D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock"),
     NETTIE("NT4", "VIN_RP", "ISNS_IN_P", status="D-30: join at the R53 Q3-side pad"),
     NETTIE("NT5", "VIN", "ISNS_IN_N", status="D-30: join at the R53 VIN-side pad"),
     R("R1", "0R", R2512, "VIN", "C2_RD", status="bulk damping option ~0.1 Ohm (D-06)"),
@@ -142,7 +142,7 @@ power_stage = Sheet("Power stage", "power_stage.kicad_sch", "§2.1 Half-bridge, 
     Part("L1", "Device:L", "33u 16.7A", "Inductor_SMD:L_Coilcraft_XAL1510-333", {"1": "SW", "2": "L_SH"},
          mpn="Coilcraft XAL1510-333", rot=90),
     R("R10", "5m 2.5W 1%", R2512, "L_SH", "VOUT", mpn="Bourns CSS2H-2512K-5L00F",
-      status="PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"),
+      status="Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock"),
     NETTIE("NT1", "L_SH", "ISNS_P", status="D-29: join at the R10 inductor-side pad"),
     NETTIE("NT2", "VOUT", "ISNS_N", status="D-29: join at the R10 output-side pad"),
     *[CP(f"C{i}", "220u 35V polymer", "Capacitor_SMD:CP_Elec_10x10.5", "VOUT", "GND",
@@ -151,7 +151,7 @@ power_stage = Sheet("Power stage", "power_stage.kicad_sch", "§2.1 Half-bridge, 
     R("R9", "2.7R", R1206, "SW", "SNUB", dnp=True),
     C("C13", "1.2n 100V C0G", C0805, "SNUB", "GND", dnp=True),
     Part("J2", "Connector_Generic:Conn_01x02", "VOUT 1-20 V", TERM2, {"1": "VOUT", "2": "GND"},
-         status="PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)"),
+         mpn="Phoenix Contact 1711725 (MKDS 3/ 2-5,08)", status="24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)"),
     NETTIE("NT3", "VOUT", "VOUT_KS", status="D-29: place at the J2 output post"),
     R("R11", "90.9k 0.1%", R0603, "VOUT_KS", "VOUT_DIV", status="10 ppm/C (D-26)"),
     R("R12", "10k 0.1%", R0603, "VOUT_DIV", "GND", status="10 ppm/C (D-26)"),
@@ -277,15 +277,15 @@ aux_supplies = Sheet("Aux supplies and NTCs", "aux_supplies.kicad_sch", "§5 Aux
     C("C43", "1u", C0603, "U10_VCC", "GND"),
     R("R40", "110k 1%", R0402, "+12V", "U10_FB"),
     R("R41", "10k 1%", R0402, "U10_FB", "GND"),
-    Part("L2", "Device:L", "6.8u Isat>=2A", "Inductor_SMD:L_Coilcraft_XAL4040-XXX", {"1": "SW_12", "2": "+12V"},
-         rot=90, status="PLACEHOLDER footprint; part UNVERIFIED"),
+    Part("L2", "Device:L", "6.8u Isat>=2A", "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm", {"1": "SW_12", "2": "+12V"},
+         rot=90, mpn='Coilcraft XAL4030-682MEC', status='6.8 uH, Isat 3.6 A, Irms 3.0 A (20 K), DCR 74.1 mOhm max (Doc 806-1); XAL4040 starts at 8.2 uH'),
     *[C(f"C{i}", "22u 25V X7R", C1210, "+12V", "GND", status="PLACEHOLDER (S-6)") for i in (44, 45)],
     Part("U11", "Regulator_Switching:TPS62162DSG", "TPS62162", "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
          {"1": "GND", "2": "+12V", "3": "+12V", "4": "GND", "5": "GND", "6": "+3V3", "7": "SW_3V3", "8": "POR_N",
           "9": "GND"}, mpn="TI TPS62162DSGR", status="land pattern S-10"),
     C("C46", "10u 25V X7R", C0805, "+12V", "GND", status="PLACEHOLDER (S-6)"),
-    Part("L3", "Device:L", "2.2u", "Inductor_SMD:L_Coilcraft_XAL4020-XXX", {"1": "SW_3V3", "2": "+3V3"},
-         rot=90, status="PLACEHOLDER value and footprint (S-6)"),
+    Part("L3", "Device:L", "2.2u", "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm", {"1": "SW_3V3", "2": "+3V3"},
+         rot=90, mpn='Coilcraft XAL4020-222MEC', status='2.2 uH, Isat 5.6 A, Irms 4.0 A (20 K), DCR 38.7 mOhm max (Doc 806-1)'),
     C("C47", "22u 10V X7R", C0805, "+3V3", "GND", status="PLACEHOLDER (S-6)"),
     two("FB1", "Device:FerriteBead_Small", "bead", "Inductor_SMD:L_0603_1608Metric", "+3V3", "+3V3A",
         status="part UNVERIFIED (S-12)"),

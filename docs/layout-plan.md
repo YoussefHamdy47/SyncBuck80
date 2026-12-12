@@ -174,12 +174,20 @@ Net classes for Part 3 (widths from §5):
 | Gate | HO, HS, LO, HB, Q3/Q4 gates | 0.4 mm | 0.2 mm | 0.3/0.6 |
 | Kelvin | ISNS_P/N, ISNS_IN_P/N, VOUT_KS | 0.2 mm, pair gap 0.2 mm | 0.2 mm | 0.3/0.6 |
 
-## 8. Open items for placement
+## 8. Placement result and open items (Phase 3b)
 
-- The placement in the board file is a **starting grouping**, not final: the hot loop, gate
-  loops, Kelvin ties and the §3 distances still have to be placed by hand.
-- Chosen-part land patterns still open: CSS2H, J1, J2, C15/C16, L2, L3 (`handoff.md`).
-- J1/J2 wire-entry direction: check in the 3D viewer.
-- Fab capability pages, the fab's 4-layer stack thicknesses, and the 1 oz/2 oz quote.
+Placed by `hardware/kicad/board.py` (positions in its `ANCHORS`), DRC 0 errors, no tracks.
+
+- Hot loop: C3-C8 in two columns left of Q1/Q2, outline about **17 x 10 mm** (target 15 x 10).
+  C7/C8 face Q2's source; C3-C6 face Q1's tab. VIN and GND pads need vias to L3 and L2.
+- U2 is right of Q1/Q2: about 5 mm to Q1's gate, 10 mm to Q2's gate (LO is the long run).
+  C9 (HB-HS) pads are within 2 mm; U1's capacitors within 2-3.5 mm of its pins.
+- L1 -> R10 -> C17-C20, C15/C16 -> J2 down the right side; J1/J2 entry faces the right edge.
+- R10/R53 net ties sit on the sense-strip tips; U4 beside R10, U15 beside R53.
+- Gate loops and power parts are placed by hand; small passives are packed by the script
+  near their nets and not individually reviewed.
+- About 40 references are on F.Fab only (no silkscreen room), including U2 and U5.
+- Open: J1/J2 wire-entry side, C15/C16 part, fab capability pages, stack thicknesses,
+  1 oz/2 oz quote.
 - Bench (M): switch-node ringing, Kelvin offset at 0 A, Q1/L1 temperature at 20 V/4 A
-  (spec acceptance: 25 °C ambient, 30 min).
+  (spec acceptance: 25 C ambient, 30 min).

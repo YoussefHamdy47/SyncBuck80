@@ -43,48 +43,66 @@ def nuc(u, v):
 CN7_PIN1 = nuc((70 - 63.5) / 2, PIN1_V)              # odd column, u = 3.25
 CN10_PIN1 = nuc(70 - (70 - 63.5) / 2 - 2.54, PIN1_V)  # odd column, u = 64.21
 
-# Fixed placements: ref -> (x, y, angle). Everything else is packed near what it connects to.
+# Fixed placements: ref -> (x, y, angle), in the order of layout-plan.md section 3. Everything
+# else is packed near what it connects to.  Rotation is KiCad's (counter-clockwise on screen).
 ANCHORS = {
-    # connectors, power edge on the right
-    "J1": (93.0, 15.5, 90), "J2": (93.0, 61.0, 90),
-    # input chain along the top, right to left
-    "F1": (83.5, 8.0, 180), "D1": (82.0, 15.5, 180), "Q3": (74.5, 8.5, 180),
-    "Q4": (65.0, 8.5, 0), "R53": (55.5, 8.5, 180), "U1": (70.0, 17.5, 0),
-    # hot loop and power stage
-    "C3": (59.0, 26.0, 0), "C4": (59.0, 29.5, 0), "C5": (59.0, 33.0, 0),
-    "C6": (59.0, 36.5, 0), "C7": (59.0, 40.0, 0), "C8": (59.0, 43.5, 0),
-    "Q1": (67.0, 30.0, 0), "Q2": (67.0, 39.5, 0), "U2": (66.0, 49.0, 90),
-    "C2": (55.0, 50.8, 0), "L1": (82.5, 33.0, 0), "R10": (83.0, 47.0, 270),
-    "C15": (71.5, 70.5, 0), "C16": (85.0, 70.5, 0),
+    # 1. hot loop: Q1 (tab/VIN left, SW pins right) over Q2 (PGND pins left, SW tab right);
+    #    C3-C8 in two columns on the VIN/PGND side, 4 on Q1's tab side (VIN pad right), 2 on Q2's
+    "Q1": (69.5, 28.0, 180), "Q2": (69.5, 33.6, 0),
+    "C3": (58.1, 27.6, 0), "C4": (62.9, 27.6, 180),
+    "C5": (58.1, 30.8, 0), "C6": (62.9, 30.8, 180),
+    "C7": (58.1, 34.0, 180), "C8": (62.9, 34.0, 0),
+    # 2. gate driver beside the SW side of both FETs
+    "U2": (75.5, 30.8, 90),
+    # bootstrap (HB-HS) and VDD capacitors at U2, HO/LO turn-off diodes, DNP snubber at Q2
+    "C9": (76.6, 33.8, 0), "C10": (74.1, 35.0, 270), 
+    # gate loops: Q1 (gate top right) between U2 and its gate; Q2 (gate bottom left) below Q2
+    "R2": (75.0, 26.2, 180), "D2": (75.6, 24.2, 0), "R3": (75.6, 22.3, 180), "R6": (75.0, 28.0, 0),
+    "R4": (65.2, 37.2, 0), "R5": (65.2, 38.9, 180), "D3": (65.2, 40.8, 0), "R7": (62.0, 37.2, 180),
+    "R9": (72.3, 39.0, 270), "C13": (72.3, 43.2, 270),
+    # 3. L1 -> R10 -> output caps -> J2 in one straight line down the right side
+    "L1": (86.1, 31.0, 0), "R10": (89.5, 45.0, 270),
+    "NT1": (93.3, 44.5, 0), "NT2": (93.3, 45.5, 0),
+    "C17": (91.0, 52.5, 0), "C18": (95.8, 52.5, 0), "C19": (91.0, 56.0, 0), "C20": (95.8, 56.0, 0),
+    "C15": (81.0, 56.5, 0), "C16": (81.0, 68.5, 0),
+    "J2": (94.2, 62.0, 270), "NT3": (92.4, 62.0, 180),
+    # 4. input chain along the top edge, J1 right to R53 left, then down to the hot loop
+    "J1": (94.2, 9.5, 270), "F1": (84.5, 6.0, 180), "D1": (83.0, 13.5, 180),
+    "Q3": (74.0, 8.5, 180), "Q4": (65.0, 8.5, 0), "U1": (70.0, 17.5, 0),
+    "R53": (55.5, 8.5, 180), "NT4": (56.0, 12.4, 270), "NT5": (55.0, 12.4, 270),
+    "C2": (56.0, 50.5, 0),
+    # U1: C64 at the A pin, C62 at VS, C1 at CAP, R59/C63 at HGATE (all pads within 3 mm)
+    "C64": (65.8, 15.9, 180), "C62": (66.1, 18.1, 180), "C1": (74.0, 16.6, 0),
+    "R59": (74.0, 18.5, 0), "C63": (78.4, 18.6, 0),
+    # 5. analog island: U4 beside R10, U15 beside R53, the rest away from SW and L1
+    "U4": (97.3, 45.0, 0), "U15": (55.5, 17.0, 0),
+    "U5": (40.0, 52.0, 0), "U6": (40.0, 45.0, 0), "U9": (33.0, 45.0, 0), "U13": (46.0, 61.0, 0),
+    "U12": (16.0, 55.0, 0), "U3": (42.0, 28.0, 0), "U7": (33.0, 28.0, 0), "U8": (24.0, 28.0, 0),
+    "U14": (15.0, 28.0, 0),
     # NTCs at what they sense
-    "RT1": (72.5, 28.0, 90), "RT2": (72.5, 41.5, 90), "RT3": (93.0, 33.0, 90),
+    "RT1": (69.5, 22.8, 0), "RT2": (69.5, 39.0, 0), "RT3": (96.8, 31.0, 90),
     # aux supplies, bottom of the middle strip
-    "U10": (56.0, 59.5, 0), "L2": (55.5, 65.0, 0), "U11": (56.0, 71.5, 0), "L3": (61.5, 71.5, 0),
-    # analog / sense island and logic between the headers
-    "U15": (46.0, 18.0, 0), "U4": (46.0, 52.0, 0), "U5": (40.0, 52.0, 0), "U6": (40.0, 45.0, 0),
-    "U9": (33.0, 45.0, 0), "U13": (46.0, 61.0, 0), "U12": (16.0, 55.0, 0),
-    "U3": (42.0, 28.0, 0), "U7": (33.0, 28.0, 0), "U8": (24.0, 28.0, 0), "U14": (15.0, 28.0, 0),
+    "U10": (56.0, 63.0, 0), "L2": (56.0, 68.5, 0), "U11": (56.0, 74.5, 0), "L3": (63.0, 74.5, 0),
 }
+# silk references placed by hand; the space is kept free of packed parts
+REFPOS = {"Q1": (69.5, 24.6), "Q2": (69.5, 37.1), "R10": (84.6, 45.0), "J2": (93.5, 71.8)}
 # search box (x1, y1, x2, y2) per sheet for the packed parts
 REGION = {
     "/Input protection/": (51, 1, 99, 24),
     "/Power stage/": (52, 20, 99, 79),
-    "/Gate driver/": (36, 22, 78, 56),
-    "/Current sense and OCP/": (24, 13, 52, 67),
+    "/Gate driver/": (36, 22, 80, 56),
+    "/Current sense and OCP/": (24, 2, 99, 70),
     "/Fault logic/": (8, 13, 50, 42),
     "/OVP and VIN sense/": (20, 33, 50, 67),
-    "/Aux supplies and NTCs/": (8, 40, 68, 78),
+    "/Aux supplies and NTCs/": (8, 40, 80, 78),
     "/Nucleo interface/": (6, 40, 24, 67),
 }
 # targets for parts whose nets do not say where they belong
 TARGET = {
-    "NT1": (80.0, 44.0), "NT2": (80.0, 50.0), "NT3": (89.0, 62.0),
-    "NT4": (57.5, 12.5), "NT5": (53.5, 12.5),
-    "C17": (75, 55), "C18": (75, 58), "C19": (80, 58), "C20": (80, 55),
-    "R1": (55, 51),                      # in series with C2
+    "R1": (50.5, 56),                    # in series with C2
     "C40": (63, 54), "C41": (63, 58),
     "C49": (36, 65), "C50": (40, 65), "C51": (32, 65),
-    "C57": (62, 25), "C58": (62, 45), "C59": (88, 25),
+    "C57": (68, 24), "C58": (66, 38), "C59": (97, 35),
 }
 
 NETCLASSES = {  # layout-plan.md section 7
@@ -202,6 +220,82 @@ def text(board, msg, x, y, layer):
     board.Add(t)
 
 
+def rect(item):
+    bb = item.GetBoundingBox()
+    x1, y1 = local(bb.GetPosition())
+    x2, y2 = local(bb.GetEnd())
+    return x1, y1, x2, y2
+
+
+def silk_obstacles(fps):
+    """Boxes a reference text must not touch: top-side pads and footprint silk graphics."""
+    out = []
+    for fp in fps:
+        for p in fp.Pads():
+            if p.IsOnLayer(pcbnew.F_Cu) or p.IsOnLayer(pcbnew.F_Mask):
+                out.append(rect(p))
+        for g in fp.GraphicalItems():
+            if g.GetLayer() != pcbnew.F_SilkS:
+                continue
+            x1, y1, x2, y2 = rect(g)
+            if isinstance(g, pcbnew.PCB_SHAPE) and g.GetShape() == pcbnew.SHAPE_T_RECTANGLE:
+                out += [(x1, y1, x2, y1 + 0.2), (x1, y2 - 0.2, x2, y2),
+                        (x1, y1, x1 + 0.2, y2), (x2 - 0.2, y1, x2, y2)]
+            else:
+                out.append((x1, y1, x2, y2))
+    return out
+
+
+def tidy_silk(fps, holes):
+    """Put each reference beside its own courtyard, clear of pads, silk, other parts and
+    references; where there is no room, move it to F.Fab (assembly drawing) instead."""
+    courts = {r: box(fp) for r, fp in fps.items() if not fp.IsFlipped()}
+    taken = silk_obstacles(fps.values()) + holes
+    hidden = []
+    main = lambda r: r[0] in "QUJLF" or r in ("R10", "R53", "D1", "C2", "C15", "C16")
+    order = sorted(courts, key=lambda r: (not main(r), (courts[r][2] - courts[r][0]) * (courts[r][3] - courts[r][1])))
+    for ref in order:
+        if ref.startswith(("NT", "H")):
+            fps[ref].Reference().SetVisible(False)
+            continue
+        if ref in ("J3", "J4"):
+            continue
+        t = fps[ref].Reference()
+        t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
+        t.SetTextThickness(pcbnew.FromMM(0.15))
+        t.SetKeepUpright(True)
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+        t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        x1, y1, x2, y2 = courts[ref]
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+        w, h = 0.9 * len(ref) + 0.2, 1.3
+        cands = []
+        for d in (0.05, 0.6, 1.2, 2.0, 3.0):
+            cands += [(cx, y1 - h / 2 - d, 0), (cx, y2 + h / 2 + d, 0),
+                      (x1 - w / 2 - d, cy, 0), (x2 + w / 2 + d, cy, 0),
+                      (x1 - h / 2 - d, cy, 90), (x2 + h / 2 + d, cy, 90)]
+        for d in (0.05, 0.8):
+            cands += [(sx, sy, 0) for sx in (x1 - d, x2 + d) for sy in (y1 - h / 2 - d, y2 + h / 2 + d)]
+        others = [c for r, c in courts.items() if r != ref]
+        if ref in REFPOS:
+            cands, others = [(*REFPOS[ref], 0)], []
+        for x, y, a in cands:
+            t.SetTextAngle(pcbnew.EDA_ANGLE(a, pcbnew.DEGREES_T))
+            t.SetPosition(V(x, y))
+            b = rect(t)
+            if b[0] >= 0.5 and b[1] >= 0.5 and b[2] <= W - 0.5 and b[3] <= H - 0.5 \
+                    and clear(b, taken, 0.1) and clear(b, others, 0.0):
+                t.SetVisible(True)
+                t.SetLayer(pcbnew.F_SilkS)
+                taken.append(b)
+                break
+        else:
+            t.SetLayer(pcbnew.F_Fab)
+            t.SetPosition(V(cx, cy))
+            hidden.append(ref)
+    return hidden
+
+
 def build(netlist):
     comps, nets = read_netlist(netlist)
     if PCB.exists() and pcbnew.LoadBoard(str(PCB)).GetTracks():
@@ -270,6 +364,7 @@ def build(netlist):
     for ref in ("J1", "J2"):
         fps[ref].SetLocked(True)
 
+    taken += [(x - 1.2, y - 0.7, x + 1.2, y + 0.7) for x, y in REFPOS.values()]
     placed = set(ANCHORS) | {"J3", "J4"}
     rails = {n for n, nodes in nets.items() if len(nodes) > 8}
     rest = sorted((r for r in comps if r not in placed),
@@ -300,6 +395,11 @@ def build(netlist):
     edge(board, [(0, 0), (W, 0), (W, H), (0, H)], pcbnew.Edge_Cuts, 0.1)
     edge(board, [nuc(0, 0), nuc(70, 0), nuc(70, 82.5), nuc(0, 82.5)], pcbnew.Dwgs_User, 0.15)
     text(board, "NUCLEO-G474RE outline (UM2505 Fig. 6), USB end left", -2, -3, pcbnew.Dwgs_User)
+
+    for ref in ("J3", "J4"):
+        fps[ref].Reference().SetLayer(pcbnew.B_Fab)
+    hidden = tidy_silk(fps, taken[:len(HOLES)])
+    print(f"references moved to F.Fab: {len(hidden)}: {' '.join(sorted(hidden))}")
 
     pcbnew.SaveBoard(str(PCB), board)
     write_project(pro_before)

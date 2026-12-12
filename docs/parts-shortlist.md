@@ -201,3 +201,14 @@ p7), LMR36015-Q1 oscillator, t_ON-MIN, spread spectrum and V_FB (SNVSAY8D p7–9
 
 Values taken from these pages: UCC27282 HB 0.1 µF typ, VDD 1 µF typ, EN 1 nF filter (p3);
 LMR36015 BOOT 100 nF, VCC 1 µF (p4).
+
+## Phase 3b datasheet page record (2026-12-12)
+
+| Ref | Part | File in docs/datasheets | Pages |
+|---|---|---|---|
+| J1, J2 | Phoenix Contact 1711725 (MKDS 3/ 2-5,08), 24 A, 400 V | j-phoenix-mkds3.pdf | ratings p2, pins p4, drawing p6, drilling p7 |
+| L2 | Coilcraft XAL4030-682MEC, 6.8 uH, Isat 3.6 A | l2-xal4040.pdf (XAL40xx family) | table p1, land p4 |
+| L3 | Coilcraft XAL4020-222MEC, 2.2 uH, Isat 5.6 A | l3-xal4020.pdf (same file) | table p1, land p4 |
+| R10, R53 | Bourns CSS2H-2512K-5L00F | r10-css2h.pdf | ratings p1, dimensions and land p2 |
+| C15, C16 | **open** | c15-polymer-220u35v.pdf is Rubycon THV: not used | p27 of the catalogue |
+

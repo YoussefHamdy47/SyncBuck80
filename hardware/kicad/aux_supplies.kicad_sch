@@ -2755,7 +2755,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Coilcraft_XAL4040-XXX"
+		(property "Footprint" "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm"
 			(at 123.19 73.66 0)
 			(effects
 				(font
@@ -2782,7 +2782,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "Coilcraft XAL4030-682MEC"
 			(at 123.19 73.66 0)
 			(effects
 				(font
@@ -2791,7 +2791,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER footprint; part UNVERIFIED"
+		(property "Status" "6.8 uH, Isat 3.6 A, Irms 3.0 A (20 K), DCR 74.1 mOhm max (Doc 806-1); XAL4040 starts at 8.2 uH"
 			(at 123.19 73.66 0)
 			(effects
 				(font
@@ -3383,7 +3383,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Coilcraft_XAL4020-XXX"
+		(property "Footprint" "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm"
 			(at 262.89 73.66 0)
 			(effects
 				(font
@@ -3410,7 +3410,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "Coilcraft XAL4020-222MEC"
 			(at 262.89 73.66 0)
 			(effects
 				(font
@@ -3419,7 +3419,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER value and footprint (S-6)"
+		(property "Status" "2.2 uH, Isat 5.6 A, Irms 4.0 A (20 K), DCR 38.7 mOhm max (Doc 806-1)"
 			(at 262.89 73.66 0)
 			(effects
 				(font

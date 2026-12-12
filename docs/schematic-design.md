@@ -121,7 +121,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 
 | Ref | Function | Value | Part | Footprint | Basis |
 |---|---|---|---|---|---|
-| J1 | Input connector | 2-pin, ≥ 10 A | **UNVERIFIED** (not chosen) | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
+| J1 | Input connector | 2-pin, ≥ 10 A | Phoenix Contact 1711725, MKDS 3/ 2-5,08 (24 A, 400 V) | SyncBuck80:Phoenix_MKDS3-2-5.08 (data sheet p4-p6; pad 2.6 mm is a choice; wire-entry side UNVERIFIED) | — |
 | F1 | Fuse, very quick acting | 6.3 A, 63 V DC, 50 A breaking, I²t 0.516 A²s | Vishay MFU1206FF06300P500 | SyncBuck80:Fuse_Vishay_MFU1206 (MFU p3: G 1.5, Y 1.15, X 1.75, Z 3.8 mm) | D-34; MFU doc 28747 p1, p5, p6; continuous 0.7 × I_R = 4.41 A ≥ 3.73 A |
 | D1 | TVS, **bidirectional** | SMBJ33CA: V_WM 33 V, V_BR 36.7 / 40.6 V, V_C 53.3 V @ 11.3 A | Bourns SMBJ33CA | Diode_SMD:D_SMB (no polarity band) | Bourns SMBJ REV 09/20 p2; D-16 |
 | U1 | Ideal-diode + load-disconnect controller (back-to-back FETs, inrush, OV, UVLO) | LM74800-Q1 | TI LM74800QDRRRQ1 (DRR WSON-12) | SyncBuck80:TI_DRR0012E_WSON-12_3x3mm_P0.5mm_EP1.3x2.5mm (SNOSD95C p44 land, p45 stencil 82 %; EP = RTN, floating, no vias, p3) | D-33; shortlist §9 |
@@ -134,7 +134,7 @@ Their part, package and page are recorded in `parts-shortlist.md` §12.
 | C64 | LM74800 A pin to GND, on VIN_FUSED | 100 nF 100 V X7R | — | Capacitor_SMD:C_0805_2012Metric | D-35: SNOSD95C p4 asks ≥ 0.1 µF from A to GND; 100 V for the 53.3 V clamp |
 | R55, R56 | OV ladder SW → OV → GND | 100 kΩ / 3.74 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(OVR) 1.231 V (1.195–1.267, p5): cut-off 34.1 V (32.5–35.8 V), recovery 31.3 V (typ); SW taps VSNS = VIN_CD (D-34) |
 | R57, R58 | UVLO ladder VIN_CD → EN/UVLO → GND | 100 kΩ / 6.34 kΩ 1 % | — | Resistor_SMD:R_0603_1608Metric | V(UVLOR) 1.231 V, V(UVLOF) 1.132 V (p5): on 20.6 V (19.7–21.7 V), off 19.0 V |
-| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (sense pads at the inner corner; CSS2H land UNVERIFIED) | D-30; same part as R10 |
+| R53 | Input-current shunt, Q3 drain → VIN, upstream of every VIN capacitor | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (Bourns CSS2H land, data sheet p2; sense strips join the pads, net tie at the strip tips) | D-30; same part as R10 |
 | NT4, NT5 | Kelvin net ties at R53's pads: VIN_RP → ISNS_IN_P, VIN → ISNS_IN_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-30, as D-29 |
 | C2 | Input bulk | 220 µF **63 V** electrolytic | Panasonic EEU-FR1J221L (Panasonic FR-A catalog ABA0000C1259 (industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf); model page lists 10 × 25 mm, S-19) | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm (pitch **UNVERIFIED**, S-19) | D-06, D-25: FR-A gives no surge rating (p1), so rated ≥ the 53.3 V clamp |
 | R1 | Bulk damping R_d | 0 Ω (option ≈ 0.1 Ω) | — | Resistor_SMD:R_2512_6332Metric | D-06 |
@@ -171,11 +171,11 @@ directly against Q1 drain and Q2 source, with minimum loop area.
 | Q1 | High-side FET | 60 V, 6.0 mΩ max | Infineon ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 (DS Rev 2.1 p12; 80 V fallback BSC072N08NS5 shares the class) | D-05 |
 | Q2 | Low-side FET | same | ISC060N06NM6 | SyncBuck80:Infineon_PG-TDSON-8_ISC060N06NM6 | D-05 |
 | L1 | Inductor | 33 µH ±20 %, Isat 16.7 A | Coilcraft XAL1510-333 | XAL1510 (15×15 mm), from Coilcraft | `L`, `isat` |
-| R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
-| C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open: no part found** (shortlist §8) | Capacitor_SMD:CP_Elec_10x10.5 (**PLACEHOLDER**, Phase 2c) | `cout_bulk` |
+| R10 | Shunt | 5 mΩ 2.5 W | Bourns CSS2H-2512K-5L00F (5L00F 'available upon request', p1: confirm stock) | SyncBuck80:R_2512_6332Metric_Kelvin (as R53) | D-12 |
+| C15, C16 | Output polymer | 2 × 220 µF 35 V, 15 mΩ | **open (S-11)**: KEMET A785MW227M1HLAS015 named in a note, no KEMET datasheet on file | Capacitor_SMD:CP_Elec_10x10.5 (**PLACEHOLDER**; land to be checked against the chosen part) | `cout_bulk` |
 | C17–C20 | Output ceramics | 4 × 10 µF 50 V X7R | Murata GRM32ER71H106KA12L | Capacitor_SMD:C_1210_3225Metric | `cout_cer` |
 | R9, C13 | SW-node RC snubber, **DNP** | 2.7 Ω (Z₀ = 2.64 Ω), 1.2 nF 100 V C0G | — | R_1206 / C_0805 | `snubber_r()`, `c_snubber`; `snubber_fitted = False` |
-| J2 | Output connector | 2-pin, ≥ 10 A | **UNVERIFIED** | TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal (**PLACEHOLDER**, Phase 2c) | — |
+| J2 | Output connector | 2-pin, ≥ 10 A | Phoenix Contact 1711725, MKDS 3/ 2-5,08 (24 A, 400 V) | SyncBuck80:Phoenix_MKDS3-2-5.08 (data sheet p4-p6; pad 2.6 mm is a choice; wire-entry side UNVERIFIED) | — |
 | NT1, NT2 | Kelvin net ties at R10's pads: L_SH → ISNS_P, VOUT → ISNS_N | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-29 |
 | NT3 | Kelvin net tie at the J2 output post: VOUT → VOUT_KS (R11 top) | net tie | — | NetTie:NetTie-2_SMD_Pad0.5mm | D-29 |
 | R11, R12 | VOUT_SNS divider | 90.9 kΩ / 10 kΩ 0.1 % | — | R_0603 | D-24: ratio 0.0991; 22 V → 2.18 V, 24 V → 2.38 V (< 2.4 V for VDDA, 3.0 V or 2.5 V VREF+) |
@@ -503,11 +503,11 @@ are inside the STM32G474. They need no external comparator, only these dividers
 | C42 | U10 BOOT | 100 nF | — | C_0402 | p4: "high-quality 100-nF capacitor" BOOT–SW |
 | C43 | U10 VCC | 1 µF | — | C_0603 | p4: "high-quality 1-µF capacitor" VCC–GND |
 | R40, R41 | U10 FB divider | 110 kΩ / 10 kΩ 1 % | — | R_0402 | `aux12()`: 12.0 V; V_FB 0.985 / 1 / 1.015 V (SNVSAY8D p7) |
-| L2 | U10 inductor | 6.8 µH, I_sat ≥ 2 A | **UNVERIFIED** part | Inductor_SMD:L_Coilcraft_XAL4040-XXX (**PLACEHOLDER**, Phase 2c) | `aux12()`: 7.26 µH for 30 % of 1.5 A; 6.8 µH gives 0.48 A at 28 V, 0.65 A at 53.3 V |
+| L2 | U10 inductor | 6.8 µH, I_sat ≥ 2 A | Coilcraft XAL4030-682MEC (6.8 µH, I_sat 3.6 A, I_rms 3.0 A; XAL4040 starts at 8.2 µH) | SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm (Doc 806-4 land) | `aux12()`: 7.26 µH for 30 % of 1.5 A; 6.8 µH gives 0.48 A at 28 V, 0.65 A at 53.3 V |
 | C44, C45 | U10 output | **PLACEHOLDER** 2 × 22 µF 25 V X7R | **UNVERIFIED** | C_1210 | S-6 |
 | U11 | 12 → 3.3 V buck | TPS62162 (fixed 3.3 V) | TI TPS62162DSG (DSG) | Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm (land pattern S-10) | SLVSAM2E p4: the fixed 3.3 V option exists in DSG only |
 | C46 | U11 input | **PLACEHOLDER** 10 µF 25 V X7R | — | C_0805 | S-6 |
-| L3 | U11 inductor | **PLACEHOLDER** 2.2 µH | **UNVERIFIED** | Inductor_SMD:L_Coilcraft_XAL4020-XXX (**PLACEHOLDER**, Phase 2c) | S-6 |
+| L3 | U11 inductor | 2.2 µH | Coilcraft XAL4020-222MEC (I_sat 5.6 A, I_rms 4.0 A) | SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm (Doc 806-4 land) | S-6 |
 | C47 | U11 output | **PLACEHOLDER** 22 µF 10 V X7R | — | C_0805 | S-6 |
 | FB1, C48 | +3V3A filter | ferrite bead + 10 µF | bead **UNVERIFIED** | 0603 / C_0805 | spec §11 (analog-supply filter) |
 | D5, R42 | PWR LED (green) on +3V3 | LED + 1 kΩ | LED **UNVERIFIED** | LED_0603 / R_0402 | spec §11 |

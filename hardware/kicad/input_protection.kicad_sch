@@ -2359,7 +2359,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
+		(property "Footprint" "SyncBuck80:Phoenix_MKDS3-2-5.08"
 			(at 25.4 63.5 0)
 			(effects
 				(font
@@ -2386,7 +2386,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)"
 			(at 25.4 63.5 0)
 			(effects
 				(font
@@ -2395,7 +2395,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)"
+		(property "Status" "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)"
 			(at 25.4 63.5 0)
 			(effects
 				(font
@@ -3748,7 +3748,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"
+		(property "Status" "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock"
 			(at 125.73 63.5 0)
 			(effects
 				(font

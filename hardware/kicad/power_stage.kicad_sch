@@ -2039,7 +2039,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)"
+		(property "Status" "Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock"
 			(at 97.79 57.15 0)
 			(effects
 				(font
@@ -2465,7 +2465,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "UNVERIFIED KEMET A785MW227M1HLAS015"
 			(at 121.92 64.77 0)
 			(effects
 				(font
@@ -2474,7 +2474,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER: no part found (S-11)"
+		(property "Status" "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)"
 			(at 121.92 64.77 0)
 			(effects
 				(font
@@ -2552,7 +2552,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "UNVERIFIED KEMET A785MW227M1HLAS015"
 			(at 147.32 64.77 0)
 			(effects
 				(font
@@ -2561,7 +2561,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER: no part found (S-11)"
+		(property "Status" "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)"
 			(at 147.32 64.77 0)
 			(effects
 				(font
@@ -2960,7 +2960,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
+		(property "Footprint" "SyncBuck80:Phoenix_MKDS3-2-5.08"
 			(at 266.7 57.15 0)
 			(effects
 				(font
@@ -2987,7 +2987,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)"
 			(at 266.7 57.15 0)
 			(effects
 				(font
@@ -2996,7 +2996,7 @@
 				(hide yes)
 			)
 		)
-		(property "Status" "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)"
+		(property "Status" "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)"
 			(at 266.7 57.15 0)
 			(effects
 				(font

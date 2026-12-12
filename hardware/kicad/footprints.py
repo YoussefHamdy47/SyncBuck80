@@ -36,11 +36,11 @@ def box(layer, x0, y0, x1, y1, width):
             f'(stroke (width {width:g}) (type solid)) (fill no) (layer "{layer}"))\n')
 
 
-def footprint(name, descr, pads, body, court):
+def footprint(name, descr, pads, body, court, attr="smd"):
     bx, by = body
     cx, cy = court
     return (f'(footprint "{name}"\n\t(version 20260206)\n\t(generator "syncbuck80_footprints")\n'
-            f'\t(layer "F.Cu")\n\t(descr "{descr}")\n\t(attr smd)\n'
+            f'\t(layer "F.Cu")\n\t(descr "{descr}")\n\t(attr {attr})\n'
             f'\t(property "Reference" "REF**" (at 0 {-cy - 1:g} 0) (layer "F.SilkS") '
             f'(effects (font (size 1 1) (thickness 0.15))))\n'
             f'\t(property "Value" "{name}" (at 0 {cy + 1:g} 0) (layer "F.Fab") '
@@ -120,23 +120,61 @@ def mfu1206():
 
 
 def r2512_kelvin():
-    """2512 shunt with Kelvin sense pads (R10, R53: Bourns CSS2H-2512).
+    """Bourns CSS2H-2512 (R10, R53: CSS2H-2512K-5L00F), data sheet p2 "Recommended Pad Layout".
 
-    UNVERIFIED: the CSS2H datasheet is not in docs/datasheets. Outer size = KiCad
-    R_2512_6332Metric (1.225 x 3.35 lands at +/-2.9625, IPC-7351 nominal); each land is
-    split into a power pad (2.45 long) and a sense pad (0.6 long) with a 0.3 gap. The sense
-    pad carries the same pad number, so it joins the terminal only through the part's
-    metal: route ISNS_P/N (via the net tie) from the sense pad, never from the power pad.
+    Each power pad is 1.80 x 3.40 mm, the two pads 3.40 mm apart (inner edges). From each pad a
+    0.46 mm tab runs 1.41 mm toward the centre and turns into a 0.41 mm sense strip that ends
+    3.28 mm above the centre line (the "sense terminals"); the strips are 0.58 mm apart. Tab
+    and strip are the same copper as the pad on the drawing, so they carry the pad's number
+    and join it; the net tie sits at the strip tip. They carry no current: keep ISNS_P/N
+    leaving the strip tips, never the power pad. Tab position read from the drawing
+    (0.4 mm resolution). Body 6.35 x 3.05 mm (p2).
     """
     p = []
     for n, s in (("1", -1), ("2", 1)):
-        p.append(pad(n, s * 2.9625, -0.45, 1.225, 2.45))
-        p.append(pad(n, s * 2.9625, 1.375, 1.225, 0.6))
-    return footprint("R_2512_6332Metric_Kelvin", "2512 shunt, Kelvin sense pads (UNVERIFIED, see source)",
-                     p, body=(3.15, 1.6), court=(3.83, 1.93))
+        p.append(pad(n, s * 2.6, 0, 1.8, 3.4))                    # power pad
+        p.append(pad(n, s * 0.995, -0.02, 1.41, 0.46))            # tab, y -0.25 .. +0.21
+        p.append(pad(n, s * 0.495, -1.535, 0.41, 3.49))           # sense strip, y -3.28 .. +0.21
+    return footprint("R_2512_6332Metric_Kelvin",
+                     "Bourns CSS2H-2512 shunt, recommended pad layout with sense strips, data sheet p2",
+                     p, body=(3.175, 1.525), court=(3.7, 3.5))
 
 
-FOOTPRINTS = (lfpak56e, pg_tdson8, wson12_drr, mfu1206, r2512_kelvin)
+def mkds3_2():
+    """Phoenix Contact MKDS 3/2-5,08 (1711725), 2 positions: 5.08 mm pitch, 1.3 mm drill (data
+    sheet p6 drilling plan), 0.9 x 0.9 mm pins (p4), body 10.16 x 11.2 mm, pin 5.3 mm from the
+    wire-entry face (p5 side view). Pad size 2.6 mm is a choice, not on the sheet. The entry
+    side is read from the side view and is UNVERIFIED: it is drawn at -y (see the fab text).
+    """
+    def thru(n, x, shape):
+        return (f'\t(pad "{n}" thru_hole {shape} (at {x:g} 0) (size 2.6 2.6) (drill 1.3) '
+                f'(layers "*.Cu" "*.Mask"))\n')
+    fp = footprint("Phoenix_MKDS3-2-5.08", "Phoenix MKDS 3/2-5,08 (1711725), data sheet p4-p6",
+                   [thru("1", 0, "rect"), thru("2", 5.08, "circle")],
+                   body=(0, 0), court=(0, 0), attr="through_hole")
+    # drop the generic symmetric body/courtyard/pin-1 dot; the body is not centred on pin 1
+    keep = [ln for ln in fp.splitlines(keepends=True)
+            if not (ln.startswith("\t(fp_rect") or ln.startswith("\t(fp_circle") or ln.startswith("\t\t(stroke"))]
+    fp = "".join(keep)
+    extra = (box("F.Fab", -2.54, -5.3, 7.62, 5.9, 0.1) + box("F.CrtYd", -2.8, -5.55, 7.88, 6.15, 0.05)
+             + box("F.SilkS", -2.54, -5.3, 7.62, 5.9, 0.15)
+             + '\t(fp_poly (pts (xy -2.54 -5.3) (xy -1.54 -5.3) (xy -2.54 -4.3)) '
+               '(stroke (width 0.1) (type solid)) (fill yes) (layer "F.SilkS"))\n')
+    return fp.rstrip()[:-1] + extra + ")\n"
+
+
+def xal40xx():
+    """Coilcraft XAL4020 / XAL4030 / XAL4040 (L2 = XAL4030-682ME, L3 = XAL4020-222ME), data sheet
+    Doc 806-4 "Recommended Land Pattern": two 2.37 x 3.40 mm pads, 0.98 mm apart; body 4.0 x 4.0 mm
+    (the dash mark side is the start lead: pad 1).  Height 2.1 mm (-222) / 3.1 mm (-682).
+    """
+    p = [pad("1", -1.675, 0, 2.37, 3.4), pad("2", 1.675, 0, 2.37, 3.4)]
+    return footprint("Coilcraft_XAL40xx_4.0x4.0mm",
+                     "Coilcraft XAL4020/4030/4040 shielded inductor, Doc 806-4 recommended land",
+                     p, body=(2.0, 2.0), court=(3.0, 2.0))
+
+
+FOOTPRINTS = (lfpak56e, pg_tdson8, wson12_drr, mfu1206, r2512_kelvin, mkds3_2, xal40xx)
 
 if __name__ == "__main__":
     LIB.mkdir(exist_ok=True)

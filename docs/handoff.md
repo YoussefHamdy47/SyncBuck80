@@ -1,5 +1,26 @@
 # Hand-off note
 
+## 2026-12-12 - Phase 3b: placement (done, no routing)
+
+**What changed**
+- Parts: J1/J2 = Phoenix 1711725; L2 = Coilcraft XAL4030-682MEC (the earlier "XAL4040" was
+  wrong: it starts at 8.2 uH); L3 = XAL4020-222MEC; R10/R53 = CSS2H-2512K-5L00F on the
+  Bourns Kelvin land. New footprints in `footprints.py` (pages in `parts-shortlist.md`).
+  Schematic fields, `design.py`, doc table, netlist and BOM updated; ERC 0.
+- `board.py` places the board per `layout-plan.md` section 3 and tidies the silkscreen.
+  Result and measured distances: `layout-plan.md` section 8. DRC 0 errors, 330 unconnected.
+- Render: `docs/figures/board-top.png`.
+
+**Open (UNVERIFIED)**
+- **C15/C16 has no datasheet.** `c15-polymer-220u35v.pdf` is Rubycon THV (ESR 0.2 ohm), not
+  the KEMET A785MW227M1HLAS015 named for it. Stock 10 x 10.5 footprint kept.
+- CSS2H-2512K-5L00F is "available upon request" (data sheet p1): confirm stock.
+- J1/J2 wire-entry side is read from the side view; check before ordering.
+- Hot loop is about 17 x 10 mm against a 15 x 10 mm target.
+- Earlier opens unchanged (VREF+ before first power-up, C63 MPN, fab rules, S-20).
+
+**Next:** add the KEMET datasheet and close S-11, review the placement, then route.
+
 ## 2026-12-08 — Phase 3a part 3: board set up, no routing
 
 **What changed**

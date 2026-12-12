@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "C:\\Users\\Youssef Hamdy\\Desktop\\SyncBuck80\\hardware\\kicad\\SyncBuck80.kicad_sch")
-		(date "2026-12-08T20:41:27")
+		(date "2026-12-09T15:29:59")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -908,15 +908,14 @@
 		(comp
 			(ref "J1")
 			(value "VIN 22-28 V")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal")
+			(footprint "SyncBuck80:Phoenix_MKDS3-2-5.08")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)")
 				(field
-					(name "Status") "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)")
+					(name "Status") "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)")
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal")
+					(name "Footprint") "SyncBuck80:Phoenix_MKDS3-2-5.08")
 				(field
 					(name "Datasheet")
 				)
@@ -931,11 +930,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)")
+				(value "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)")
 			)
 			(property
 				(name "Sheetname")
@@ -1321,7 +1320,7 @@
 				(field
 					(name "MPN") "Bourns CSS2H-2512K-5L00F")
 				(field
-					(name "Status") "D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
+					(name "Status") "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
 				(field
 					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
@@ -1342,7 +1341,7 @@
 			)
 			(property
 				(name "Status")
-				(value "D-30 input shunt; PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
+				(value "D-30 input shunt; Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
 			)
 			(property
 				(name "Sheetname")
@@ -2284,10 +2283,9 @@
 			(footprint "Capacitor_SMD:CP_Elec_10x10.5")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "UNVERIFIED KEMET A785MW227M1HLAS015")
 				(field
-					(name "Status") "PLACEHOLDER: no part found (S-11)")
+					(name "Status") "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
 				(field
 					(name "Footprint") "Capacitor_SMD:CP_Elec_10x10.5")
 				(field
@@ -2304,11 +2302,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "UNVERIFIED KEMET A785MW227M1HLAS015")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER: no part found (S-11)")
+				(value "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
 			)
 			(property
 				(name "Sheetname")
@@ -2351,10 +2349,9 @@
 			(footprint "Capacitor_SMD:CP_Elec_10x10.5")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "UNVERIFIED KEMET A785MW227M1HLAS015")
 				(field
-					(name "Status") "PLACEHOLDER: no part found (S-11)")
+					(name "Status") "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
 				(field
 					(name "Footprint") "Capacitor_SMD:CP_Elec_10x10.5")
 				(field
@@ -2371,11 +2368,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "UNVERIFIED KEMET A785MW227M1HLAS015")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER: no part found (S-11)")
+				(value "S-11 OPEN: no KEMET datasheet on file; docs/datasheets/c15-polymer-220u35v.pdf is Rubycon THV (ESR 0.2 ohm, not 15 mOhm)")
 			)
 			(property
 				(name "Sheetname")
@@ -2887,15 +2884,14 @@
 		(comp
 			(ref "J2")
 			(value "VOUT 1-20 V")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal")
+			(footprint "SyncBuck80:Phoenix_MKDS3-2-5.08")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)")
 				(field
-					(name "Status") "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)")
+					(name "Status") "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)")
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal")
+					(name "Footprint") "SyncBuck80:Phoenix_MKDS3-2-5.08")
 				(field
 					(name "Datasheet")
 				)
@@ -2910,11 +2906,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "Phoenix Contact 1711725 (MKDS 3/ 2-5,08)")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER footprint; part UNVERIFIED (>= 10 A)")
+				(value "24 A / 400 V (data sheet p2); wire-entry side UNVERIFIED (p5)")
 			)
 			(property
 				(name "Sheetname")
@@ -3441,7 +3437,7 @@
 				(field
 					(name "MPN") "Bourns CSS2H-2512K-5L00F")
 				(field
-					(name "Status") "PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
+					(name "Status") "Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
 				(field
 					(name "Footprint") "SyncBuck80:R_2512_6332Metric_Kelvin")
 				(field
@@ -3462,7 +3458,7 @@
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER footprint: Kelvin-pad 2512 to be drawn (S-10)")
+				(value "Bourns CSS2H land p2; the 5L00F is 'available upon request' (p1): confirm stock")
 			)
 			(property
 				(name "Sheetname")
@@ -9464,15 +9460,14 @@
 		(comp
 			(ref "L2")
 			(value "6.8u Isat>=2A")
-			(footprint "Inductor_SMD:L_Coilcraft_XAL4040-XXX")
+			(footprint "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "Coilcraft XAL4030-682MEC")
 				(field
-					(name "Status") "PLACEHOLDER footprint; part UNVERIFIED")
+					(name "Status") "6.8 uH, Isat 3.6 A, Irms 3.0 A (20 K), DCR 74.1 mOhm max (Doc 806-1); XAL4040 starts at 8.2 uH")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Coilcraft_XAL4040-XXX")
+					(name "Footprint") "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9487,11 +9482,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "Coilcraft XAL4030-682MEC")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER footprint; part UNVERIFIED")
+				(value "6.8 uH, Isat 3.6 A, Irms 3.0 A (20 K), DCR 74.1 mOhm max (Doc 806-1); XAL4040 starts at 8.2 uH")
 			)
 			(property
 				(name "Sheetname")
@@ -9531,15 +9526,14 @@
 		(comp
 			(ref "L3")
 			(value "2.2u")
-			(footprint "Inductor_SMD:L_Coilcraft_XAL4020-XXX")
+			(footprint "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm")
 			(fields
 				(field
-					(name "MPN")
-				)
+					(name "MPN") "Coilcraft XAL4020-222MEC")
 				(field
-					(name "Status") "PLACEHOLDER value and footprint (S-6)")
+					(name "Status") "2.2 uH, Isat 5.6 A, Irms 4.0 A (20 K), DCR 38.7 mOhm max (Doc 806-1)")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Coilcraft_XAL4020-XXX")
+					(name "Footprint") "SyncBuck80:Coilcraft_XAL40xx_4.0x4.0mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9554,11 +9548,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "")
+				(value "Coilcraft XAL4020-222MEC")
 			)
 			(property
 				(name "Status")
-				(value "PLACEHOLDER value and footprint (S-6)")
+				(value "2.2 uH, Isat 5.6 A, Irms 4.0 A (20 K), DCR 38.7 mOhm max (Doc 806-1)")
 			)
 			(property
 				(name "Sheetname")
@@ -13493,7 +13487,7 @@
 		(net
 			(code "26")
 			(name "/Gate driver/HB")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "C9")
 				(pin "1")
@@ -13525,7 +13519,7 @@
 		(net
 			(code "28")
 			(name "/Gate driver/HO")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "D2")
 				(pin "1")
@@ -13563,7 +13557,7 @@
 		(net
 			(code "30")
 			(name "/Gate driver/LO")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "D3")
 				(pin "1")
@@ -13625,7 +13619,7 @@
 		(net
 			(code "33")
 			(name "/Gate driver/Q1_OFF")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "D2")
 				(pin "2")
@@ -13641,7 +13635,7 @@
 		(net
 			(code "34")
 			(name "/Gate driver/Q2_OFF")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "D3")
 				(pin "2")
@@ -13761,7 +13755,7 @@
 		(net
 			(code "41")
 			(name "/Input protection/Q3_GATE")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "Q3")
 				(pin "4")
@@ -13778,7 +13772,7 @@
 		(net
 			(code "42")
 			(name "/Input protection/Q4_GATE")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "Q4")
 				(pin "4")
@@ -13800,7 +13794,7 @@
 		(net
 			(code "43")
 			(name "/Input protection/VIN_CD")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C1")
 				(pin "2")
@@ -13850,7 +13844,7 @@
 		(net
 			(code "44")
 			(name "/Input protection/VIN_CONN")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "F1")
 				(pin "1")
@@ -13866,7 +13860,7 @@
 		(net
 			(code "45")
 			(name "/Input protection/VIN_FUSED")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C64")
 				(pin "1")
@@ -13911,7 +13905,7 @@
 		(net
 			(code "46")
 			(name "/Input protection/VIN_RP")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "NT4")
 				(pin "1")
@@ -13993,7 +13987,7 @@
 		(net
 			(code "49")
 			(name "/Power stage/L_SH")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "L1")
 				(pin "2")
@@ -14072,7 +14066,7 @@
 		(net
 			(code "53")
 			(name "/Power stage/VOUT_KS")
-			(class "Default")
+			(class "Kelvin")
 			(node
 				(ref "NT3")
 				(pin "2")
@@ -14803,7 +14797,7 @@
 		(net
 			(code "60")
 			(name "ISNS_IN_N")
-			(class "Default")
+			(class "Kelvin")
 			(node
 				(ref "NT5")
 				(pin "2")
@@ -14820,7 +14814,7 @@
 		(net
 			(code "61")
 			(name "ISNS_IN_P")
-			(class "Default")
+			(class "Kelvin")
 			(node
 				(ref "NT4")
 				(pin "2")
@@ -14837,7 +14831,7 @@
 		(net
 			(code "62")
 			(name "ISNS_N")
-			(class "Default")
+			(class "Kelvin")
 			(node
 				(ref "NT2")
 				(pin "2")
@@ -14854,7 +14848,7 @@
 		(net
 			(code "63")
 			(name "ISNS_P")
-			(class "Default")
+			(class "Kelvin")
 			(node
 				(ref "NT1")
 				(pin "2")
@@ -15093,7 +15087,7 @@
 		(net
 			(code "74")
 			(name "Q1_G")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "Q1")
 				(pin "4")
@@ -15119,7 +15113,7 @@
 		(net
 			(code "75")
 			(name "Q2_G")
-			(class "Default")
+			(class "Gate")
 			(node
 				(ref "Q2")
 				(pin "4")
@@ -15161,7 +15155,7 @@
 		(net
 			(code "77")
 			(name "SW")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C9")
 				(pin "2")
@@ -15217,7 +15211,7 @@
 		(net
 			(code "78")
 			(name "VIN")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C3")
 				(pin "1")
@@ -15332,7 +15326,7 @@
 		(net
 			(code "80")
 			(name "VOUT")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C15")
 				(pin "1")
