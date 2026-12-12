@@ -599,3 +599,16 @@ shared. The options are a dedicated ADC, a bigger C, or a buffer.
   `Design.cout_bulk_esr` = 23 mOhm. S-11 closed.
 - J1/J2 wire entry verified from p6: the 5.3 mm face, facing the right board edge.
 - DRC 0 errors (330 unconnected, no tracks), ERC 0, pytest 147 passed.
+
+## 2026-12-12 - R10/R53 replacement (D-39, done, no routing)
+
+**What changed**
+- R10/R53 = Isabellenhütte BVT-I-R005-1.0 (5 mOhm 1 %, 2.5 W at 70 C, 0 +-50 ppm/K 20-60 C);
+  CSS2H-2512K-5L00F was out of stock. Datasheet `r10-isa-bvt.pdf` (land p2, ratings p3).
+- BVT land = CSS2H land (1.8 x 3.4 pads, 3.4 gap): footprint and placement unchanged,
+  U4:2 -> R10:1 4.97 mm before and after.
+- MPN/Status fields edited in `input_protection` / `power_stage` .kicad_sch (build.py is
+  frozen), netlist and BOM re-exported, board fields refreshed by `board.py`.
+- `Design` comments updated; `shunt_tc` kept at 75 ppm/K (BVT TCR only specified 20-60 C).
+- `calculations.md` regenerated: also picks up D-38's 23 mOhm ESR numbers (first rebuild since).
+- ERC 0, DRC 0 errors (330 unconnected, no tracks), parity 0, pytest 147 passed.
