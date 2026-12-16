@@ -23,7 +23,6 @@ hand review.**
 | Parts shortlist with datasheet pages and stock | [`docs/parts-shortlist.md`](docs/parts-shortlist.md) |
 | Nucleo-G474RE pin map and connector signals | [`docs/nucleo-interface.md`](docs/nucleo-interface.md) |
 | Decision log | [`docs/decisions.md`](docs/decisions.md) |
-| Hand-check list for the winter break | [`docs/WINTER-BREAK-REVIEW.md`](docs/WINTER-BREAK-REVIEW.md) |
 
 Main Phase 1 findings (details in calculations.md §7):
 
@@ -65,8 +64,7 @@ last two commands.
 ## What AI helped with
 
 Phase 1 was carried out with an AI coding assistant (Anthropic's Claude) working under my
-direction. I own every decision and I am re-deriving the results by hand (see
-`docs/WINTER-BREAK-REVIEW.md`). The assistant:
+direction. I own every decision and I am re-deriving the results by hand. The assistant:
 
 * wrote the `syncbuck` Python package, the tests, the notebook, the plots, the circuit
   diagrams and the report generator;

@@ -50,3 +50,14 @@ desktop.ini
 
 # Vendor datasheets (downloaded locally, not committed)
 docs/datasheets/
+
+# Keep personal notes and assistant handoffs local by default.
+*.[mM][dD]
+![Rr][Ee][Aa][Dd][Mm][Ee].[mM][dD]
+!/docs/calculations.md
+!/docs/decisions.md
+!/docs/layout-plan.md
+!/docs/nucleo-interface.md
+!/docs/parts-shortlist.md
+!/docs/schematic-design.md
+!/firmware/ARCHITECTURE.md
