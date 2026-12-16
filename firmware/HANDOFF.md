@@ -22,8 +22,8 @@ track. Never run two firmware sessions at once. Earlier entries: `docs/archive/`
 * B1: measure the EEV-sourced fault latency (COMP2/COMP7 → PWM_H low); DS12288 Table 60
   has no figure for it.
 * B1: FD-03 pre-charge length and FD-01 COMP1 margin.
-* Host C compiler for the §7 host tests (MSYS2 MinGW-w64 gcc or LLVM clang): not yet
-  confirmed on this PC.
-* Spec §9.1 says ~50 µs input UV/OV; D-37 accepts 400 µs in firmware. A spec note is
-  the reviewer's call.
+* Host C compiler: confirmed. WinLibs gcc 16.2 (UCRT), cmake and ninja are on PATH.
+  arm-none-eabi-gcc is not installed: F2 installs it with winget.
+* Spec §9.1 says ~50 µs input UV/OV; D-37 accepts 400 µs in firmware. Reviewer: no spec
+  edit (not an error in the spec; a deliberate relaxation). D-37 is the record.
 * Next: F2 project skeleton (CMake + LL, register images generated from `primary_parts()`).
